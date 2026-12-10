@@ -126,6 +126,7 @@ body.member-on .app{display:none}
 .wb-msg{margin:2px 0 8px;color:var(--ink);font-size:14px;line-height:1.4}
 .wb-quote{margin:0;padding:8px 14px;min-height:38px;display:flex;align-items:center;background:var(--brand);color:#fff;border-radius:10px;font:italic 600 16px/1.35 Georgia,"Times New Roman",serif;transition:opacity .4s ease,transform .4s ease}
 .wb-quote.out{opacity:0;transform:translateY(5px)}
+.wb-author{margin:6px 4px 0;text-align:right;color:var(--muted);font-size:12px;font-weight:700;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.wb-quote{transition:none}}
 @media(max-width:560px){.wb{padding:10px 12px;gap:10px}.wb-art{width:42px;height:42px;align-self:flex-start;margin-top:2px}.wb-msg{font-size:13.5px}.wb-quote{font-size:15px;min-height:62px}}
 .brandlock,.top .brandlock{display:flex;align-items:center;gap:12px;min-width:0}
@@ -297,7 +298,8 @@ body.member-on .app{display:none}
         <div class="wb-body">
           <div class="eyebrow">WELCOME TO GOLDEN GENERATION SACCO</div>
           <p class="wb-msg">Your savings, loans and shares are safe with us and always within reach.</p>
-          <blockquote class="wb-quote" id="wbQuote" aria-live="off">&ldquo;The money you save today will save you tomorrow.&rdquo;</blockquote>
+          <blockquote class="wb-quote" id="wbQuote" aria-live="off">&ldquo;If you would be wealthy, think of saving as well as of getting.&rdquo;</blockquote>
+          <div class="wb-author" id="wbAuthor">— Benjamin Franklin · The Way to Wealth (1758)</div>
         </div>
       </section>
       <h2>Quick services</h2>
@@ -686,30 +688,29 @@ function svcAction(k){
 document.addEventListener("click",function(e){var b=e.target.closest("[data-svc]");if(b)svcAction(b.dataset.svc)});
 
 
-/* ===== Live encouragement quotes ===== */
+/* ===== Verified financial quotes ===== */
 (function(){
-  var Q=["The money you save today will save you tomorrow.",
-    "Small savings, made often, grow into big security.",
-    "Pay yourself first: save before you spend.",
-    "A little set aside each month becomes a strong future.",
-    "Saving is about consistency, not about how much you earn.",
-    "Every shilling you save is a seed for tomorrow\u2019s harvest.",
-    "Borrow wisely, repay on time, and keep your future free.",
-    "Your savings today are your peace of mind tomorrow.",
-    "Together we save, together we grow.",
-    "Start small, stay steady, and your savings will carry you far."];
-  var el=document.getElementById("wbQuote"),i=0,paused=false;
-  if(!el)return;
-  function show(n){el.textContent="\u201C"+Q[n]+"\u201D"}
+  var Q=[
+    {text:"If you would be wealthy, think of saving as well as of getting.",author:"Benjamin Franklin · The Way to Wealth (1758)"},
+    {text:"Beware of little expenses; a small leak will sink a great ship.",author:"Benjamin Franklin · The Way to Wealth (1758)"},
+    {text:"Price is what you pay; value is what you get.",author:"Benjamin Graham · cited by Warren Buffett in Berkshire Hathaway's 2008 letter"},
+    {text:"Our favorite holding period is forever.",author:"Warren Buffett · Berkshire Hathaway shareholder letter (1988)"},
+    {text:"Time is your friend. Impulse is your enemy.",author:"John C. Bogle · Reinventing Mutual Funds (2001)"},
+    {text:"Never think you know more than the market. No one does.",author:"John C. Bogle · Mutual Funds: Parallaxes and Taxes (1997)"},
+    {text:"Don't look for the needle. Buy the haystack.",author:"John C. Bogle · 50-Year Mark speech (2001)"}
+  ];
+  var el=document.getElementById("wbQuote"),author=document.getElementById("wbAuthor"),i=0;
+  if(!el||!author)return;
+  function show(n){
+    el.textContent="“"+Q[n].text+"”";
+    author.textContent="— "+Q[n].author;
+  }
   show(0);
-  var box=el.parentNode;
-  box.addEventListener("mouseenter",function(){paused=true});
-  box.addEventListener("mouseleave",function(){paused=false});
   setInterval(function(){
-    if(paused||document.hidden)return;
+    if(document.hidden)return;
     el.classList.add("out");
     setTimeout(function(){i=(i+1)%Q.length;show(i);el.classList.remove("out")},400);
-  },6000);
+  },60000);
   window.WB_QUOTES=Q;
 })();
 
