@@ -165,6 +165,7 @@ body.member-on .app{display:none}
 .svc.soon svg{stroke:var(--muted)}.svc.soon .s{color:#9a6a00}
 #svcPanel{margin-top:12px}
 </style>
+<style>.tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}</style>
 </head>
 <body>
 <div id="login"><div class="box">
@@ -195,7 +196,7 @@ body.member-on .app{display:none}
 <div class="app">
 <div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
-<div class="tabs" id="tabs"><button data-t="ov" aria-current="page">Overview</button><button data-t="mem">Members</button><button data-t="con">Contributions</button><button data-t="loa">Loans</button></div>
+<div class="tabs" id="tabs"><button data-t="ov" aria-current="page">Overview</button><button data-t="mem">Members</button><button data-t="con">Contributions</button><button data-t="loa">Loans</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
 <section id="ov" class="view on"><div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">A live snapshot of Golden Generation SACCO activity.</p></div></div><div class="stats" id="stats"></div><h2>Latest postings</h2><div class="card scroll" id="latest"></div>
   <h2>Change my password</h2><div class="card"><div class="form">
@@ -249,6 +250,34 @@ body.member-on .app{display:none}
   </div></div></div>
   <h2>Needs a decision</h2><div id="pend"></div>
   <h2>All other loans</h2><div id="rest"></div>
+</section>
+<section id="tools" class="view" data-roles="teller,credit_officer">
+  <div class="section-head"><div><div class="eyebrow">TELLERS AND CREDIT OFFICERS</div><h2 style="margin:5px 0 0;font-size:22px">Staff tools</h2><p class="note" style="margin:5px 0 0">The same tools for the teller and the credit officer.</p></div></div>
+  <nav class="member-nav" id="toolNav" aria-label="Staff tools">
+    <button data-tool="tlookup" aria-current="page">Member lookup</button><button data-tool="tcoll">Collections</button><button data-tool="tover">Overdue loans</button><button data-tool="telig">Loan limit check</button>
+  </nav>
+  <div id="tlookup" class="tool-view on">
+    <div class="card"><label for="tmQ">Search by name, phone, member number or National ID</label><input id="tmQ" autocomplete="off" placeholder="Start typing…"><div class="tl-res" id="tmRes"></div></div>
+    <div id="tmProfile"></div>
+  </div>
+  <div id="tcoll" class="tool-view">
+    <div class="card"><div class="form">
+      <div><label for="tcFrom">From</label><input id="tcFrom" type="date"></div>
+      <div><label for="tcTo">To</label><input id="tcTo" type="date"></div>
+      <div><button class="btn gold" id="tcGo">Show collections</button></div>
+      <div><button class="btn" id="tcCsv">Download CSV</button></div>
+    </div></div>
+    <div id="tcOut"></div>
+  </div>
+  <div id="tover" class="tool-view"><div id="toOut"></div></div>
+  <div id="telig" class="tool-view">
+    <div class="card"><div class="form">
+      <div><label for="tlM">Member</label><select id="tlM"></select></div>
+      <div><label for="tlAsset">Asset value (KES, only for asset loans)</label><input id="tlAsset" type="number" min="0" inputmode="numeric"></div>
+      <div><button class="btn gold" id="tlGo">Check limits</button></div>
+    </div></div>
+    <div id="tlOut"></div>
+  </div>
 </section>
 </div></div>
 
@@ -912,6 +941,129 @@ $("memberOut").addEventListener("click",logout);
 (function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
 chooseLoginMode("staff");
 $("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="Enter staff login ID";
+
+/* ===== Shared staff tools: teller and credit officer ===== */
+function acctName(a){return a==="deposits"?"Deposits":a==="share_capital"?"Share capital":String(a||"Other").replace(/_/g," ")}
+function memById(id){return D.mem.find(function(m){return m.id===id})}
+function toolShow(id){
+  document.querySelectorAll(".tool-view").forEach(function(v){v.classList.toggle("on",v.id===id)});
+  document.querySelectorAll("#toolNav button").forEach(function(b){if(b.dataset.tool===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(id==="tover")toDraw();if(id==="telig")tlInit();
+}
+function dlCsv(rows,name){
+  var t=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function tStats(list){return '<div class="stats">'+list.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("")+'</div>'}
+function toolsInit(){
+  var t=new Date().toISOString().slice(0,10);
+  if(!$("tcFrom").value){$("tcFrom").value=t;$("tcTo").value=t}
+  tmSearch();
+}
+
+/* 1. Member lookup */
+function tmSearch(){
+  var q=$("tmQ").value.trim().toLowerCase(),box=$("tmRes");
+  if(q.length<2){box.innerHTML='<span class="note">Type at least 2 characters.</span>';return}
+  var r=D.mem.filter(function(m){return (m.member_no+" "+m.full_name+" "+m.phone+" "+m.national_id).toLowerCase().indexOf(q)>-1}).slice(0,8);
+  box.innerHTML=r.map(function(m){return '<button class="btn sm" data-tm="'+esc(m.id)+'">'+esc(m.full_name)+' · '+esc(m.member_no)+'</button>'}).join("")||'<span class="note">No member found.</span>';
+}
+async function tmProfile(id){
+  var m=memById(id);if(!m)return;
+  var b=D.bal[id]||{},loans=D.loans.filter(function(l){return l.member_id===id});
+  var out=loans.reduce(function(a,l){return a+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
+  var h='<div class="card"><div class="loan"><div><h3>'+esc(m.full_name)+'</h3><p>Member no. '+esc(m.member_no)+' · '+esc(m.phone)+' · ID '+esc(m.national_id)+'</p></div><div class="acts"><span class="tag '+(m.status==="active"?"ok":"wait")+'">'+esc(m.status)+'</span><span class="tag">'+(m.auth_user_id?"Login linked":"No login")+'</span></div></div></div>';
+  h+=tStats([["Deposits",kes(b.deposits)],["Share capital",kes(b.share_capital)],["Outstanding loans",kes(out)]]);
+  h+='<h2>Loans</h2>'+(loans.map(function(l){
+    var g=D.gs.filter(function(x){return x.loan_id===l.id});
+    return '<div class="card"><div class="loan"><div><h3>'+esc(l.loan_products&&l.loan_products.name)+'</h3><p>'+kes(l.principal)+' over '+esc(l.months)+' months · Outstanding '+kes(l.outstanding)+'</p><p>Guarantors: '+(g.map(function(x){return esc(x.members&&x.members.full_name)+' ('+kes(x.pledged_amount)+', '+esc(x.status)+')'}).join("; ")||"none")+'</p></div><span class="tag">'+esc(String(l.status).replace(/_/g," "))+'</span></div></div>'}).join("")||'<div class="card note">No loans.</div>');
+  h+='<h2>Recent transactions</h2><div class="card scroll" id="tmLed"><p class="note">Loading…</p></div>';
+  $("tmProfile").innerHTML=h;
+  try{
+    var r=await api("ledger?select=amount,account,kind,mpesa_receipt,posted_at&member_id=eq."+encodeURIComponent(id)+"&order=posted_at.desc&limit=20");
+    $("tmLed").innerHTML='<table><tr><th>Date</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(r.map(function(t){return '<tr><td>'+new Date(t.posted_at).toLocaleDateString("en-KE")+'</td><td>'+esc(acctName(t.account))+'</td><td>'+esc(t.mpesa_receipt)+'</td><td class="n">'+kes(t.amount)+'</td></tr>'}).join("")||'<tr><td colspan="4" class="note">No transactions yet.</td></tr>')+'</table>';
+  }catch(e){$("tmLed").innerHTML='<p class="note">Could not load transactions: '+esc(e.message)+'</p>'}
+}
+
+/* 2. Collections */
+var COLL=[];
+async function tcLoad(){
+  var f=$("tcFrom").value,t=$("tcTo").value;
+  if(!f||!t||t<f){toast("Choose a valid date range.");return}
+  var a=new Date(f+"T00:00:00"),b=new Date(t+"T00:00:00");b.setDate(b.getDate()+1);
+  $("tcOut").innerHTML='<p class="note">Loading…</p>';
+  try{
+    COLL=await api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name,member_no)&posted_at=gte."+encodeURIComponent(a.toISOString())+"&posted_at=lt."+encodeURIComponent(b.toISOString())+"&order=posted_at.desc&limit=1000");
+    tcDraw();
+  }catch(e){$("tcOut").innerHTML='<div class="card note">Could not load collections: '+esc(e.message)+'</div>'}
+}
+function tcDup(){var c={};COLL.forEach(function(x){var r=String(x.mpesa_receipt||"").trim().toUpperCase();if(r)c[r]=(c[r]||0)+1});return c}
+function tcDraw(){
+  var by={},tot=0,c=tcDup(),dups=Object.keys(c).filter(function(k){return c[k]>1}).length;
+  COLL.forEach(function(x){var k=acctName(x.account);by[k]=(by[k]||0)+(+x.amount||0);tot+=+x.amount||0});
+  var st=[["Total collected",kes(tot)]].concat(Object.keys(by).map(function(k){return [k,kes(by[k])]})).concat([["Entries",COLL.length],["Duplicate receipts",dups]]);
+  $("tcOut").innerHTML=tStats(st)+'<div class="card scroll" style="margin-top:14px"><table><tr><th>Time</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(COLL.map(function(x){
+    var r=String(x.mpesa_receipt||"").trim().toUpperCase(),d=r&&c[r]>1;
+    return '<tr><td>'+new Date(x.posted_at).toLocaleString("en-KE")+'</td><td>'+esc(x.members&&x.members.full_name)+' ('+esc(x.members&&x.members.member_no)+')</td><td>'+esc(acctName(x.account))+'</td><td>'+esc(x.mpesa_receipt)+(d?' <span class="tl-bad">duplicate</span>':'')+'</td><td class="n">'+kes(x.amount)+'</td></tr>'}).join("")||'<tr><td colspan="5" class="note">No collections in this period.</td></tr>')+'</table></div>'+(COLL.length>=1000?'<p class="note">Only the latest 1,000 entries are shown. Choose a shorter period.</p>':'');
+}
+
+/* 3. Overdue loans */
+function toRow(r){
+  var l=r.l,m=memById(l.member_id)||{},g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}).map(function(x){return esc(x.members&&x.members.full_name)}).join(", ");
+  return '<tr><td>'+esc(l.members&&l.members.full_name)+'<br><small>'+esc(l.members&&l.members.member_no)+'</small></td><td>'+esc(m.phone)+'</td><td>'+esc(l.loan_products&&l.loan_products.name)+'</td><td class="n">'+kes(l.outstanding)+'</td><td>'+r.mat.toLocaleDateString("en-KE")+'</td><td class="n">'+(r.d>0?r.d+' days late':(-r.d)+' days left')+'</td><td>'+(g||"none")+'</td></tr>';
+}
+function toTable(rows,empty){return '<div class="card scroll"><table><tr><th>Member</th><th>Phone</th><th>Loan</th><th class="n">Outstanding</th><th>Due date</th><th class="n">Status</th><th>Guarantors</th></tr>'+(rows.map(toRow).join("")||'<tr><td colspan="7" class="note">'+empty+'</td></tr>')+'</table></div>'}
+function toDraw(){
+  var now=new Date(),rows=[];
+  D.loans.forEach(function(l){
+    if(l.status!=="disbursed"||!(+l.outstanding>0)||!l.disbursed_at)return;
+    var mat=new Date(l.disbursed_at);mat.setMonth(mat.getMonth()+(+l.months||0));
+    rows.push({l:l,mat:mat,d:Math.floor((now-mat)/864e5)});
+  });
+  var late=rows.filter(function(r){return r.d>0}).sort(function(a,b){return b.d-a.d}),soon=rows.filter(function(r){return r.d<=0&&r.d>=-30}).sort(function(a,b){return b.d-a.d});
+  var risk=late.reduce(function(a,r){return a+(+r.l.outstanding||0)},0);
+  $("toOut").innerHTML=tStats([["Loans past their period",late.length],["Amount outstanding on them",kes(risk)],["Due in the next 30 days",soon.length]])+
+   '<h2>Past their repayment period</h2>'+toTable(late,"No overdue loans.")+'<h2>Due in the next 30 days</h2>'+toTable(soon,"None due soon.")+
+   '<p class="note">Based on the disbursement date plus the loan period. Instalment-level arrears need a repayment schedule table in the database.</p>';
+}
+
+/* 4. Loan limit check */
+var TP=null;
+async function tlProducts(){if(TP)return TP;TP=await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,needs_guarantors&order=name");return TP}
+function tlInit(){
+  $("tlM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
+}
+async function tlRun(){
+  var id=$("tlM").value,asset=+$("tlAsset").value||0,m=memById(id);
+  if(!m){toast("Choose a member.");return}
+  $("tlOut").innerHTML='<p class="note">Checking…</p>';
+  try{
+    var P=await tlProducts(),b=D.bal[id]||{};
+    var out=D.loans.filter(function(l){return l.member_id===id&&l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
+    var res=await Promise.allSettled(P.map(function(p){
+      if(p.limit_basis==="asset_value_pct"&&!(asset>0))return Promise.resolve("asset");
+      return rpc("loan_limit",{p_member:id,p_product:p.code,p_asset:asset})}));
+    var failed=res.filter(function(r){return r.status==="rejected"});
+    var h=tStats([["Member",esc(m.full_name)],["Deposits",kes(b.deposits)],["Outstanding loans",kes(out)]]);
+    h+='<div class="card scroll" style="margin-top:14px"><table><tr><th>Loan type</th><th>Terms</th><th>Guarantors</th><th class="n">Limit</th></tr>'+P.map(function(p,i){
+      var r=res[i],v=r.status==="fulfilled"?r.value:null,cell=v==="asset"?"Enter asset value":r.status==="rejected"?'<span class="tl-bad">Not available</span>':v==null?"Not available":kes(v);
+      return '<tr><td>'+esc(p.name)+'</td><td>'+esc(rateText(p))+', up to '+esc(p.max_months)+' months</td><td>'+(p.needs_guarantors?"Required":"Not required")+'</td><td class="n">'+cell+'</td></tr>'}).join("")+'</table></div>';
+    if(failed.length)h+='<p class="note">The database refused '+failed.length+' check(s): '+esc(failed[0].reason&&failed[0].reason.message)+'. The administrator may need to allow staff to run the loan_limit function.</p>';
+    if(m.status!=="active")h+='<p class="note tl-bad">This member is not active.</p>';
+    $("tlOut").innerHTML=h;
+  }catch(e){$("tlOut").innerHTML='<div class="card note">Could not run the check: '+esc(e.message)+'</div>'}
+}
+
+$("tmQ").addEventListener("input",tmSearch);
+$("tcGo").addEventListener("click",tcLoad);
+$("tcCsv").addEventListener("click",function(){
+  if(!COLL.length){toast("Load collections first.");return}
+  dlCsv([["Date","Member","Member no","Account","Receipt","Amount"]].concat(COLL.map(function(x){return [new Date(x.posted_at).toLocaleString("en-KE"),x.members&&x.members.full_name,x.members&&x.members.member_no,acctName(x.account),x.mpesa_receipt,x.amount]})),"collections-"+$("tcFrom").value+"-to-"+$("tcTo").value+".csv");
+});
+$("tlGo").addEventListener("click",tlRun);
+document.querySelectorAll("#toolNav button").forEach(function(b){b.addEventListener("click",function(){toolShow(b.dataset.tool)})});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-tm]");if(b)tmProfile(b.dataset.tm)});
+document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t==="tools")b.addEventListener("click",toolsInit)});
 </script>
 </div>
 </body>
