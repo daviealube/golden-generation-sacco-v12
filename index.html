@@ -2,71 +2,234 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Golden Generation SACCO – Member tools</title>
+<meta name="claude:search" content="Prototype member self-service tools for a Kenyan SACCO: loan limit display, loan calculator with repayment schedule, guarantor requests, and a dividends and interest statement. Also called a savings and credit co-operative member portal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3d3a">
-<title>Golden Generation SACCO – Secure Portals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
-:root{--teal:#0f3d3a;--teal2:#16524e;--paper:#f6f7f4;--ink:#14201f;--muted:#55625f;--gold:#b8892b;--line:#d9dfdb}
+:root{--bg:#f2f6f5;--card:#fff;--ink:#12302e;--mute:#5b7370;--line:#d5e1df;--brand:#0f3d3a;--gold:#b8891c;--ok:#1d7a4d;--bad:#b4402f;--soft:#e4efed;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b1a;--card:#142927;--ink:#e6f0ee;--mute:#93aeab;--line:#274440;--brand:#5fb5ab;--gold:#e0b34a;--ok:#5fcf98;--bad:#f08a78;--soft:#1b3835}}
+:root[data-theme="dark"]{--bg:#0d1b1a;--card:#142927;--ink:#e6f0ee;--mute:#93aeab;--line:#274440;--brand:#5fb5ab;--gold:#e0b34a;--ok:#5fcf98;--bad:#f08a78;--soft:#1b3835}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-header{background:var(--teal);color:#fff;padding:28px 20px 56px}
-.wrap{max-width:760px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:14px}
-.mark{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--teal);display:grid;place-items:center;font:700 22px Georgia,serif}
-.brand b{display:block;font-size:15px;letter-spacing:.04em}
-.brand span{display:block;font-size:12px;opacity:.8}
-h1{font:600 clamp(30px,6vw,44px)/1.15 Georgia,"Times New Roman",serif;margin:36px 0 10px}
-header p{margin:0;max-width:46ch;opacity:.88}
-main{flex:1;margin-top:-28px;padding:0 20px 40px}
-.list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.portal{display:flex;align-items:center;gap:18px;padding:22px 22px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
-.portal:first-child{border-top:0}
-.portal:hover{background:#f1f5f2}
-.portal:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.ico{flex:none;width:48px;height:48px;border-radius:12px;background:#e4ece9;color:var(--teal);display:grid;place-items:center}
-.ico svg{width:24px;height:24px}
-.txt{flex:1;min-width:0}
-.txt h2{margin:0 0 2px;font:600 20px Georgia,serif}
-.txt p{margin:0;color:var(--muted);font-size:14.5px}
-.go{flex:none;background:var(--teal);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14.5px;white-space:nowrap}
-.portal.admin .ico{background:var(--teal);color:#fff}
-.portal.admin .go{background:var(--gold);color:var(--ink)}
-.note{margin:18px 4px 0;font-size:13.5px;color:var(--muted)}
-footer{text-align:center;font-size:12.5px;color:var(--muted);padding:0 20px calc(24px + env(safe-area-inset-bottom,0px))}
-@media(max-width:540px){.portal{flex-wrap:wrap}.go{width:100%;text-align:center}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+header{background:#0f3d3a;color:#fff;padding:18px 20px 0}
+header h1{margin:0;font:600 22px Fraunces,Georgia,serif}
+header p{margin:2px 0 12px;color:#b9d3cf;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:900px;margin:0 auto}
+nav button{flex:none;background:none;border:0;color:#b9d3cf;font:500 15px Figtree,sans-serif;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected="true"]{color:#fff;border-color:#e0b34a}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hd{max-width:900px;margin:0 auto}
+main{max-width:900px;margin:0 auto;padding:20px}
+section[hidden]{display:none}
+h2{font:600 20px Fraunces,Georgia,serif;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat small{display:block;color:var(--mute)}
+.stat b{font:600 24px Fraunces,Georgia,serif}
+.big{font:600 40px/1.1 Fraunces,Georgia,serif;color:var(--brand)}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar i.used{background:var(--gold)}
+label{display:block;font-weight:500;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:700 15px Figtree,sans-serif;cursor:pointer;margin-top:14px}
+:root:not([data-theme="light"]) .btn{color:#0d1b1a}
+.btn.alt{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;margin:0 4px 0 0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}
+tfoot td{font-weight:700;border-bottom:0}
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:700}
+.pending{background:#f6e7bf;color:#6b4d05}.accepted{background:#cfeedd;color:#14573a}.declined{background:#f7d6d0;color:#8a2a1c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pending{background:#4a3a0f;color:#f2d98b}:root:not([data-theme="light"]) .accepted{background:#1a4a35;color:#a8e8c6}:root:not([data-theme="light"]) .declined{background:#4d221b;color:#f5b4a8}}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.msg{margin-top:10px;font-weight:500}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+@media print{header nav,.btn,.noprint{display:none}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="brand"><div class="mark">G</div><div><b>GOLDEN GENERATION</b><span>Savings &amp; Credit Co-operative Society</span></div></div>
-    <h1>Choose how you sign in</h1>
-    <p>Each portal shows only what your role is allowed to see.</p>
-  </div>
-</header>
+<header><div class="hd">
+<h1>Golden Generation SACCO</h1>
+<p>Member tools · Demo with sample data</p>
+<nav role="tablist" id="tabs">
+<button role="tab" data-t="limit">Loan limit</button>
+<button role="tab" data-t="calculator">Loan calculator</button>
+<button role="tab" data-t="guarantors">Guarantors</button>
+<button role="tab" data-t="dividends">Dividends and interest</button>
+</nav></div></header>
 <main>
-  <div class="wrap">
-    <nav class="list" aria-label="Portals">
-      <a class="portal" href="/member-login.html">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
-        <div class="txt"><h2>Member portal</h2><p>View your savings, shares, loans and statements.</p></div>
-        <span class="go">Member sign in</span>
-      </a>
-      <a class="portal" href="/staff-login.html">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></div>
-        <div class="txt"><h2>Staff portal</h2><p>Tellers, credit officers and board credit members.</p></div>
-        <span class="go">Staff sign in</span>
-      </a>
-      <a class="portal admin" href="/admin-login.html">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <div class="txt"><h2>Administrator portal</h2><p>System administration. Authorised administrators only.</p></div>
-        <span class="go">Admin sign in</span>
-      </a>
-    </nav>
-    <p class="note">Forgot your password? Use “Forgot password” on your sign-in page.</p>
-  </div>
+
+<section id="limit" hidden>
+<h2>My loan limit</h2>
+<p class="lead">What you can borrow today, based on your deposits.</p>
+<div class="card">
+<small class="note" style="margin:0">Available to borrow</small>
+<div class="big" id="avail"></div>
+<div class="bar" aria-hidden="true"><i class="used" id="usedBar"></i></div>
+<div class="note" id="limitNote"></div>
+</div>
+<div class="grid">
+<div class="card stat"><small>Total deposits</small><b id="sDep"></b></div>
+<div class="card stat"><small>Loan multiplier</small><b id="sMul"></b></div>
+<div class="card stat"><small>Maximum loan limit</small><b id="sMax"></b></div>
+<div class="card stat"><small>Outstanding loans</small><b id="sOut"></b></div>
+</div>
+<div class="card"><b>How your limit is worked out</b>
+<p class="note" id="how"></p></div>
+</section>
+
+<section id="calculator" hidden>
+<h2>Loan calculator</h2>
+<p class="lead">See your monthly payment before you apply.</p>
+<div class="card">
+<div class="row">
+<div><label for="cAmt">Loan amount (KES)</label><input id="cAmt" type="number" min="1000" step="1000" value="100000"></div>
+<div><label for="cMon">Repayment period (months)</label><input id="cMon" type="number" min="1" max="72" value="12"></div>
+<div><label for="cRate">Interest per month (%)</label><input id="cRate" type="number" min="0" step="0.1" value="1"></div>
+</div>
+<p class="note">Interest is charged on the reducing balance. Change the rate to match the loan type.</p>
+</div>
+<div class="grid" id="cOut"></div>
+<div class="msg" id="cMsg"></div>
+<div class="card"><b>Repayment schedule</b>
+<div class="tw"><table id="sched"><thead><tr><th>Month</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="guarantors" hidden>
+<h2>Guarantors</h2>
+<p class="lead">Ask other members to guarantee your loan, and answer requests sent to you.</p>
+<div class="card">
+<b>Request a guarantor</b>
+<div class="row">
+<div><label for="gLoan">Loan amount (KES)</label><input id="gLoan" type="number" min="1000" step="1000" value="250000"></div>
+<div><label for="gWho">Guarantor</label><select id="gWho"></select></div>
+<div><label for="gAmt">Amount to guarantee (KES)</label><input id="gAmt" type="number" min="1000" step="1000"></div>
+</div>
+<div class="note" id="gNeed"></div>
+<button class="btn" id="gSend">Send request</button>
+<div class="msg" id="gMsg" role="status"></div>
+</div>
+<div class="card"><b>My requests</b><div id="gMine"></div></div>
+<div class="card"><b>Requests to me</b><div id="gIn"></div>
+<p class="note">Demo only: in the live portal, these appear on the guarantor’s own login.</p></div>
+</section>
+
+<section id="dividends" hidden>
+<h2>Dividends and interest statement</h2>
+<p class="lead">What your shares and deposits earned each year.</p>
+<div class="card">
+<label for="dYear">Financial year</label>
+<select id="dYear"></select>
+<div class="grid" id="dSum" style="margin-top:12px"></div>
+</div>
+<div class="card"><b>Year by year</b>
+<div class="tw"><table id="dTab"><thead><tr><th>Year</th><th>Share capital</th><th>Dividend rate</th><th>Dividend</th><th>Average deposits</th><th>Interest rate</th><th>Interest</th><th>Tax withheld</th><th>Net paid</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<p class="note" id="dNote"></p>
+<p class="note noprint">To save as PDF, use the artifact’s Export → PDF.</p></div>
+</section>
+
 </main>
-<footer>Protected access · Golden Generation SACCO</footer>
+<script>
+// ===== SETTINGS: replace these with values from your SACCO database =====
+var CFG={multiplier:5,monthlyRate:1,whtPct:5,minGuarantee:1000};
+var ME={name:"Member",no:"GG-0142",deposits:180000,shares:600,outstanding:150000,id:"GG-0142"};
+var OTHERS=[
+ {id:"GG-0107",name:"Wanjiku Mwangi",deposits:420000,guaranteed:150000},
+ {id:"GG-0119",name:"Otieno Odhiambo",deposits:310000,guaranteed:0},
+ {id:"GG-0133",name:"Amina Hassan",deposits:260000,guaranteed:200000},
+ {id:"GG-0156",name:"Kiprono Koech",deposits:95000,guaranteed:0}];
+var YEARS=[
+ {y:2024,shares:41000,divRate:9,avgDep:98000,intRate:5,final:true},
+ {y:2025,shares:52000,divRate:10,avgDep:134000,intRate:6,final:true},
+ {y:2026,shares:60000,divRate:10,avgDep:171000,intRate:6,final:false}];
+var INCOMING=[{id:"in1",from:"Mercy Njeri (GG-0128)",loan:300000,amt:60000,status:"pending"}];
+// ========================================================================
+var $=function(i){return document.getElementById(i)};
+var K=function(n){return "KES "+Math.round(n).toLocaleString("en-KE")};
+var store={out:[],inc:INCOMING};
+try{var s=localStorage.getItem("gg-guar");if(s)store=JSON.parse(s)}catch(e){}
+function save(){try{localStorage.setItem("gg-guar",JSON.stringify(store))}catch(e){}}
+
+/* tabs */
+var tabs=["limit","calculator","guarantors","dividends"];
+function show(t){if(tabs.indexOf(t)<0)t="limit";
+ tabs.forEach(function(x){$(x).hidden=x!==t});
+ document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
+ if(location.hash!=="#"+t)history.replaceState(null,"","#"+t)}
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){show(b.dataset.t)}});
+window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+
+/* loan limit */
+var max=ME.deposits*CFG.multiplier,avail=Math.max(0,max-ME.outstanding);
+$("avail").textContent=K(avail);
+$("usedBar").style.width=Math.min(100,ME.outstanding/max*100)+"%";
+$("limitNote").textContent=K(ME.outstanding)+" of your "+K(max)+" limit is already in use.";
+$("sDep").textContent=K(ME.deposits);$("sMul").textContent=CFG.multiplier+"× deposits";
+$("sMax").textContent=K(max);$("sOut").textContent=K(ME.outstanding);
+$("how").textContent="Maximum limit = deposits × "+CFG.multiplier+" = "+K(max)+". Available = limit − outstanding loans = "+K(avail)+". Your own deposits cover up to "+K(ME.deposits)+" of any loan; the rest needs guarantors.";
+
+/* calculator */
+function calc(){
+ var P=+$("cAmt").value,n=Math.round(+$("cMon").value),r=+$("cRate").value/100,m=$("cMsg");
+ var tb=$("sched").tBody||document.querySelector("#sched tbody");
+ if(!(P>0)||!(n>0)){m.textContent="Enter a loan amount and a period of at least 1 month.";m.className="msg err";tb.innerHTML="";$("cOut").innerHTML="";return}
+ var pay=r>0?P*r/(1-Math.pow(1+r,-n)):P/n,bal=P,ti=0,h="";
+ for(var i=1;i<=n;i++){var it=bal*r,pr=pay-it;bal=Math.max(0,bal-pr);ti+=it;
+  h+="<tr><td>"+i+"</td><td>"+K(pay)+"</td><td>"+K(pr)+"</td><td>"+K(it)+"</td><td>"+K(bal)+"</td></tr>"}
+ tb.innerHTML=h;
+ $("cOut").innerHTML=[["Monthly payment",K(pay)],["Total interest",K(ti)],["Total to repay",K(P+ti)]].map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("");
+ if(P>avail){m.textContent="This is "+K(P-avail)+" above your available limit of "+K(avail)+". Lower the amount or clear part of your current loan.";m.className="msg err"}
+ else{m.textContent="Within your available limit of "+K(avail)+".";m.className="msg ok"}}
+["cAmt","cMon","cRate"].forEach(function(i){$(i).oninput=calc});
+$("cRate").value=CFG.monthlyRate;calc();
+
+/* guarantors */
+function cap(o){return Math.max(0,o.deposits*CFG.multiplier-o.guaranteed)}
+OTHERS.forEach(function(o){var p=document.createElement("option");p.value=o.id;
+ p.textContent=o.name+" ("+o.id+") · can guarantee "+K(cap(o));$("gWho").appendChild(p)});
+function need(){var L=+$("gLoan").value,n=Math.max(0,L-ME.deposits);
+ $("gNeed").textContent=n>0?"Your deposits cover "+K(Math.min(L,ME.deposits))+". You need guarantors for "+K(n)+".":"Your deposits cover this loan. You don’t need a guarantor.";
+ $("gAmt").value=n>0?n:"";return n}
+$("gLoan").oninput=need;need();
+$("gSend").onclick=function(){
+ var m=$("gMsg"),o=OTHERS.filter(function(x){return x.id===$("gWho").value})[0],a=+$("gAmt").value,L=+$("gLoan").value;
+ m.className="msg err";
+ if(!(a>=CFG.minGuarantee)){m.textContent="Enter an amount of at least "+K(CFG.minGuarantee)+".";return}
+ if(a>cap(o)){m.textContent=o.name+" can only guarantee "+K(cap(o))+" right now.";return}
+ if(store.out.some(function(r){return r.to===o.id&&r.status==="pending"})){m.textContent="You already have a pending request with "+o.name+".";return}
+ store.out.push({to:o.id,name:o.name,loan:L,amt:a,status:"pending"});save();
+ m.className="msg ok";m.textContent="Request sent to "+o.name+". You will be notified when they respond.";drawG()};
+function tag(s){return '<span class="tag '+s+'">'+s.charAt(0).toUpperCase()+s.slice(1)+'</span>'}
+function drawG(){
+ $("gMine").innerHTML=store.out.length?store.out.map(function(r){return '<div class="item"><span>'+r.name+' · guarantees '+K(r.amt)+' of '+K(r.loan)+'</span>'+tag(r.status)+'</div>'}).join(""):'<p class="note">No requests yet. Send one above.</p>';
+ $("gIn").innerHTML=store.inc.map(function(r,i){return '<div class="item"><span>'+r.from+' asks you to guarantee '+K(r.amt)+' of a '+K(r.loan)+' loan</span><span>'+(r.status==="pending"?'<button class="btn alt" data-i="'+i+'" data-a="accepted">Accept</button><button class="btn alt" data-i="'+i+'" data-a="declined">Decline</button>':tag(r.status))+'</span></div>'}).join("")||'<p class="note">No requests to you.</p>';
+ document.querySelectorAll("#gIn button").forEach(function(b){b.onclick=function(){store.inc[b.dataset.i].status=b.dataset.a;save();drawG()}})}
+drawG();
+
+/* dividends */
+YEARS.forEach(function(r){r.div=r.shares*r.divRate/100;r.int=r.avgDep*r.intRate/100;r.tax=(r.div+r.int)*CFG.whtPct/100;r.net=r.div+r.int-r.tax;
+ var o=document.createElement("option");o.value=r.y;o.textContent=r.y+(r.final?"":" (projected)");$("dYear").appendChild(o)});
+$("dYear").value=YEARS[YEARS.length-1].y;
+function drawD(){
+ var y=YEARS.filter(function(r){return r.y==$("dYear").value})[0];
+ $("dSum").innerHTML=[["Dividend on shares",y.div],["Interest on deposits",y.int],["Tax withheld ("+CFG.whtPct+"%)",-y.tax],["Net amount",y.net]].map(function(x){return '<div class="card stat" style="margin:0"><small>'+x[0]+'</small><b>'+(x[1]<0?"− ":"")+K(Math.abs(x[1]))+'</b></div>'}).join("");
+ $("dNote").textContent=y.final?"Figures for "+y.y+" are final.":"Figures for "+y.y+" are projected until the AGM approves the rates."}
+$("dYear").onchange=drawD;
+document.querySelector("#dTab tbody").innerHTML=YEARS.map(function(r){return "<tr><td>"+r.y+"</td><td>"+K(r.shares)+"</td><td>"+r.divRate+"%</td><td>"+K(r.div)+"</td><td>"+K(r.avgDep)+"</td><td>"+r.intRate+"%</td><td>"+K(r.int)+"</td><td>"+K(r.tax)+"</td><td>"+K(r.net)+"</td></tr>"}).join("");
+var tot=function(k){return YEARS.reduce(function(a,r){return a+r[k]},0)};
+document.querySelector("#dTab tfoot").innerHTML="<tr><td>Total</td><td></td><td></td><td>"+K(tot("div"))+"</td><td></td><td></td><td>"+K(tot("int"))+"</td><td>"+K(tot("tax"))+"</td><td>"+K(tot("net"))+"</td></tr>";
+drawD();
+show(location.hash.slice(1));
+</script>
 </body>
 </html>
