@@ -165,7 +165,18 @@ body.member-on .app{display:none}
 .svc.soon svg{stroke:var(--muted)}.svc.soon .s{color:#9a6a00}
 #svcPanel{margin-top:12px}
 </style>
-<style>.tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}</style>
+<style>
+.tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
+/* Staff overview dashboard */
+.dash-welcome{background:linear-gradient(120deg,#103f39,#1c6658);color:#fff;padding:24px;border-radius:18px;margin:18px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.dash-welcome h2{color:#fff;font-size:24px;margin:5px 0}.dash-welcome p{color:#d8e8e1;margin:5px 0}.dash-date{color:#f3d98c;font-size:12px;font-weight:700}
+.dash-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0 24px}
+.dash-action{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:17px;text-align:left;cursor:pointer;font:inherit;transition:.2s}
+.dash-action:hover{border-color:var(--accent);transform:translateY(-2px)}.dash-action strong{display:block;margin-bottom:5px;font-size:14px}.dash-action span{color:var(--muted);font-size:12px}
+.dash-workload{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0 22px}
+.dash-work-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px}.dash-work-item small{color:var(--muted);font-weight:650}.dash-work-item b{display:block;font-size:25px;margin-top:8px}
+@media(max-width:600px){.dash-welcome{padding:19px;display:block}.dash-welcome h2{font-size:21px}}
+</style>
 </head>
 <body>
 <div id="login"><div class="box">
@@ -198,11 +209,20 @@ body.member-on .app{display:none}
 <div class="wrap">
 <div class="tabs" id="tabs"><button data-t="ov" aria-current="page">Overview</button><button data-t="mem">Members</button><button data-t="con">Contributions</button><button data-t="loa">Loans</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
-<section id="ov" class="view on"><div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">A live snapshot of Golden Generation SACCO activity.</p></div></div><div class="stats" id="stats"></div><h2>Latest postings</h2><div class="card scroll" id="latest"></div>
-  <h2>Change my password</h2><div class="card"><div class="form">
-    <div><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"></div>
-    <div><label for="cp2">Repeat it</label><input id="cp2" type="password" autocomplete="new-password"></div>
-    <div><button class="btn" id="cpGo">Change</button></div></div></div></section>
+<section id="ov" class="view on">
+  <div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">Your Golden Generation SACCO operations workspace.</p></div></div>
+  <div class="dash-welcome"><div><div class="dash-date" id="dashDate"></div><h2>Welcome to your workspace</h2><p id="dashGreeting">Manage members, contributions and loan operations from one place.</p></div><div class="brandmark">G</div></div>
+  <h2>Quick actions</h2>
+  <div class="dash-actions">
+    <button type="button" class="dash-action" onclick="tab('mem')"><strong>＋ Member management</strong><span>Register and view SACCO members</span></button>
+    <button type="button" class="dash-action" onclick="tab('con')"><strong>＋ Record contribution</strong><span>Post member deposits and shares</span></button>
+    <button type="button" class="dash-action" onclick="tab('loa')"><strong>▤ Loan management</strong><span>Review and process loan applications</span></button>
+  </div>
+  <h2>Key SACCO figures</h2><div class="stats" id="stats"></div>
+  <h2>Loan workload</h2><div class="dash-workload" id="dashWorkload"></div>
+  <h2>Latest postings</h2><div class="card scroll" id="latest"></div>
+  <h2>Change my password</h2><div class="card"><div class="form"><div><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"></div><div><label for="cp2">Repeat it</label><input id="cp2" type="password" autocomplete="new-password"></div><div><button class="btn" id="cpGo">Change</button></div></div></div>
+</section>
 
 <section id="mem" class="view">
   <div data-roles="admin,teller"><h2>Register a new member</h2>
@@ -268,7 +288,8 @@ body.member-on .app{display:none}
       <div><button class="btn" id="tcCsv">Download CSV</button></div>
     </div></div>
     <div id="tcOut"></div>
-      <div id="tover" class="tool-view"><div id="toOut"></div></div>
+  </div>
+  <div id="tover" class="tool-view"><div id="toOut"></div></div>
   <div id="telig" class="tool-view">
     <div class="card"><div class="form">
       <div><label for="tlM">Member</label><select id="tlM"></select></div>
@@ -408,8 +429,7 @@ body.member-on .app{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-
- var PORTAL="staff";
+var PORTAL="staff";
 var DOM="@goldengeneration.app",URL_="https://tdhfqaqgjmwgwjxtlepz.supabase.co",KEY="sb_publishable_1zjFhUSN3G-Pe3mbi1QHEg_7l-Yr1Y-";
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -464,6 +484,17 @@ function render(){
   var wait=D.loans.filter(function(l){return l.status==="under_review"||l.status==="board_review"}).length;
   var out=D.loans.filter(function(l){return l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
   $("stats").innerHTML=[["Active members",act_],["Total deposits",kes(dep)],["Total share capital",kes(sh)],["Loans outstanding",kes(out)],["Awaiting decision",wait]].map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join("");
+  // Dashboard date and staff greeting
+  $("dashDate").textContent=new Date().toLocaleDateString("en-KE",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  $("dashGreeting").textContent="Welcome back. You are signed in as "+(role||"SACCO Staff").replace(/_/g," ") +". Manage your daily operations here.";
+
+  // Loan workload summary
+  var approvedCount=D.loans.filter(function(l){return l.status==="approved"}).length;
+  var boardCount=D.loans.filter(function(l){return l.status==="board_review"}).length;
+  $("dashWorkload").innerHTML='<div class="dash-work-item"><small>Awaiting loan decision</small><b>'+wait+'</b></div>'+
+    '<div class="dash-work-item"><small>Awaiting board review</small><b>'+boardCount+'</b></div>'+
+    '<div class="dash-work-item"><small>Approved, awaiting disbursement</small><b>'+approvedCount+'</b></div>';
+
   $("latest").innerHTML=ledTable();$("latest2").innerHTML=ledTable();
   var q=$("q").value.toLowerCase();
   $("mlist").innerHTML='<table><tr><th>No.</th><th>Name</th><th>Phone</th><th>Status</th><th>Login</th><th class="n">Deposits</th><th class="n">Shares</th><th></th></tr>'+(D.mem.filter(function(m){return (m.member_no+m.full_name+m.phone).toLowerCase().indexOf(q)>-1}).map(function(m){
@@ -495,7 +526,7 @@ document.addEventListener("click",function(e){
   if(b.dataset.ds)act(b,function(){return rpc("disburse_loan",{p_loan:b.dataset.ds})},"Loan marked as disbursed.");
 });
 $("q").addEventListener("input",render);
- $("nAdd").addEventListener("click",function(){
+$("nAdd").addEventListener("click",function(){
   var n=$("nName").value.trim(),p=$("nPh").value.trim(),i=$("nId").value.trim();
   if(!n||!p||!i){toast("Fill in name, phone and national ID.");return}
   act($("nAdd"),function(){return rpc("register_member",{p_name:n,p_phone:p,p_national_id:i}).then(function(){$("nName").value=$("nPh").value=$("nId").value=""})},"Member added as pending.");
@@ -648,21 +679,20 @@ async function loadMemberPortal(m){
   var dep=balance?balance.deposits:0,shares=balance?balance.share_capital:0;
   var outstanding=loans.reduce(function(sum,l){return sum+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
   $("mDeposits").textContent=moneyCell(dep);$("mDeposits2").textContent=moneyCell(dep);
- $("mDeposits").textContent=moneyCell(dep);$("mDeposits2").textContent=moneyCell(dep);
-$("mShares").textContent=moneyCell(shares);$("mShares2").textContent=moneyCell(shares);
-$("mOutstanding").textContent=moneyCell(outstanding);
-$("hDep").textContent=moneyCell(dep);$("hShr").textContent=moneyCell(shares);$("hOut").textContent=moneyCell(outstanding);
-$("mRecent").innerHTML=memberLedgerTable(ledger.slice(0,8));
-$("mStatementTable").innerHTML=memberLedgerTable(ledger);
-$("mLoanList").innerHTML=memberLoanCards(loans);
+  $("mShares").textContent=moneyCell(shares);$("mShares2").textContent=moneyCell(shares);
+  $("mOutstanding").textContent=moneyCell(outstanding);
+  $("hDep").textContent=moneyCell(dep);$("hShr").textContent=moneyCell(shares);$("hOut").textContent=moneyCell(outstanding);
+  $("mRecent").innerHTML=memberLedgerTable(ledger.slice(0,8));
+  $("mStatementTable").innerHTML=memberLedgerTable(ledger);
+  $("mLoanList").innerHTML=memberLoanCards(loans);
 
-var problems=[];
-results.forEach(function(r,i){if(r.status==="rejected")problems.push(["savings","loans","transactions"][i]+": "+r.reason.message)});
-if(problems.length){
-  toast("Some account information could not be loaded. Please contact the SACCO administrator.");
-  console.warn("Member portal data requests:",problems.join("; "));
-}
-memberExtras();
+  var problems=[];
+  results.forEach(function(r,i){if(r.status==="rejected")problems.push(["savings","loans","transactions"][i]+": "+r.reason.message)});
+  if(problems.length){
+    toast("Some account information could not be loaded. Please contact the SACCO administrator.");
+    console.warn("Member portal data requests:",problems.join("; "));
+  }
+  memberExtras();
 }
 $("mPassGo").addEventListener("click",async function(){
   var a=$("mPass1").value,b=$("mPass2").value;
@@ -742,7 +772,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-svc]
   },6000);
   window.WB_QUOTES=Q;
 })();
- /* ===== Member features: loan application, schedule, profile edit, guarantees, print ===== */
+
+/* ===== Member features: loan application, schedule, profile edit, guarantees, print ===== */
 var PRODUCTS=null;
 function rateText(p){return (+p.rate_pct)+"% per "+(p.rate_period==="month"?"month":"year")+", "+(p.rate_type==="flat"?"flat rate":"reducing balance")}
 function buildSchedule(l){
