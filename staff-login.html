@@ -2,158 +2,1069 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Golden Generation SACCO – Staff portal</title>
-<meta name="claude:search" content="Prototype staff portal for a Kenyan SACCO with sample data. Staff search members, approve or reject loan applications, record deposits and loan repayments with receipts, and track arrears. Role switcher limits what a teller, loan officer or manager can see. Also called a savings and credit co-operative back office.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3a">
+<title>Golden Generation SACCO – Staff Portal</title>
 <style>
-:root{--bg:#f7f5ef;--card:#fff;--ink:#1d2a22;--mute:#5d6b62;--line:#e1ddd0;--accent:#1f6b43;--accent-ink:#fff;--warn:#b4531a;--bad:#a82b2b;--good:#1f6b43;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1b261f;--ink:#e8efe9;--mute:#9db0a3;--line:#2c3b31;--accent:#4cb27c;--accent-ink:#0c1710;--warn:#e59a62;--bad:#ef7f7f;--good:#4cb27c}}
-:root[data-theme="dark"]{--bg:#121a15;--card:#1b261f;--ink:#e8efe9;--mute:#9db0a3;--line:#2c3b31;--accent:#4cb27c;--accent-ink:#0c1710;--warn:#e59a62;--bad:#ef7f7f;--good:#4cb27c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f6f4ee;--surface:#fff;--ink:#16211f;--muted:#5d6b68;--line:#e2ded3;--brand:#0f3d3a;--accent:#e8a317;--ok:#1f7a4d;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1514;--surface:#17211f;--ink:#eef2f0;--muted:#98a8a4;--line:#2a3835;--ok:#4cc38a;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0e1514;--surface:#17211f;--ink:#eef2f0;--muted:#98a8a4;--line:#2a3835;--ok:#4cc38a;--bad:#ff8a80}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
-h1{font-size:20px;margin:0}
-.sub{color:var(--mute);font-size:13px}
-select,input,button{font:inherit;color:var(--ink)}
-select,input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
-button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;cursor:pointer}
-button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-button.bad{color:var(--bad)}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-nav button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.stat b{display:block;font-size:20px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 60px}
+.top{background:var(--brand);color:#fff;padding:14px 16px}
+.top .in{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top small{opacity:.8;display:block}
+.tabs{display:flex;gap:6px;margin:16px 0;overflow-x:auto}
+.tabs button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-current="page"]{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.stat small{color:var(--muted);font-size:13px}.stat b{display:block;font-size:24px;margin-top:4px}
+h2{font-size:18px;margin:18px 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px;align-items:end}
+.btn{appearance:none;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;cursor:pointer}
+.btn.gold{background:var(--accent);color:#1b1503}.btn.red{background:var(--bad);color:#fff}.btn.sm{padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:560px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
-.ok{color:var(--good)}.warn{color:var(--warn)}.no{color:var(--bad)}
-.hide{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}.n{text-align:right}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.wait{color:#9a6a00;border-color:var(--accent)}.tag.no{color:var(--bad);border-color:var(--bad)}
+.loan{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.loan h3{margin:0;font-size:16px}.loan p{margin:3px 0;color:var(--muted);font-size:14px}.acts{display:flex;gap:8px}
+.view{display:none}.view.on{display:block}
+.note{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:12px;display:none;z-index:60}
+#login{position:fixed;inset:0;z-index:50;background:var(--brand);display:flex;align-items:center;justify-content:center;padding:20px}
+#login .box{background:var(--surface);border-radius:20px;padding:24px;width:100%;max-width:380px}
+#login h1{font-size:22px;margin:0 0 4px}
+.app-on #login{display:none}body.member-on #login{display:none}body:not(.app-on) .app{display:none}
+
+/* Golden Generation SACCO — premium interface layer */
+:root{--bg:#f4f6f3;--surface:#fff;--ink:#172522;--muted:#71807b;--line:#e4eae5;--brand:#103f39;--accent:#e5aa2c;--ok:#168653;--bad:#c4473d;--nav:#103a35}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101917;--surface:#182320;--ink:#edf4ef;--muted:#a2b1aa;--line:#2a3933;--nav:#0b2d29}}
+*{box-sizing:border-box}html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{font-size:14px}.top{position:sticky;top:0;z-index:30;background:var(--nav);padding:13px 24px;box-shadow:0 5px 20px #102a241a}
+.top .in{max-width:none;margin:0;display:flex;justify-content:space-between;align-items:center}.top b{font-size:16px;letter-spacing:.02em}.top small{font-size:11px;color:#c4d8d0;margin-top:3px}
+.top .brandlock{display:flex;align-items:center;gap:12px}.brandmark{width:38px;height:38px;border-radius:12px;background:var(--accent);color:#17352e;display:grid;place-items:center;font-weight:900;font-size:19px}
+.top .btn.gold{background:var(--accent);color:#172b25}.wrap{max-width:none;margin:0;padding:24px 28px 64px 278px}
+.tabs{position:fixed;left:0;top:64px;bottom:0;width:244px;z-index:20;margin:0;padding:22px 14px;background:var(--nav);display:flex;flex-direction:column;gap:7px;overflow-y:auto;border-top:1px solid #ffffff18}
+.tabs:before{content:"WORKSPACE";font-size:10px;letter-spacing:.16em;color:#8eaaa0;font-weight:800;padding:5px 12px 9px}
+.tabs button{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#d5e3dd;font-size:13px;font-weight:600;padding:12px 14px;border-radius:11px}
+.tabs button[aria-current="page"]{background:#ffffff17;color:#fff;border-color:#ffffff1a;box-shadow:inset 3px 0 var(--accent)}
+.view h2{font-size:16px;font-weight:750;letter-spacing:-.01em;margin:26px 0 12px}.stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 18px #19352a08;margin-bottom:14px}
+.stat small{font-size:12px;font-weight:650}.stat b{font-size:23px;letter-spacing:-.03em;margin-top:8px}.stat:before{content:"";display:block;width:28px;height:3px;border-radius:3px;background:var(--accent);margin-bottom:12px}
+label{font-size:12px;font-weight:650}input,select{border-radius:10px;border-color:var(--line);background:var(--surface);min-height:43px}
+.btn{border-radius:10px;transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.btn.gold{background:var(--accent);color:#1d2b24}
+table{font-size:13px}th{letter-spacing:.06em;text-transform:uppercase;font-size:10px}th,td{padding:12px 9px}.loan{align-items:flex-start}.loan .acts{align-items:center;flex-wrap:wrap}
+#login{background:radial-gradient(circle at 15% 20%,#28675b 0,transparent 35%),linear-gradient(135deg,#0b302c,#145047 58%,#0b302c);padding:24px}
+#login .box{max-width:440px;border:1px solid #ffffff25;border-radius:22px;padding:30px;box-shadow:0 25px 80px #001c1880}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.login-brand .brandmark{width:46px;height:46px}
+#login h1{font-size:25px;letter-spacing:-.04em;color:var(--ink)}#login .note{font-size:12px}
+#login .login-sub{color:var(--muted);line-height:1.5;margin:6px 0 22px}#login .login-foot{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+#login a{font-size:13px;font-weight:650}
+.login-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 10px}
+.login-choice{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 8px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.login-choice.active{background:var(--brand);color:#fff;border-color:var(--brand)}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.section-head h2{margin:0}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+@media(max-width:760px){.top{padding:11px 15px}.top b{font-size:14px}.wrap{padding:16px 14px 88px;margin:0}
+.tabs{top:auto;bottom:0;width:100%;height:68px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;gap:4px;border-top:1px solid #ffffff20}
+.tabs:before{display:none}.tabs button{width:auto;flex:1;text-align:center;padding:9px 5px;font-size:11px;border-radius:9px;white-space:normal}
+.tabs button[aria-current="page"]{box-shadow:inset 0 2px var(--accent)}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{padding:14px;border-radius:13px}.stat b{font-size:19px}.view h2{margin-top:22px}}
+
+
+/* Member portal */
+#memberPortal{display:none;min-height:100vh;background:var(--bg)}
+body.member-on #memberPortal{display:block}
+body.member-on .app{display:none}
+.member-wrap{max-width:980px;margin:0 auto;padding:18px 16px 90px}
+.member-hero{background:linear-gradient(135deg,#0f3d3a,#14534c);color:#fff;border-radius:20px;padding:22px;margin:10px 0 18px;box-shadow:0 12px 30px rgba(15,61,58,.14)}
+.member-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.hero-l{min-width:0;flex:1 1 auto}
+.hero-r{flex:none;display:flex;flex-direction:column;gap:8px}
+.hb{display:flex;justify-content:space-between;align-items:baseline;gap:20px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 14px;min-width:240px}
+.hb small{font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.75)}
+.hb b{font-size:16px;color:#fff;white-space:nowrap}
+.hb:first-child b{color:#e8c56e}
+@media(max-width:760px){.member-hero{flex-direction:column;gap:14px}.hero-r{width:100%}.hb{min-width:0}}
+.member-hero .hg{font-size:15px;font-weight:700;color:#e8c56e;letter-spacing:.01em}
+.member-hero h1{margin:2px 0 8px;line-height:1.15}
+.member-hero .hw1{font-size:16px;font-weight:650;color:#fff}
+.member-hero .hw2{font-size:14.5px;color:rgba(255,255,255,.82);margin-top:2px}
+.member-hero .mno{margin-top:10px;font-size:12.5px;color:rgba(255,255,255,.68)}
+.member-hero h1{margin:7px 0 4px;font-size:25px}
+.member-hero p{margin:0;color:rgba(255,255,255,.78)}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.member-stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.member-stat small{display:block;color:var(--muted)}
+.member-stat b{display:block;font-size:22px;margin-top:7px;color:var(--brand)}
+.member-nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px}
+.member-nav button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:var(--surface);color:var(--ink);font:inherit}
+.member-nav button[aria-current="page"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.member-view{display:none}.member-view.on{display:block}
+.member-table{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}
+.member-table table{min-width:540px}
+.member-note{background:rgba(232,163,23,.10);border:1px solid rgba(232,163,23,.35);padding:13px 15px;border-radius:12px;color:var(--ink);font-size:13px}
+.member-top{background:var(--brand);color:#fff;padding:14px 16px}
+.member-top .in{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:520px){.member-hero h1{font-size:22px}.member-stat b{font-size:20px}}
+
+.sched{margin-top:12px}.sched table{min-width:480px}.print-only{display:none}
+@media print{#login,.app,.member-top,.member-nav,.member-hero,.toast,.no-print{display:none!important}.member-view{display:none!important}#mstatement{display:block!important}.print-only{display:block!important}#memberPortal{background:#fff}.member-table{border:0;padding:0}.member-table table{min-width:0}}
+.wb{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#fffaf0 0%,#f1f7f4 100%);border:1px solid #e6dcc3;border-left:5px solid var(--accent);border-radius:16px;padding:12px 16px;margin:0 0 4px;box-shadow:0 4px 12px rgba(15,61,58,.06)}
+.wb-art{flex:none;width:58px;height:58px}
+.wb-body{min-width:0;flex:1}
+.wb .eyebrow{font-size:10.5px;letter-spacing:.09em;font-weight:700;color:#8a6212}
+.wb-msg{margin:2px 0 8px;color:var(--ink);font-size:14px;line-height:1.4}
+.wb-quote{margin:0;padding:8px 14px;min-height:38px;display:flex;align-items:center;background:var(--brand);color:#fff;border-radius:10px;font:italic 600 16px/1.35 Georgia,"Times New Roman",serif;transition:opacity .4s ease,transform .4s ease}
+.wb-quote.out{opacity:0;transform:translateY(5px)}
+@media(prefers-reduced-motion:reduce){.wb-quote{transition:none}}
+@media(max-width:560px){.wb{padding:10px 12px;gap:10px}.wb-art{width:42px;height:42px;align-self:flex-start;margin-top:2px}.wb-msg{font-size:13.5px}.wb-quote{font-size:15px;min-height:62px}}
+.brandlock,.top .brandlock{display:flex;align-items:center;gap:12px;min-width:0}
+.brandmark{flex:none}
+.brandlock b{display:block;line-height:1.15}
+.brandlock small{display:block;margin-top:2px}
+.iconbtn{flex:none;width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:12px}
+/* ===== Professional member card ===== */
+.member-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:stretch;gap:24px;padding:26px 28px;border-radius:22px;border:1px solid rgba(232,197,110,.28);background:radial-gradient(circle at 92% -10%,rgba(232,197,110,.22),transparent 42%),radial-gradient(circle at -5% 120%,rgba(58,165,125,.20),transparent 45%),linear-gradient(135deg,#0a2d2a 0%,#0f3d3a 50%,#16524e 100%);box-shadow:0 18px 40px rgba(10,45,42,.22)}
+.member-hero::before{content:"";position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.07);box-shadow:0 0 0 34px rgba(255,255,255,.025),0 0 0 68px rgba(255,255,255,.02);pointer-events:none}
+.member-hero::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#f3d98c,#b8892b)}
+.member-hero>*{position:relative;z-index:1}
+.hero-l{display:flex;align-items:center;gap:18px;min-width:0;flex:1 1 auto}
+.av{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 24px Georgia,serif;color:#0f3d3a;background:linear-gradient(145deg,#f6e2a0,#c9962b);box-shadow:0 0 0 4px rgba(232,197,110,.22),0 6px 14px rgba(0,0,0,.25)}
+.hero-t{min-width:0}
+.member-hero .hg{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e8c56e}
+.member-hero h1{margin:4px 0 10px;font:700 30px/1.12 Georgia,"Times New Roman",serif;letter-spacing:.005em;color:#fff}
+.member-hero .hw1{font-size:15.5px;font-weight:650;color:#fff}
+.member-hero .hw2{font-size:14px;color:rgba(255,255,255,.78);margin-top:2px}
+.member-hero .mno{display:inline-block;margin-top:12px;padding:4px 12px;border:1px solid rgba(232,197,110,.45);border-radius:999px;font-size:12px;letter-spacing:.03em;color:rgba(255,255,255,.85);background:rgba(0,0,0,.14)}
+.member-hero .mno strong{color:#f3d98c}
+.hero-r{flex:none;display:flex;flex-direction:column;justify-content:center;gap:0;min-width:270px;padding:16px 20px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(4px)}
+.hr-h{font-size:11px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.65);margin-bottom:8px}
+.hb{display:flex;justify-content:space-between;align-items:baseline;gap:16px;min-width:0;padding:9px 0;background:none;border:0;border-radius:0;border-top:1px solid rgba(255,255,255,.14)}
+.hb small{font-size:12.5px;color:rgba(255,255,255,.75)}
+.hb b{font-size:15.5px;font-weight:650;color:#fff;white-space:nowrap}
+.hb.main{display:block;border-top:0;padding:0 0 12px}
+.hb.main small{display:block;font-size:12.5px}
+.hb.main b{display:block;margin-top:2px;font-size:28px;font-weight:700;color:#f3d98c;letter-spacing:.01em}
+.hb:first-child b{color:#fff}
+@media(max-width:760px){.member-hero{flex-direction:column;gap:16px;padding:20px 18px 18px 22px}.hero-l{gap:14px;align-items:flex-start}.av{width:50px;height:50px;font-size:19px}.member-hero h1{font-size:25px;margin-bottom:8px}.hero-r{min-width:0;width:100%;padding:14px 16px}.hb.main b{font-size:25px}}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.svc{appearance:none;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 8px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.svc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,61,58,.10)}
+.svc svg{width:30px;height:30px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc .t{font-weight:650;font-size:14px;line-height:1.2}.svc .s{font-size:11.5px;color:var(--muted)}
+.svc.soon svg{stroke:var(--muted)}.svc.soon .s{color:#9a6a00}
+#svcPanel{margin-top:12px}
 </style>
+<style>.tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}</style>
 </head>
 <body>
-<div class="wrap" id="login"><div class="card" style="max-width:380px;margin:8vh auto"><h1>Golden Generation SACCO</h1><div class="sub" style="margin-bottom:12px">Staff sign in</div><div style="display:grid;gap:8px"><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="pri" id="lg">Sign in</button><div class="sub no" id="lm"></div><div class="sub">Demo accounts: teller, officer or manager. Password: sacco123</div></div></div></div>
-<div class="wrap hide" id="app">
-<header>
- <div><h1>Golden Generation SACCO</h1><div class="sub">Staff portal · Demo with sample data</div></div>
- <div class="row"><span class="sub" id="who"></span><button id="out">Sign out</button><input type="hidden" id="role" value="officer"></div>
-</header>
-<div class="stats" id="stats"></div>
-<nav id="nav"></nav>
+<div id="login"><div class="box">
+  <div class="login-brand"><div class="brandmark">G</div><div><div style="font-weight:850;letter-spacing:.04em;color:var(--brand)">GOLDEN GENERATION</div><div class="note">SAVINGS & CREDIT CO-OPERATIVE SOCIETY</div></div></div>
+  <div class="eyebrow">SECURE SACCO ACCESS</div><h1 id="loginHeading">Staff sign in</h1>
+  <div class="login-switch" role="group" aria-label="Choose login type" style="display:none">
+    <button type="button" class="login-choice active" id="staffMode" aria-pressed="true">Staff Login</button>
+    <button type="button" class="login-choice" id="memberMode" aria-pressed="false">Member Login</button>
+  </div>
+  <p class="login-sub" id="loginDescription">Access the SACCO staff management workspace.</p>
+  <label for="uE">Login ID / National ID</label><input id="uE" autocomplete="username" autocapitalize="none" placeholder="Enter your login ID">
+  <label for="uP">Password</label><input id="uP" type="password" autocomplete="current-password" placeholder="Enter your password">
+  <p class="note" id="uErr" role="alert" style="color:var(--bad);min-height:18px"></p>
+  <button class="btn gold" id="uGo" style="width:100%">Sign in securely</button>
+  <div class="login-foot"><p style="text-align:center;margin:0"><a href="#" id="fgt" style="color:var(--brand)">Forgot password?</a></p>
+  <div id="rst" style="display:none"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="note">Enter your National ID. We will send a one-time code to the phone number registered with the SACCO.</p>
+  <label for="fI">National ID</label><input id="fI" inputmode="numeric" autocapitalize="none" autocomplete="off">
+  <button class="btn" id="fRequest" type="button" style="width:100%">Send reset code</button>
+  <label for="fC">One-time code</label><input id="fC" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+  <label for="fP">New password (at least 8 characters)</label><input id="fP" type="password" autocomplete="new-password">
+  <label for="fP2">Confirm new password</label><input id="fP2" type="password" autocomplete="new-password">
+  <p class="note" id="fErr" role="alert" style="color:var(--bad);min-height:18px"></p><button class="btn gold" id="fGo" style="width:100%">Verify code and reset password</button></div></div>
+  <p class="note" id="memberJoinNote" style="text-align:center;margin:18px 0 0;display:none">New member? Your member record and phone number must first be verified and linked by the SACCO registration process.</p>
+  <p style="text-align:center;margin:14px 0 0"><a href="/" style="color:var(--brand)">&larr; All portals</a></p>
+  <p class="note" style="text-align:center;margin:18px 0 0">Protected access · Golden Generation SACCO</p>
+</div></div>
 
-<section id="members" class="card">
- <div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search by name, member no. or phone" style="flex:1;min-width:200px"></div>
- <div class="scroll"><table><thead><tr><th>No.</th><th>Name</th><th>Phone</th><th>Shares</th><th>Deposits</th><th>Loan balance</th></tr></thead><tbody id="mb"></tbody></table></div>
+<div class="app">
+<div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
+<div class="wrap">
+<div class="tabs" id="tabs"><button data-t="ov" aria-current="page">Overview</button><button data-t="mem">Members</button><button data-t="con">Contributions</button><button data-t="loa">Loans</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
+
+<section id="ov" class="view on"><div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">A live snapshot of Golden Generation SACCO activity.</p></div></div><div class="stats" id="stats"></div><h2>Latest postings</h2><div class="card scroll" id="latest"></div>
+  <h2>Change my password</h2><div class="card"><div class="form">
+    <div><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"></div>
+    <div><label for="cp2">Repeat it</label><input id="cp2" type="password" autocomplete="new-password"></div>
+    <div><button class="btn" id="cpGo">Change</button></div></div></div></section>
+
+<section id="mem" class="view">
+  <div data-roles="admin,teller"><h2>Register a new member</h2>
+  <div class="card"><div class="form">
+    <div><label for="nName">Full name</label><input id="nName"></div>
+    <div><label for="nPh">Phone</label><input id="nPh" type="tel" placeholder="0712345678"></div>
+    <div><label for="nId">National ID</label><input id="nId" inputmode="numeric"></div>
+    <div><button class="btn" id="nAdd">Add member</button></div>
+  </div><p class="note">The member stays pending until you confirm the KES 1,000 registration fee.</p></div></div>
+  <div data-roles="admin"><h2>Link a member to their login</h2>
+  <div class="card"><div class="form">
+    <div><label for="lM">Member</label><select id="lM"></select></div>
+    <div><label for="lE">Login ID (leave blank to use the member's ID number)</label><input id="lE" autocapitalize="none"></div>
+    <div><button class="btn" id="lGo">Link</button></div>
+  </div></div></div>
+  <div data-roles="admin,teller"><h2>Assist with password reset</h2><div class="card"><div class="form">
+    <div><label for="pI">Member / staff National ID</label><input id="pI" inputmode="numeric" autocapitalize="none"></div>
+    <div><button class="btn" id="pGo">Send reset code</button></div></div>
+    <p class="note" id="pOut" style="font-size:15px;color:var(--ink)"></p>
+    <p class="note">Verify the person's identity before assisting. The code is sent only to the phone number already registered with the SACCO; it is never displayed to staff.</p></div></div>
+  <h2>All members</h2>
+  <input id="q" placeholder="Search by name, phone or member number" aria-label="Search members" style="margin-bottom:10px">
+  <div class="card scroll" id="mlist"></div>
 </section>
 
-<section id="loans" class="card hide">
- <div class="scroll"><table><thead><tr><th>Applicant</th><th>Amount</th><th>Purpose</th><th>Guarantor cover</th><th>Status</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+<section id="con" class="view"><div data-roles="admin,teller">
+  <h2>Record a contribution</h2>
+  <div class="card"><div class="form">
+    <div><label for="cM">Member</label><select id="cM"></select></div>
+    <div><label for="cA">Account</label><select id="cA"><option value="deposits">Deposits</option><option value="share_capital">Share capital</option></select></div>
+    <div><label for="cAmt">Amount (KES)</label><input id="cAmt" type="number" inputmode="numeric"></div>
+    <div><label for="cR">M-Pesa receipt</label><input id="cR"></div>
+    <div><button class="btn" id="cGo">Post</button></div>
+  </div><p class="note">Minimum monthly deposit is KES 2,000. Shares are KES 100 each.</p></div></div>
+  <h2>Recent postings</h2><div class="card scroll" id="latest2"></div>
 </section>
 
-<section id="pay" class="card hide">
- <div class="row">
-  <select id="pm"></select>
-  <select id="pt"><option value="deposit">Savings deposit</option><option value="loan">Loan repayment</option></select>
-  <input id="pa" type="number" min="1" placeholder="Amount (KES)" style="width:150px">
-  <button class="pri" id="pgo">Record</button>
- </div>
- <div class="sub" id="pmsg" style="margin:8px 0"></div>
- <div class="scroll"><table><thead><tr><th>Receipt</th><th>Member</th><th>Type</th><th>Amount</th><th>By</th></tr></thead><tbody id="rb"></tbody></table></div>
+<section id="loa" class="view">
+  <div data-roles="admin,teller"><h2>Record a loan repayment</h2>
+  <div class="card"><div class="form">
+    <div><label for="rL">Loan</label><select id="rL"></select></div>
+    <div><label for="rA">Amount (KES)</label><input id="rA" type="number" inputmode="numeric"></div>
+    <div><label for="rR">M-Pesa receipt</label><input id="rR"></div>
+    <div><button class="btn" id="rGo">Record</button></div>
+  </div></div></div>
+  <h2>Needs a decision</h2><div id="pend"></div>
+  <h2>All other loans</h2><div id="rest"></div>
 </section>
+<section id="tools" class="view" data-roles="teller,credit_officer">
+  <div class="section-head"><div><div class="eyebrow">TELLERS AND CREDIT OFFICERS</div><h2 style="margin:5px 0 0;font-size:22px">Staff tools</h2><p class="note" style="margin:5px 0 0">The same tools for the teller and the credit officer.</p></div></div>
+  <nav class="member-nav" id="toolNav" aria-label="Staff tools">
+    <button data-tool="tlookup" aria-current="page">Member lookup</button><button data-tool="tcoll">Collections</button><button data-tool="tover">Overdue loans</button><button data-tool="telig">Loan limit check</button>
+  </nav>
+  <div id="tlookup" class="tool-view on">
+    <div class="card"><label for="tmQ">Search by name, phone, member number or National ID</label><input id="tmQ" autocomplete="off" placeholder="Start typing…"><div class="tl-res" id="tmRes"></div></div>
+    <div id="tmProfile"></div>
+  </div>
+  <div id="tcoll" class="tool-view">
+    <div class="card"><div class="form">
+      <div><label for="tcFrom">From</label><input id="tcFrom" type="date"></div>
+      <div><label for="tcTo">To</label><input id="tcTo" type="date"></div>
+      <div><button class="btn gold" id="tcGo">Show collections</button></div>
+      <div><button class="btn" id="tcCsv">Download CSV</button></div>
+    </div></div>
+    <div id="tcOut"></div>
+      <div id="tover" class="tool-view"><div id="toOut"></div></div>
+  <div id="telig" class="tool-view">
+    <div class="card"><div class="form">
+      <div><label for="tlM">Member</label><select id="tlM"></select></div>
+      <div><label for="tlAsset">Asset value (KES, only for asset loans)</label><input id="tlAsset" type="number" min="0" inputmode="numeric"></div>
+      <div><button class="btn gold" id="tlGo">Check limits</button></div>
+    </div></div>
+    <div id="tlOut"></div>
+  </div>
+</section>
+</div></div>
 
-<section id="arrears" class="card hide">
- <div class="scroll"><table><thead><tr><th>Member</th><th>Phone</th><th>Loan balance</th><th>Days late</th><th>Risk</th><th></th></tr></thead><tbody id="ab"></tbody></table></div>
- <div class="sub" id="amsg" style="margin-top:8px"></div>
-</section>
+<div id="memberPortal">
+  <div class="member-top"><div class="in">
+    <div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small>Member self-service</small></div></div>
+    <button class="btn gold sm iconbtn" id="memberOut" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+  </div></div>
+  <main class="member-wrap">
+    <div class="member-hero">
+      <div class="hero-l">
+        <div class="av" id="memberAv" aria-hidden="true">M</div>
+        <div class="hero-t">
+          <div class="hg" id="greet">Welcome</div>
+          <h1 id="memberName">Member</h1>
+          <div class="hw1">Welcome to Golden Generation</div>
+          <span class="mno">Member No. <strong id="memberNo">—</strong></span>
+        </div>
+      </div>
+      <div class="hero-r" aria-label="Account summary">
+        <div class="hr-h">ACCOUNT SUMMARY</div>
+        <div class="hb main"><small>Total deposits</small><b id="hDep">KES 0</b></div>
+        <div class="hb"><small>Share capital</small><b id="hShr">KES 0</b></div>
+        <div class="hb"><small>Outstanding loans</small><b id="hOut">KES 0</b></div>
+      </div>
+    </div>
+    <nav class="member-nav" id="memberNav" aria-label="Member navigation">
+      <button data-mt="mhome" aria-current="page">Home</button>
+      <button data-mt="msavings">My savings</button>
+      <button data-mt="mloans">My loans</button>
+      <button data-mt="mapply">Apply for loan</button>
+      <button data-mt="mstatement">Statements</button>
+      <button data-mt="mpayment">Make payment</button>
+      <button data-mt="mprofile">My profile</button>
+    </nav>
+    <section id="mhome" class="member-view on">
+      <section class="wb" aria-label="Welcome">
+        <svg class="wb-art" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="rgba(232,197,110,.16)"/>
+          <ellipse cx="60" cy="98" rx="30" ry="8" fill="#c9962b"/><rect x="30" y="88" width="60" height="10" fill="#e8c56e"/><ellipse cx="60" cy="88" rx="30" ry="8" fill="#f3d98c"/>
+          <ellipse cx="60" cy="80" rx="30" ry="8" fill="#c9962b"/><rect x="30" y="70" width="60" height="10" fill="#e8c56e"/><ellipse cx="60" cy="70" rx="30" ry="8" fill="#f3d98c"/>
+          <path d="M60 70V40" stroke="#2f8f6b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M60 52C60 40 48 34 36 36c0 12 10 20 24 16z" fill="#3aa57d"/>
+          <path d="M60 44C60 30 72 24 86 26c0 14-12 22-26 18z" fill="#2f8f6b"/>
+        </svg>
+        <div class="wb-body">
+          <div class="eyebrow">WELCOME TO GOLDEN GENERATION SACCO</div>
+          <p class="wb-msg">Your savings, loans and shares are safe with us and always within reach.</p>
+          <blockquote class="wb-quote" id="wbQuote" aria-live="off">&ldquo;The money you save today will save you tomorrow.&rdquo;</blockquote>
+        </div>
+      </section>
+      <h2>Quick services</h2>
+      <div class="svc-grid" id="svcGrid"></div>
+      <div id="svcPanel"></div>
+      <h2>My financial summary</h2>
+      <div class="member-grid">
+        <div class="member-stat"><small>Total deposits</small><b id="mDeposits">KES 0</b></div>
+        <div class="member-stat"><small>Share capital</small><b id="mShares">KES 0</b></div>
+        <div class="member-stat"><small>Outstanding loans</small><b id="mOutstanding">KES 0</b></div>
+      </div>
+      <h2>Recent activity</h2>
+      <div class="member-table" id="mRecent"><p class="note">Loading your transactions…</p></div>
+    </section>
+    <section id="msavings" class="member-view">
+      <h2>My savings and share capital</h2>
+      <div class="member-grid">
+        <div class="member-stat"><small>Deposits</small><b id="mDeposits2">KES 0</b></div>
+        <div class="member-stat"><small>Share capital</small><b id="mShares2">KES 0</b></div>
+      </div>
+      <p class="note">Balances are displayed from the SACCO member balance records.</p>
+    </section>
+    <section id="mloans" class="member-view">
+      <div id="mGuarReq"></div>
+      <h2>My loan accounts</h2>
+      <div id="mLoanList"><p class="note">Loading your loans…</p></div>
+    </section>
+    <section id="mapply" class="member-view">
+      <h2>Apply for a loan</h2>
+      <div class="card"><div class="form">
+        <div><label for="aProd">Loan type</label><select id="aProd"></select></div>
+        <div><label for="aAmt">Amount (KES)</label><input id="aAmt" type="number" min="1" inputmode="numeric"></div>
+        <div><label for="aMon">Repayment period (months)</label><input id="aMon" type="number" min="1" inputmode="numeric"></div>
+        <div id="aAssetWrap" style="display:none"><label for="aAsset">Asset value (KES)</label><input id="aAsset" type="number" min="1" inputmode="numeric"></div>
+      </div>
+      <p class="note" id="aRules"></p><p id="aLimit" style="font-weight:700;margin:6px 0"></p>
+      <button class="btn gold" id="aGo">Submit application</button>
+      <p class="note" id="aErr" role="alert" style="color:var(--bad);min-height:18px"></p></div>
+      <div id="aNext"></div>
+    </section>
+    <section id="mstatement" class="member-view">
+      <div class="loan no-print"><h2>My transaction statement</h2><button class="btn sm gold" id="mPrint">Print / Save as PDF</button></div>
+      <div class="print-only"><h2 style="margin:0">Golden Generation SACCO · Member statement</h2><p id="mPrintWho"></p></div>
+      <div class="member-table" id="mStatementTable"><p class="note">Loading your statement…</p></div>
+    </section>
+    <section id="mpayment" class="member-view">
+      <h2>Make a payment</h2>
+      <div class="card">
+        <h3 style="margin-top:0">M-Pesa payments</h3>
+        <p>Online M-Pesa payment initiation and automatic receipt confirmation have not yet been connected to this application.</p>
+        <div class="member-note">Please use only the official payment instructions issued by Golden Generation SACCO. Keep your M-Pesa confirmation message and share the receipt with the SACCO office for posting.</div>
+      </div>
+    </section>
+    <section id="mprofile" class="member-view">
+      <h2>My profile</h2>
+      <div class="card">
+        <p><strong>Full name:</strong> <span id="mProfileName">—</span></p>
+        <p><strong>Member number:</strong> <span id="mProfileNo">—</span></p>
+        <p><strong>Phone:</strong> <span id="mProfilePhone">—</span></p>
+        <p><strong>Membership status:</strong> <span id="mProfileStatus">—</span></p>
+      </div>
+      <h2>Update my details</h2>
+      <div class="card"><div class="form">
+        <div><label for="mpEmail">Email (optional)</label><input id="mpEmail" type="email" autocomplete="email"></div>
+        <div><label for="mpKin">Next of kin name</label><input id="mpKin"></div>
+        <div><label for="mpKinPh">Next of kin phone</label><input id="mpKinPh" inputmode="tel"></div>
+        <div><button class="btn" id="mpSave">Save details</button></div></div>
+        <p class="note">To change your name or phone number, please visit the SACCO office. Your phone receives your password reset codes.</p></div>
+      <h2>Change password</h2>
+      <div class="card"><div class="form">
+        <div><label for="mPass1">New password</label><input id="mPass1" type="password" autocomplete="new-password"></div>
+        <div><label for="mPass2">Repeat new password</label><input id="mPass2" type="password" autocomplete="new-password"></div>
+        <div><button class="btn" id="mPassGo">Update password</button></div>
+      </div></div>
+    </section>
+    <p class="note" style="margin-top:20px">Your account information is subject to SACCO records and access permissions.</p>
+  </main>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-var kes=function(n){return "KES "+Math.round(n).toLocaleString("en-KE")};
-var M=[
- {id:"GG001",n:"Wanjiku Kamau",p:"0712 345 678",s:50000,d:180000,l:120000,late:0},
- {id:"GG002",n:"Otieno Odhiambo",p:"0722 111 902",s:30000,d:95000,l:240000,late:34},
- {id:"GG003",n:"Achieng Auma",p:"0733 560 214",s:20000,d:60000,l:0,late:0},
- {id:"GG004",n:"Mutiso Kioko",p:"0701 882 340",s:45000,d:140000,l:310000,late:75},
- {id:"GG005",n:"Naserian Lemaron",p:"0745 220 118",s:25000,d:72000,l:55000,late:12},
- {id:"GG006",n:"Kiprono Chebet",p:"0710 654 003",s:60000,d:210000,l:0,late:0},
- {id:"GG007",n:"Halima Abdi",p:"0728 903 771",s:35000,d:118000,l:98000,late:0},
- {id:"GG008",n:"Mwangi Njoroge",p:"0799 410 256",s:15000,d:41000,l:180000,late:96}
+
+ var PORTAL="staff";
+var DOM="@goldengeneration.app",URL_="https://tdhfqaqgjmwgwjxtlepz.supabase.co",KEY="sb_publishable_1zjFhUSN3G-Pe3mbi1QHEg_7l-Yr1Y-";
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
+var ROLES={credit_officer:"Credit Manager / Operations Officer",board_credit:"Board Credit Committee",teller:"Teller",admin:"Administrator"};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[]};
+
+function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
+function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
+function setS(j){S={a:j.access_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id};save()}
+async function auth(path,body){
+  var r=await fetch(URL_+"/auth/v1/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||j.message||"Sign in failed");return j;
+}
+async function api(path,opt){
+  opt=opt||{};
+  if(Date.now()>S.exp-60000){try{setS(await auth("token?grant_type=refresh_token",{refresh_token:S.r}))}catch(e){logout();throw new Error("Session expired. Sign in again.")}}
+  var r=await fetch(URL_+"/rest/v1/"+path,{method:opt.method||"GET",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":"application/json"},body:opt.body?JSON.stringify(opt.body):undefined});
+  var t=await r.text(),j=t?JSON.parse(t):null;
+  if(!r.ok)throw new Error((j&&(j.message||j.error_description))||"Request failed");
+  return j;
+}
+var rpc=function(fn,args){return api("rpc/"+fn,{method:"POST",body:args||{}})};
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},4500)}
+async function act(btn,fn,ok){
+  if(btn)btn.disabled=true;
+  try{await fn();if(ok)toast(ok);await load()}catch(e){toast(e.message)}
+  if(btn)btn.disabled=false;
+}
+function tab(id){
+  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});
+  document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+}
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t)})});
+
+async function load(){
+  var r=await Promise.all([
+    api("members?select=id,member_no,full_name,phone,national_id,status,auth_user_id&order=member_no"),
+    api("member_balances?select=*"),
+    api("loans?select=*,members(full_name,member_no),loan_products(name)&order=requested_at.desc"),
+    api("loan_guarantors?select=loan_id,pledged_amount,status,members(full_name)"),
+    api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15")]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];render();
+}
+function ledTable(){
+  return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
+    return '<tr><td>'+new Date(t.posted_at).toLocaleDateString("en-KE")+'</td><td>'+esc(t.members&&t.members.full_name)+'</td><td>'+(t.account==="deposits"?"Deposits":"Share capital")+'</td><td>'+esc(t.mpesa_receipt)+'</td><td class="n">'+kes(t.amount)+'</td></tr>'}).join("")||'<tr><td colspan="5" class="note">No postings yet.</td></tr>')+'</table>';
+}
+function render(){
+  var dep=0,sh=0,act_=D.mem.filter(function(m){return m.status==="active"}).length;
+  Object.keys(D.bal).forEach(function(k){dep+=+D.bal[k].deposits;sh+=+D.bal[k].share_capital});
+  var wait=D.loans.filter(function(l){return l.status==="under_review"||l.status==="board_review"}).length;
+  var out=D.loans.filter(function(l){return l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
+  $("stats").innerHTML=[["Active members",act_],["Total deposits",kes(dep)],["Total share capital",kes(sh)],["Loans outstanding",kes(out)],["Awaiting decision",wait]].map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join("");
+  $("latest").innerHTML=ledTable();$("latest2").innerHTML=ledTable();
+  var q=$("q").value.toLowerCase();
+  $("mlist").innerHTML='<table><tr><th>No.</th><th>Name</th><th>Phone</th><th>Status</th><th>Login</th><th class="n">Deposits</th><th class="n">Shares</th><th></th></tr>'+(D.mem.filter(function(m){return (m.member_no+m.full_name+m.phone).toLowerCase().indexOf(q)>-1}).map(function(m){
+    var b=D.bal[m.id]||{};
+    return '<tr><td>'+esc(m.member_no)+'</td><td>'+esc(m.full_name)+'</td><td>'+esc(m.phone)+'</td><td><span class="tag '+(m.status==="active"?"ok":"wait")+'">'+m.status+'</span></td><td>'+(m.auth_user_id?"Linked":"Not linked")+'</td><td class="n">'+kes(b.deposits)+'</td><td class="n">'+kes(b.share_capital)+'</td><td>'+(m.status==="pending"&&can("admin,teller")?'<button class="btn sm gold" data-fee="'+m.id+'">Confirm KES 1,000 fee</button> <button class="btn sm red" data-rej="'+m.id+'">Reject</button>':'')+'</td></tr>'}).join("")||'<tr><td colspan="8" class="note">No members yet. Register the first one above.</td></tr>')+'</table>';
+  var opts=D.mem.map(function(m){return '<option value="'+m.id+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
+  $("lM").innerHTML=opts;
+  $("cM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+m.id+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
+  var pend=D.loans.filter(function(l){return l.status==="under_review"||l.status==="board_review"});
+  $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
+  $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
+  $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
+}
+function can(list){return list.split(",").indexOf(role)>-1}
+function loanCard(l){
+  var g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}),cov=g.reduce(function(a,x){return a+(+x.pledged_amount)},0);
+  var tag=l.status==="rejected"||l.status==="defaulted"?"no":l.status==="draft"||l.status==="guarantors_pending"||l.status==="under_review"||l.status==="board_review"?"wait":"ok";
+  var btns="";
+  if((l.status==="under_review"||l.status==="board_review")&&can("credit_officer,board_credit"))btns='<button class="btn sm" data-ap="'+l.id+'">Approve</button><button class="btn sm red" data-rj="'+l.id+'">Reject</button>';
+  if(l.status==="approved"&&can("admin,teller"))btns='<button class="btn sm gold" data-ds="'+l.id+'">Mark disbursed</button>';
+  return '<div class="card loan"><div><h3>'+esc(l.members&&l.members.full_name)+': '+esc(l.loan_products&&l.loan_products.name)+'</h3><p>'+kes(l.principal)+' over '+l.months+' months at '+l.rate_pct+'%. Fee '+kes(l.fee_amount)+'.</p><p>Guarantors accepted: '+g.length+' ('+kes(cov)+' pledged)'+(l.status==="disbursed"?'. Outstanding '+kes(l.outstanding):'')+'</p></div><div class="acts"><span class="tag '+tag+'">'+l.status.replace("_"," ")+'</span>'+btns+'</div></div>';
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.fee)act(b,function(){return rpc("confirm_registration",{p_member:b.dataset.fee})},"Member is now active.");
+  if(b.dataset.rej&&confirm("Remove this application and its login? The person can apply again."))act(b,function(){return rpc("reject_application",{p_member:b.dataset.rej})},"Application removed.");
+  if(b.dataset.ap)act(b,function(){return rpc("decide_loan",{p_loan:b.dataset.ap,p_approve:true})},"Loan approved.");
+  if(b.dataset.rj)act(b,function(){return rpc("decide_loan",{p_loan:b.dataset.rj,p_approve:false})},"Loan rejected.");
+  if(b.dataset.ds)act(b,function(){return rpc("disburse_loan",{p_loan:b.dataset.ds})},"Loan marked as disbursed.");
+});
+$("q").addEventListener("input",render);
+ $("nAdd").addEventListener("click",function(){
+  var n=$("nName").value.trim(),p=$("nPh").value.trim(),i=$("nId").value.trim();
+  if(!n||!p||!i){toast("Fill in name, phone and national ID.");return}
+  act($("nAdd"),function(){return rpc("register_member",{p_name:n,p_phone:p,p_national_id:i}).then(function(){$("nName").value=$("nPh").value=$("nId").value=""})},"Member added as pending.");
+});
+$("lGo").addEventListener("click",function(){
+  var m=$("lM").value,mm=D.mem.find(function(x){return x.id===m}),em=toEmail($("lE").value.trim()||(mm&&mm.national_id));if(!m||!mm){toast("Choose a member.");return}
+  act($("lGo"),function(){return rpc("link_member_login",{p_member:m,p_email:em}).then(function(){$("lE").value=""})},"Login linked.");
+});
+$("cGo").addEventListener("click",function(){
+  var m=$("cM").value,a=+$("cAmt").value,r=$("cR").value.trim();
+  if(!m||!a||!r){toast("Choose a member, amount and receipt.");return}
+  act($("cGo"),function(){return rpc("post_contribution",{p_member:m,p_account:$("cA").value,p_amount:a,p_receipt:r}).then(function(){$("cAmt").value=$("cR").value=""})},"Contribution posted.");
+});
+$("rGo").addEventListener("click",function(){
+  var l=$("rL").value,a=+$("rA").value,r=$("rR").value.trim();
+  if(!l||!a||!r){toast("Choose a loan, amount and receipt.");return}
+  act($("rGo"),function(){return rpc("record_repayment",{p_loan:l,p_amount:a,p_receipt:r}).then(function(){$("rA").value=$("rR").value=""})},"Repayment recorded.");
+});
+
+function chooseLoginMode(mode){
+  loginMode=mode;
+  var staff=mode==="staff";
+  $("staffMode").classList.toggle("active",staff);$("memberMode").classList.toggle("active",!staff);
+  $("staffMode").setAttribute("aria-pressed",String(staff));$("memberMode").setAttribute("aria-pressed",String(!staff));
+  $("loginHeading").textContent=staff?"Staff sign in":"Member sign in";
+  $("loginDescription").textContent=staff?"Access the SACCO staff management workspace.":"Access your personal SACCO savings, loans and statements.";
+  $("memberJoinNote").style.display=staff?"none":"block";
+  $("uE").placeholder=staff?"Enter staff login ID":"Enter your National ID";
+  $("uErr").textContent="";
+}
+$("staffMode").addEventListener("click",function(){chooseLoginMode("staff")});
+$("memberMode").addEventListener("click",function(){chooseLoginMode("member")});
+async function otpResetRequest(nationalId){
+  var response=await fetch(URL_+"/functions/v1/otp-rest",{
+    method:"POST",
+    headers:{apikey:KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({action:"request",national_id:String(nationalId||"").trim()})
+  });
+  var data=await response.json().catch(function(){return {success:false,message:"The reset service returned an unreadable response."}});
+  if(!response.ok||!data.success)throw new Error(data.message||"Could not request a reset code. Please try again.");
+  return data;
+}
+async function otpResetVerify(nationalId,code,newPassword){
+  var response=await fetch(URL_+"/functions/v1/otp-rest",{
+    method:"POST",
+    headers:{apikey:KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({action:"verify",national_id:String(nationalId||"").trim(),code:String(code||"").trim(),new_password:newPassword})
+  });
+  var data=await response.json().catch(function(){return {success:false,message:"The reset service returned an unreadable response."}});
+  if(!response.ok||!data.success)throw new Error(data.message||"The code is invalid or expired, or the password could not be changed.");
+  return data;
+}
+
+$("fgt").addEventListener("click",function(e){
+  e.preventDefault();
+  var panel=$("rst");panel.style.display=panel.style.display==="none"?"block":"none";
+  $("fErr").textContent="";
+});
+$("fRequest").addEventListener("click",async function(){
+  var id=$("fI").value.trim();$("fErr").textContent="";
+  if(!id){$("fErr").textContent="Enter your National ID.";return;}
+  $("fRequest").disabled=true;
+  try{
+    var result=await otpResetRequest(id);
+    $("fErr").textContent=result.message||"If the details match an account, a reset code will be sent to its registered phone.";
+  }catch(e){$("fErr").textContent=e.message;}
+  $("fRequest").disabled=false;
+});
+$("fGo").addEventListener("click",async function(){
+  var id=$("fI").value.trim(),code=$("fC").value.trim(),password=$("fP").value,password2=$("fP2").value;
+  $("fErr").textContent="";
+  if(!id||!code){$("fErr").textContent="Enter your National ID and the one-time code.";return;}
+  if(password.length<8){$("fErr").textContent="Use a password with at least 8 characters.";return;}
+  if(password!==password2){$("fErr").textContent="The new passwords do not match.";return;}
+  $("fGo").disabled=true;
+  try{
+    var result=await otpResetVerify(id,code,password);
+    $("rst").style.display="none";
+    $("uE").value=id;$("uP").value="";
+    $("fC").value=$("fP").value=$("fP2").value="";
+    $("uErr").textContent=result.message||"Your password has been changed. You can now sign in.";
+  }catch(e){$("fErr").textContent=e.message;}
+  $("fGo").disabled=false;
+});
+$("pGo").addEventListener("click",async function(){
+  var id=$("pI").value.trim();$("pOut").textContent="";
+  if(!id){$("pOut").textContent="Enter the National ID.";return;}
+  $("pGo").disabled=true;
+  try{
+    var result=await otpResetRequest(id);
+    $("pOut").textContent=result.message||"If the details match an account, a reset code will be sent to its registered phone.";
+  }catch(e){$("pOut").textContent=e.message;}
+  $("pGo").disabled=false;
+});
+$("cpGo").addEventListener("click",async function(){
+  var a=$("cp1").value,b=$("cp2").value;
+  if(a.length<6){toast("Use at least 6 characters.");return}
+  if(a!==b){toast("The two passwords do not match.");return}
+  $("cpGo").disabled=true;
+  try{
+    var r=await fetch(URL_+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":"application/json"},body:JSON.stringify({password:a})});
+    var j=await r.json();if(!r.ok)throw new Error(j.msg||j.message||"Could not change password");
+    $("cp1").value=$("cp2").value="";toast("Password changed.");
+  }catch(e){toast(e.message)}
+  $("cpGo").disabled=false;
+});
+
+function memberTab(id){
+  document.querySelectorAll(".member-view").forEach(function(v){v.classList.toggle("on",v.id===id)});
+  document.querySelectorAll("#memberNav button").forEach(function(b){
+    if(b.dataset.mt===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
+}
+document.querySelectorAll("#memberNav button").forEach(function(b){
+  b.addEventListener("click",function(){memberTab(b.dataset.mt)});
+});
+function moneyCell(v){return kes(v==null?0:v)}
+function memberLedgerTable(rows){
+  return '<table><tr><th>Date</th><th>Type</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+
+    (rows.map(function(t){
+      var label=t.kind||"Posting";
+      return '<tr><td>'+esc(t.posted_at?new Date(t.posted_at).toLocaleDateString("en-KE"):"—")+'</td><td>'+esc(label)+'</td><td>'+esc(t.account||"—")+'</td><td>'+esc(t.mpesa_receipt||"—")+'</td><td class="n">'+moneyCell(t.amount)+'</td></tr>';
+    }).join("")||'<tr><td colspan="5" class="note">No transactions found.</td></tr>')+'</table>';
+}
+async function loadMemberPortal(m){
+  memberRecord=m;
+  $("memberName").textContent=m.full_name||"Member";
+  $("memberAv").textContent=(m.full_name||"M").trim().split(/\s+/).filter(Boolean).map(function(w,i,a){return(i===0||i===a.length-1)?w[0]:""}).join("").toUpperCase().slice(0,2)||"M";
+  $("memberNo").textContent=m.member_no||"—";
+  $("mProfileName").textContent=m.full_name||"—";
+  $("mProfileNo").textContent=m.member_no||"—";
+  $("mProfilePhone").textContent=m.phone||"—";
+  $("mProfileStatus").textContent=m.status||"—";
+  $("mRecent").innerHTML='<p class="note">Loading your transactions…</p>';
+  $("mStatementTable").innerHTML='<p class="note">Loading your statement…</p>';
+  $("mLoanList").innerHTML='<p class="note">Loading your loans…</p>';
+
+  // These requests are intentionally scoped to this member. Supabase RLS must also enforce the same ownership.
+  var id=encodeURIComponent(m.id);
+  var results=await Promise.allSettled([
+    api("member_balances?select=member_id,deposits,share_capital&member_id=eq."+id),
+    api("loans?select=id,product_code,principal,months,rate_pct,total_interest,fee_amount,outstanding,status,requested_at,disbursed_at,purpose,loan_products(name,rate_type,rate_period,needs_guarantors)&member_id=eq."+id+"&order=requested_at.desc"),
+    api("ledger?select=amount,account,kind,mpesa_receipt,posted_at&member_id=eq."+id+"&order=posted_at.desc&limit=500")
+  ]);
+  var balance=results[0].status==="fulfilled"?(results[0].value[0]||null):null;
+  var loans=results[1].status==="fulfilled"?results[1].value:[];
+  var ledger=results[2].status==="fulfilled"?results[2].value:[];
+  memberData={balance:balance,loans:loans,ledger:ledger};
+
+  var dep=balance?balance.deposits:0,shares=balance?balance.share_capital:0;
+  var outstanding=loans.reduce(function(sum,l){return sum+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
+  $("mDeposits").textContent=moneyCell(dep);$("mDeposits2").textContent=moneyCell(dep);
+ $("mDeposits").textContent=moneyCell(dep);$("mDeposits2").textContent=moneyCell(dep);
+$("mShares").textContent=moneyCell(shares);$("mShares2").textContent=moneyCell(shares);
+$("mOutstanding").textContent=moneyCell(outstanding);
+$("hDep").textContent=moneyCell(dep);$("hShr").textContent=moneyCell(shares);$("hOut").textContent=moneyCell(outstanding);
+$("mRecent").innerHTML=memberLedgerTable(ledger.slice(0,8));
+$("mStatementTable").innerHTML=memberLedgerTable(ledger);
+$("mLoanList").innerHTML=memberLoanCards(loans);
+
+var problems=[];
+results.forEach(function(r,i){if(r.status==="rejected")problems.push(["savings","loans","transactions"][i]+": "+r.reason.message)});
+if(problems.length){
+  toast("Some account information could not be loaded. Please contact the SACCO administrator.");
+  console.warn("Member portal data requests:",problems.join("; "));
+}
+memberExtras();
+}
+$("mPassGo").addEventListener("click",async function(){
+  var a=$("mPass1").value,b=$("mPass2").value;
+  if(a.length<6){toast("Use at least 6 characters.");return}
+  if(a!==b){toast("The passwords do not match.");return}
+  $("mPassGo").disabled=true;
+  try{
+    var r=await fetch(URL_+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":"application/json"},body:JSON.stringify({password:a})});
+    var j=await r.json();if(!r.ok)throw new Error(j.msg||j.message||"Could not change password");
+    $("mPass1").value=$("mPass2").value="";toast("Password updated.");
+  }catch(e){toast(e.message)}
+  $("mPassGo").disabled=false;
+});
+
+
+/* ===== Home screen: greeting and service tiles ===== */
+var SERVICES=[
+ ["balance","Account balance","View now","M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM3 7V6a2 2 0 0 1 2-2h12M16 13h2",1],
+ ["mini","Mini-statement","Last 5 entries","M5 4h14v16H5zM8 9h8M8 13h8M8 17h5",1],
+ ["apply","Apply loan","Start application","M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6",1],
+ ["payloan","Pay loan","How to pay","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",1],
+ ["deposit","Deposit money","How to deposit","M12 3v12M7 10l5 5 5-5M4 21h16",1],
+ ["withdraw","Withdraw money","Coming soon","M12 21V9M7 14l5-5 5 5M4 3h16",0],
+ ["airtime","Buy airtime","Coming soon","M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",0],
+ ["bank","Bank transfer","Coming soon","M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18",0],
+ ["utility","Utility payments","Coming soon","M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z",0],
+ ["internal","Internal transfer","Coming soon","M4 8h14l-3-3M20 16H6l3 3",0],
+ ["shares","Shares trading","Coming soon","M3 17l6-6 4 4 8-8M15 7h6v6",0]
 ];
-var L=[
- {id:1,m:"GG003",amt:150000,why:"School fees",need:150000,cover:180000,st:"Pending"},
- {id:2,m:"GG006",amt:600000,why:"Dairy equipment",need:600000,cover:420000,st:"Pending"},
- {id:3,m:"GG007",amt:80000,why:"Stock for shop",need:80000,cover:95000,st:"Pending"},
- {id:4,m:"GG001",amt:300000,why:"Home improvement",need:300000,cover:300000,st:"Pending"}
-];
-var R=[],rno=1000;
-var tabs=[["members","Members",["teller","officer","manager"]],["loans","Loan applications",["officer","manager"]],["pay","Deposits and repayments",["teller","officer","manager"]],["arrears","Arrears",["officer","manager"]]];
-var cur="members";
-function mem(id){return M.filter(function(x){return x.id===id})[0]}
-function role(){return document.getElementById("role").value}
-function stats(){
- var out=M.reduce(function(a,x){return a+x.l},0),ar=M.filter(function(x){return x.late>30}).reduce(function(a,x){return a+x.l},0);
- var pend=L.filter(function(x){return x.st==="Pending"}).length;
- var h=[["Members",M.length],["Loans outstanding",kes(out)],["Portfolio at risk (30+ days)",out?Math.round(ar/out*100)+"%":"0%"],["Pending applications",pend]];
- document.getElementById("stats").innerHTML=h.map(function(s){return '<div class="card stat" style="margin:0"><span class="sub">'+s[0]+'</span><b>'+s[1]+'</b></div>'}).join("");
+$("svcGrid").innerHTML=SERVICES.map(function(v){return '<button class="svc'+(v[4]?'':' soon')+'" data-svc="'+v[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+v[3]+'"/></svg><span class="t">'+v[1]+'</span><span class="s">'+v[2]+'</span></button>'}).join("");
+function setGreeting(){var h=new Date().getHours();$("greet").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
+function svcPanel(html){$("svcPanel").innerHTML=html}
+function svcClose(){return '<button class="btn sm" data-svc="close">Close</button>'}
+function svcAction(k){
+  var d=memberData||{},b=d.balance||{};
+  if(k==="close"){svcPanel("");return}
+  if(k==="balance"){
+    var out=(d.loans||[]).reduce(function(a,l){return a+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
+    svcPanel('<div class="card"><div class="loan"><h3>Your account balance</h3>'+svcClose()+'</div><div class="member-grid" style="margin-top:10px"><div class="member-stat"><small>Total deposits</small><b>'+moneyCell(b.deposits)+'</b></div><div class="member-stat"><small>Share capital</small><b>'+moneyCell(b.share_capital)+'</b></div><div class="member-stat"><small>Outstanding loans</small><b>'+moneyCell(out)+'</b></div></div></div>');return;
+  }
+  if(k==="mini"){
+    var rows=(d.ledger||[]).slice(0,5);
+    svcPanel('<div class="card"><div class="loan"><h3>Mini-statement</h3>'+svcClose()+'</div><div class="member-table">'+(rows.length?memberLedgerTable(rows):'<p class="note">No transactions yet.</p>')+'</div><p style="margin:10px 0 0"><button class="btn sm gold" data-svc="fullstmt">View full statement</button></p></div>');return;
+  }
+  if(k==="fullstmt"){svcPanel("");memberTab("mstatement");return}
+  if(k==="apply"){svcPanel("");memberTab("mapply");return}
+  if(k==="payloan"||k==="deposit"){svcPanel("");memberTab("mpayment");return}
+  var v=SERVICES.filter(function(x){return x[0]===k})[0];
+  if(v)svcPanel('<div class="member-note"><b>'+esc(v[1])+'</b> is not available online yet. Please contact the SACCO office for now. We will let members know when it opens.</div>');
 }
-function nav(){
- var ok=tabs.filter(function(t){return t[2].indexOf(role())>-1});
- if(!ok.some(function(t){return t[0]===cur}))cur=ok[0][0];
- var n=document.getElementById("nav");n.innerHTML="";
- ok.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];if(t[0]===cur)b.className="on";b.onclick=function(){cur=t[0];render()};n.appendChild(b)});
- tabs.forEach(function(t){document.getElementById(t[0]).classList.toggle("hide",t[0]!==cur)});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-svc]");if(b)svcAction(b.dataset.svc)});
+
+
+/* ===== Live encouragement quotes ===== */
+(function(){
+  var Q=["The money you save today will save you tomorrow.",
+    "Small savings, made often, grow into big security.",
+    "Pay yourself first: save before you spend.",
+    "A little set aside each month becomes a strong future.",
+    "Saving is about consistency, not about how much you earn.",
+    "Every shilling you save is a seed for tomorrow\u2019s harvest.",
+    "Borrow wisely, repay on time, and keep your future free.",
+    "Your savings today are your peace of mind tomorrow.",
+    "Together we save, together we grow.",
+    "Start small, stay steady, and your savings will carry you far."];
+  var el=document.getElementById("wbQuote"),i=0,paused=false;
+  if(!el)return;
+  function show(n){el.textContent="\u201C"+Q[n]+"\u201D"}
+  show(0);
+  var box=el.parentNode;
+  box.addEventListener("mouseenter",function(){paused=true});
+  box.addEventListener("mouseleave",function(){paused=false});
+  setInterval(function(){
+    if(paused||document.hidden)return;
+    el.classList.add("out");
+    setTimeout(function(){i=(i+1)%Q.length;show(i);el.classList.remove("out")},400);
+  },6000);
+  window.WB_QUOTES=Q;
+})();
+ /* ===== Member features: loan application, schedule, profile edit, guarantees, print ===== */
+var PRODUCTS=null;
+function rateText(p){return (+p.rate_pct)+"% per "+(p.rate_period==="month"?"month":"year")+", "+(p.rate_type==="flat"?"flat rate":"reducing balance")}
+function buildSchedule(l){
+  var p=l.loan_products||{},P=+l.principal||0,n=Math.max(1,+l.months||1),rate=(+l.rate_pct||0)/100,rows=[],bal=P,i;
+  var monthly=p.rate_period==="month"?rate:rate/12;
+  var start=l.disbursed_at?new Date(l.disbursed_at):new Date();
+  var pay,intPart,prinPart;
+  if(p.rate_type==="flat"){
+    var totalInt=P*rate*(p.rate_period==="month"?n:n/12);
+    pay=(P+totalInt)/n;prinPart=P/n;intPart=totalInt/n;
+  }else{
+    pay=monthly>0?P*monthly/(1-Math.pow(1+monthly,-n)):P/n;
+  }
+  for(i=1;i<=n;i++){
+    var ip,pp;
+    if(p.rate_type==="flat"){ip=intPart;pp=prinPart}else{ip=bal*monthly;pp=pay-ip}
+    bal=i===n?0:Math.max(0,bal-pp);
+    var d=new Date(start.getTime());d.setMonth(d.getMonth()+i);
+    rows.push({n:i,due:d,pay:pp+ip,prin:pp,int:ip,bal:bal});
+  }
+  return rows;
 }
-function members(){
- var q=document.getElementById("q").value.toLowerCase();
- document.getElementById("mb").innerHTML=M.filter(function(x){return (x.n+x.id+x.p).toLowerCase().indexOf(q)>-1}).map(function(x){
-  return "<tr><td>"+x.id+"</td><td>"+x.n+"</td><td>"+x.p+"</td><td>"+kes(x.s)+"</td><td>"+kes(x.d)+"</td><td>"+(x.l?kes(x.l):"–")+"</td></tr>"}).join("")||'<tr><td colspan="6" class="sub">No members match.</td></tr>';
+function toggleSchedule(id){
+  var box=$("sch-"+id);if(box.innerHTML){box.innerHTML="";return}
+  var l=memberData.loans.find(function(x){return x.id===id});if(!l)return;
+  var rows=buildSchedule(l),tp=0,ti=0;
+  rows.forEach(function(r){tp+=r.pay;ti+=r.int});
+  box.innerHTML='<div class="member-table"><table><tr><th>#</th><th>Due</th><th class="n">Instalment</th><th class="n">Principal</th><th class="n">Interest</th><th class="n">Balance</th></tr>'+
+    rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+r.due.toLocaleDateString("en-KE")+'</td><td class="n">'+kes(r.pay)+'</td><td class="n">'+kes(r.prin)+'</td><td class="n">'+kes(r.int)+'</td><td class="n">'+kes(r.bal)+'</td></tr>'}).join("")+
+    '<tr><th colspan="2">Total</th><th class="n">'+kes(tp)+'</th><th></th><th class="n">'+kes(ti)+'</th><th></th></tr></table></div>'+
+    '<p class="note">This is an estimate from the loan terms. Your actual balance is the one shown in the SACCO records.</p>';
 }
-function loans(){
- document.getElementById("lb").innerHTML=L.map(function(x){
-  var m=mem(x.m),okc=x.cover>=x.need,cls=x.st==="Approved"?"ok":x.st==="Rejected"?"no":"warn";
-  var act=x.st==="Pending"?'<div class="row"><button class="pri" data-a="Approved" data-i="'+x.id+'"'+(okc?"":" disabled")+'>Approve</button><button class="bad" data-a="Rejected" data-i="'+x.id+'">Reject</button></div>':"";
-  return "<tr><td>"+m.n+"<div class='sub'>"+m.id+"</div></td><td>"+kes(x.amt)+"</td><td>"+x.why+"</td><td class='"+(okc?"ok":"no")+"'>"+kes(x.cover)+" of "+kes(x.need)+(okc?"":"<div class='sub'>Needs more guarantors</div>")+"</td><td class='"+cls+"'>"+x.st+"</td><td>"+act+"</td></tr>"}).join("");
- Array.prototype.forEach.call(document.querySelectorAll("#lb button"),function(b){b.onclick=function(){
-  var x=L.filter(function(y){return y.id==b.dataset.i})[0];x.st=b.dataset.a;
-  if(x.st==="Approved")mem(x.m).l+=x.amt;render()}});
+function memberLoanCards(rows){
+  return rows.map(function(l){
+    var p=l.loan_products||{},st=l.status||"unknown",btns="";
+    if(st==="disbursed")btns+='<button class="btn sm" data-sch="'+esc(l.id)+'">Repayment schedule</button>';
+    if((st==="draft"||st==="guarantors_pending")&&p.needs_guarantors)btns+='<button class="btn sm gold" data-gar="'+esc(l.id)+'">Add guarantors</button>';
+    return '<div class="card"><div class="loan"><div><h3>'+esc(p.name||"Loan")+'</h3><p>Principal: '+moneyCell(l.principal)+(l.months?' over '+esc(l.months)+' months':'')+'</p><p>Outstanding: '+moneyCell(l.outstanding)+'</p></div><div class="acts">'+btns+'<span class="tag">'+esc(st.replace(/_/g," "))+'</span></div></div><div id="sch-'+esc(l.id)+'" class="sched"></div><div id="gar-'+esc(l.id)+'"></div></div>';
+  }).join("")||'<div class="card note">No loan records found.</div>';
 }
-function pay(){
- var s=document.getElementById("pm");
- if(!s.options.length)s.innerHTML=M.map(function(x){return '<option value="'+x.id+'">'+x.id+" · "+x.n+"</option>"}).join("");
- document.getElementById("rb").innerHTML=R.length?R.map(function(r){return "<tr><td>"+r.no+"</td><td>"+r.m+"</td><td>"+r.t+"</td><td>"+kes(r.a)+"</td><td>"+r.by+"</td></tr>"}).join(""):'<tr><td colspan="5" class="sub">No transactions recorded this session.</td></tr>';
+function guarantorPanel(box,id){
+  box.innerHTML='<div class="card" style="margin-top:12px;background:var(--bg)"><h3 style="margin:0 0 6px">Guarantors</h3><div id="gl-'+esc(id)+'"></div>'+
+    '<div class="form"><div><label for="gn-'+esc(id)+'">Guarantor member number</label><input id="gn-'+esc(id)+'" placeholder="e.g. GGS-00012" autocapitalize="characters"></div>'+
+    '<div><label for="ga-'+esc(id)+'">Amount pledged (KES)</label><input id="ga-'+esc(id)+'" type="number" min="1" inputmode="numeric"></div>'+
+    '<div><button class="btn" data-gadd="'+esc(id)+'">Add guarantor</button></div></div>'+
+    '<p class="note">The guarantor must be an active member and will be asked to accept in their own portal.</p></div>';
+  refreshGuarantors(id);
 }
-function arrears(){
- var a=M.filter(function(x){return x.l>0&&x.late>0}).sort(function(x,y){return y.late-x.late});
- document.getElementById("ab").innerHTML=a.map(function(x){
-  var r=x.late>60?["High","no"]:x.late>30?["Medium","warn"]:["Low","ok"];
-  return "<tr><td>"+x.n+"<div class='sub'>"+x.id+"</div></td><td>"+x.p+"</td><td>"+kes(x.l)+"</td><td>"+x.late+"</td><td class='"+r[1]+"'>"+r[0]+"</td><td><button data-n='"+x.n+"'>Send reminder</button></td></tr>"}).join("")||'<tr><td colspan="6" class="sub">No loans in arrears.</td></tr>';
- Array.prototype.forEach.call(document.querySelectorAll("#ab button"),function(b){b.onclick=function(){document.getElementById("amsg").textContent="Reminder queued for "+b.dataset.n+" (demo only, nothing was sent)."}});
+async function refreshGuarantors(id){
+  var el=$("gl-"+id);if(!el)return;
+  try{
+    var g=await api("loan_guarantors?select=pledged_amount,status,members(full_name)&loan_id=eq."+encodeURIComponent(id));
+    el.innerHTML=g.length?'<table style="min-width:0"><tr><th>Guarantor</th><th class="n">Pledged</th><th>Status</th></tr>'+g.map(function(x){return '<tr><td>'+esc(x.members&&x.members.full_name)+'</td><td class="n">'+kes(x.pledged_amount)+'</td><td>'+esc(x.status)+'</td></tr>'}).join("")+'</table>':'<p class="note">No guarantors added yet.</p>';
+  }catch(e){el.innerHTML='<p class="note">Could not load guarantors.</p>'}
 }
-function render(){stats();nav();members();loans();pay();arrears()}
-document.getElementById("role").onchange=render;
-document.getElementById("q").oninput=members;
-document.getElementById("pgo").onclick=function(){
- var m=mem(document.getElementById("pm").value),t=document.getElementById("pt").value,a=parseFloat(document.getElementById("pa").value),msg=document.getElementById("pmsg");
- if(!(a>0)){msg.textContent="Enter an amount above zero.";return}
- if(t==="loan"&&a>m.l){msg.textContent=m.n+" owes only "+kes(m.l)+".";return}
- if(t==="loan"){m.l-=a;if(m.l===0)m.late=0}else m.d+=a;
- R.unshift({no:"RCT-"+(++rno),m:m.n,t:t==="loan"?"Loan repayment":"Savings deposit",a:a,by:role()});
- msg.textContent="Recorded. Receipt RCT-"+rno+" issued.";document.getElementById("pa").value="";render();
-};
-var U={teller:"Teller",officer:"Loan officer",manager:"Manager"},PW="sacco123";
-function enter(u){document.getElementById("role").value=u;document.getElementById("who").textContent=U[u]+" ("+u+")";document.getElementById("login").classList.add("hide");document.getElementById("app").classList.remove("hide");cur="members";render()}
-function leave(){try{sessionStorage.removeItem("ggs")}catch(e){}document.getElementById("app").classList.add("hide");document.getElementById("login").classList.remove("hide");document.getElementById("lp").value=""}
-document.getElementById("lg").onclick=function(){var u=document.getElementById("lu").value.trim().toLowerCase(),m=document.getElementById("lm");if(U[u]&&document.getElementById("lp").value===PW){try{sessionStorage.setItem("ggs",u)}catch(e){}m.textContent="";enter(u)}else m.textContent="Wrong username or password."};
-document.getElementById("lp").onkeydown=function(e){if(e.key==="Enter")document.getElementById("lg").click()};
-document.getElementById("out").onclick=leave;
-var s0=null;try{s0=sessionStorage.getItem("ggs")}catch(e){}
-if(s0&&U[s0])enter(s0);
+async function addGuarantorFlow(b){
+  var id=b.dataset.gadd,no=$("gn-"+id).value.trim(),amt=+$("ga-"+id).value;
+  if(!no||!(amt>0)){toast("Enter the guarantor's member number and amount.");return}
+  b.disabled=true;
+  try{
+    var f=await rpc("find_member",{p_member_no:no});
+    if(!f||!f.length)throw new Error("No member found with that number.");
+    if(memberRecord&&f[0].id===memberRecord.id)throw new Error("You cannot guarantee your own loan.");
+    await rpc("add_guarantor",{p_loan:id,p_guarantor:f[0].id,p_amount:amt});
+    $("gn-"+id).value=$("ga-"+id).value="";toast("Guarantor request sent to "+f[0].full_name+".");
+    await refreshGuarantors(id);
+  }catch(e){toast(e.message)}
+  b.disabled=false;
+}
+async function renderGuarReq(){
+  var el=$("mGuarReq");if(!el)return;
+  try{
+    var r=await rpc("my_guarantee_requests");
+    var open=(r||[]).filter(function(x){return ["accepted","declined","rejected"].indexOf(x.g_status)<0});
+    el.innerHTML=open.length?'<h2>Guarantee requests for you</h2>'+open.map(function(x){return '<div class="card"><div class="loan"><div><h3>'+esc(x.borrower)+' asks you to guarantee a loan</h3><p>Loan: '+kes(x.principal)+'. You would pledge '+kes(x.pledged_amount)+'.</p></div><div class="acts"><button class="btn sm" data-gresp="'+esc(x.loan_id)+'" data-acc="1">Accept</button><button class="btn sm red" data-gresp="'+esc(x.loan_id)+'" data-acc="0">Decline</button></div></div></div>'}).join(""):"";
+  }catch(e){el.innerHTML=""}
+}
+async function respondFlow(b){
+  b.disabled=true;
+  try{await rpc("respond_guarantee",{p_loan:b.dataset.gresp,p_accept:b.dataset.acc==="1"});toast(b.dataset.acc==="1"?"You accepted the guarantee.":"You declined the guarantee.");await renderGuarReq()}
+  catch(e){toast(e.message)}
+  b.disabled=false;
+}
+async function loadProducts(){
+  if(PRODUCTS)return;
+  try{
+    PRODUCTS=await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,cap_amount,fee_pct,needs_guarantors,auto_approve,rules&order=name");
+    $("aProd").innerHTML=PRODUCTS.map(function(p){return '<option value="'+esc(p.code)+'">'+esc(p.name)+'</option>'}).join("");
+    productChanged();
+  }catch(e){$("aErr").textContent="Could not load loan types: "+e.message}
+}
+function curProduct(){var c=$("aProd").value;return PRODUCTS&&PRODUCTS.find(function(p){return p.code===c})}
+async function productChanged(){
+  var p=curProduct();if(!p)return;
+  $("aRules").textContent=rateText(p)+". Up to "+p.max_months+" months. Fee "+(+p.fee_pct)+"%. "+(p.rules||"");
+  $("aAssetWrap").style.display=p.limit_basis==="asset_value_pct"?"":"none";
+  $("aMon").max=p.max_months;$("aLimit").textContent="";
+  if(p.limit_basis==="asset_value_pct"&&!(+$("aAsset").value>0))return;
+  try{
+    var lim=await rpc("loan_limit",{p_member:memberRecord.id,p_product:p.code,p_asset:+$("aAsset").value||0});
+    if(lim!=null)$("aLimit").textContent="You can borrow up to "+kes(lim)+" on this loan type.";
+  }catch(e){}
+}
+$("aProd").addEventListener("change",productChanged);
+$("aAsset").addEventListener("change",productChanged);
+$("aGo").addEventListener("click",async function(){
+  var p=curProduct(),amt=+$("aAmt").value,mon=Math.floor(+$("aMon").value),asset=+$("aAsset").value;
+  $("aErr").textContent="";$("aNext").innerHTML="";
+  if(!p){$("aErr").textContent="Choose a loan type.";return}
+  if(!(amt>0)){$("aErr").textContent="Enter the amount you want to borrow.";return}
+  if(!(mon>=1)||mon>p.max_months){$("aErr").textContent="Choose a period between 1 and "+p.max_months+" months.";return}
+  if(p.limit_basis==="asset_value_pct"&&!(asset>0)){$("aErr").textContent="Enter the value of the asset.";return}
+  $("aGo").disabled=true;
+  try{
+    var id=await rpc("request_loan",{p_product:p.code,p_principal:amt,p_months:mon,p_asset:p.limit_basis==="asset_value_pct"?asset:null});
+    $("aAmt").value=$("aMon").value=$("aAsset").value="";
+    if(p.needs_guarantors){
+      $("aNext").innerHTML='<div class="member-note">Application created. Add your guarantors below so it can go for review.</div><div id="gar-'+esc(id)+'"></div>';
+      guarantorPanel($("gar-"+id),id);
+    }else{
+      $("aNext").innerHTML='<div class="member-note">Application submitted. You can follow its status under My loans.</div>';
+    }
+    toast("Loan application received.");
+    await loadMemberPortal(memberRecord);
+  }catch(e){$("aErr").textContent=e.message}
+  $("aGo").disabled=false;
+});
+$("mpSave").addEventListener("click",async function(){
+  var em=$("mpEmail").value.trim(),kn=$("mpKin").value.trim(),kp=$("mpKinPh").value.trim();
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast("Enter a valid email address.");return}
+  $("mpSave").disabled=true;
+  try{
+    await rpc("update_my_profile",{p_email:em||null,p_kin_name:kn||null,p_kin_phone:kp||null});
+    memberRecord.email=em;memberRecord.next_of_kin_name=kn;memberRecord.next_of_kin_phone=kp;toast("Your details have been saved.");
+  }catch(e){toast(e.message)}
+  $("mpSave").disabled=false;
+});
+$("mPrint").addEventListener("click",function(){window.print()});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sch)toggleSchedule(b.dataset.sch);
+  if(b.dataset.gar){var box=$("gar-"+b.dataset.gar);if(box.innerHTML)box.innerHTML="";else guarantorPanel(box,b.dataset.gar)}
+  if(b.dataset.gadd)addGuarantorFlow(b);
+  if(b.dataset.gresp)respondFlow(b);
+});
+function memberExtras(){
+  var m=memberRecord||{};setGreeting();
+  $("mpEmail").value=m.email||"";$("mpKin").value=m.next_of_kin_name||"";$("mpKinPh").value=m.next_of_kin_phone||"";
+  $("mPrintWho").textContent=(m.full_name||"")+" · Member no. "+(m.member_no||"")+" · Printed "+new Date().toLocaleDateString("en-KE");
+  renderGuarReq();loadProducts();
+}
+
+function logout(){S=null;try{sessionStorage.removeItem("ggs")}catch(e){}document.body.classList.remove("app-on","member-on")}
+async function start(){
+  // Staff accounts retain the existing staff portal and permissions.
+  var s=[],staffLookupError=null;
+  try{s=await api("staff?select=full_name,role&user_id=eq."+encodeURIComponent(S.uid));}
+  catch(e){staffLookupError=e;}
+  if(s.length){
+    if(loginMode==="member"){logout();throw new Error("This is a staff account. Please use the Staff or Administrator portal.");}
+    if(PORTAL==="admin"&&s[0].role!=="admin"){logout();throw new Error("This account is not an administrator. Please use the Staff portal.");}
+    if(PORTAL==="staff"&&s[0].role==="admin"){logout();throw new Error("Administrators sign in through the Administrator portal.");}
+    document.body.classList.remove("member-on");
+    role=s[0].role;$("who").textContent=s[0].full_name+" · "+(ROLES[role]||"Staff");
+    document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
+    document.body.classList.add("app-on");tab("ov");await load();return;
+  }
+
+  // If no staff profile exists, look for a member profile linked to this Auth user.
+  var m=await api("members?select=id,member_no,full_name,phone,status,auth_user_id,email,next_of_kin_name,next_of_kin_phone&auth_user_id=eq."+encodeURIComponent(S.uid)+"&limit=1");
+  if(m.length){
+    if(loginMode==="staff"){logout();throw new Error("This is a member account. Please use the Member portal.");}
+    if(m[0].status!=="active"){
+      logout();throw new Error("Your membership is not active yet. Please contact the SACCO office.");
+    }
+    document.body.classList.remove("app-on");
+    document.body.classList.add("member-on");
+    await loadMemberPortal(m[0]);memberTab("mhome");return;
+  }
+  logout();
+  if(staffLookupError)throw new Error("Could not verify this login's staff or member access. Ask the SACCO administrator to check the Supabase access policies.");
+  if(loginMode==="member")throw new Error("No member login is linked to this National ID yet. Your registered phone and member record must be verified and linked first.");
+  throw new Error("This login is not linked to a SACCO staff or member account. Contact the SACCO administrator.");
+}
+$("uGo").addEventListener("click",async function(){
+  $("uErr").textContent="";
+  if(!$("uE").value.trim()||!$("uP").value){$("uErr").textContent="Enter your login ID and password.";return;}
+  $("uGo").disabled=true;
+  try{setS(await auth("token?grant_type=password",{email:toEmail($("uE").value),password:$("uP").value}));$("uP").value="";await start()}
+  catch(e){$("uErr").textContent=e.message;document.body.classList.remove("app-on")}
+  $("uGo").disabled=false;
+});
+$("uP").addEventListener("keydown",function(e){if(e.key==="Enter")$("uGo").click()});
+$("out").addEventListener("click",logout);
+$("memberOut").addEventListener("click",logout);
+(function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
+chooseLoginMode("staff");
+$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="Enter staff login ID";
+
+/* ===== Shared staff tools: teller and credit officer ===== */
+function acctName(a){return a==="deposits"?"Deposits":a==="share_capital"?"Share capital":String(a||"Other").replace(/_/g," ")}
+function memById(id){return D.mem.find(function(m){return m.id===id})}
+function toolShow(id){
+  document.querySelectorAll(".tool-view").forEach(function(v){v.classList.toggle("on",v.id===id)});
+  document.querySelectorAll("#toolNav button").forEach(function(b){if(b.dataset.tool===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(id==="tover")toDraw();if(id==="telig")tlInit();
+}
+function dlCsv(rows,name){
+  var t=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function tStats(list){return '<div class="stats">'+list.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join("")+'</div>'}
+function toolsInit(){
+  var t=new Date().toISOString().slice(0,10);
+  if(!$("tcFrom").value){$("tcFrom").value=t;$("tcTo").value=t}
+  tmSearch();
+}
+
+/* 1. Member lookup */
+function tmSearch(){
+  var q=$("tmQ").value.trim().toLowerCase(),box=$("tmRes");
+  if(q.length<2){box.innerHTML='<span class="note">Type at least 2 characters.</span>';return}
+  var r=D.mem.filter(function(m){return (m.member_no+" "+m.full_name+" "+m.phone+" "+m.national_id).toLowerCase().indexOf(q)>-1}).slice(0,8);
+  box.innerHTML=r.map(function(m){return '<button class="btn sm" data-tm="'+esc(m.id)+'">'+esc(m.full_name)+' · '+esc(m.member_no)+'</button>'}).join("")||'<span class="note">No member found.</span>';
+}
+async function tmProfile(id){
+  var m=memById(id);if(!m)return;
+  var b=D.bal[id]||{},loans=D.loans.filter(function(l){return l.member_id===id});
+  var out=loans.reduce(function(a,l){return a+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
+  var h='<div class="card"><div class="loan"><div><h3>'+esc(m.full_name)+'</h3><p>Member no. '+esc(m.member_no)+' · '+esc(m.phone)+' · ID '+esc(m.national_id)+'</p></div><div class="acts"><span class="tag '+(m.status==="active"?"ok":"wait")+'">'+esc(m.status)+'</span><span class="tag">'+(m.auth_user_id?"Login linked":"No login")+'</span></div></div></div>';
+  h+=tStats([["Deposits",kes(b.deposits)],["Share capital",kes(b.share_capital)],["Outstanding loans",kes(out)]]);
+  h+='<h2>Loans</h2>'+(loans.map(function(l){
+    var g=D.gs.filter(function(x){return x.loan_id===l.id});
+    return '<div class="card"><div class="loan"><div><h3>'+esc(l.loan_products&&l.loan_products.name)+'</h3><p>'+kes(l.principal)+' over '+esc(l.months)+' months · Outstanding '+kes(l.outstanding)+'</p><p>Guarantors: '+(g.map(function(x){return esc(x.members&&x.members.full_name)+' ('+kes(x.pledged_amount)+', '+esc(x.status)+')'}).join("; ")||"none")+'</p></div><span class="tag">'+esc(String(l.status).replace(/_/g," "))+'</span></div></div>'}).join("")||'<div class="card note">No loans.</div>');
+  h+='<h2>Recent transactions</h2><div class="card scroll" id="tmLed"><p class="note">Loading…</p></div>';
+  $("tmProfile").innerHTML=h;
+  try{
+    var r=await api("ledger?select=amount,account,kind,mpesa_receipt,posted_at&member_id=eq."+encodeURIComponent(id)+"&order=posted_at.desc&limit=20");
+    $("tmLed").innerHTML='<table><tr><th>Date</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(r.map(function(t){return '<tr><td>'+new Date(t.posted_at).toLocaleDateString("en-KE")+'</td><td>'+esc(acctName(t.account))+'</td><td>'+esc(t.mpesa_receipt)+'</td><td class="n">'+kes(t.amount)+'</td></tr>'}).join("")||'<tr><td colspan="4" class="note">No transactions yet.</td></tr>')+'</table>';
+  }catch(e){$("tmLed").innerHTML='<p class="note">Could not load transactions: '+esc(e.message)+'</p>'}
+}
+
+/* 2. Collections */
+var COLL=[];
+async function tcLoad(){
+  var f=$("tcFrom").value,t=$("tcTo").value;
+  if(!f||!t||t<f){toast("Choose a valid date range.");return}
+  var a=new Date(f+"T00:00:00"),b=new Date(t+"T00:00:00");b.setDate(b.getDate()+1);
+  $("tcOut").innerHTML='<p class="note">Loading…</p>';
+  try{
+    COLL=await api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name,member_no)&posted_at=gte."+encodeURIComponent(a.toISOString())+"&posted_at=lt."+encodeURIComponent(b.toISOString())+"&order=posted_at.desc&limit=1000");
+    tcDraw();
+  }catch(e){$("tcOut").innerHTML='<div class="card note">Could not load collections: '+esc(e.message)+'</div>'}
+}
+function tcDup(){var c={};COLL.forEach(function(x){var r=String(x.mpesa_receipt||"").trim().toUpperCase();if(r)c[r]=(c[r]||0)+1});return c}
+function tcDraw(){
+  var by={},tot=0,c=tcDup(),dups=Object.keys(c).filter(function(k){return c[k]>1}).length;
+  COLL.forEach(function(x){var k=acctName(x.account);by[k]=(by[k]||0)+(+x.amount||0);tot+=+x.amount||0});
+  var st=[["Total collected",kes(tot)]].concat(Object.keys(by).map(function(k){return [k,kes(by[k])]})).concat([["Entries",COLL.length],["Duplicate receipts",dups]]);
+  $("tcOut").innerHTML=tStats(st)+'<div class="card scroll" style="margin-top:14px"><table><tr><th>Time</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(COLL.map(function(x){
+    var r=String(x.mpesa_receipt||"").trim().toUpperCase(),d=r&&c[r]>1;
+    return '<tr><td>'+new Date(x.posted_at).toLocaleString("en-KE")+'</td><td>'+esc(x.members&&x.members.full_name)+' ('+esc(x.members&&x.members.member_no)+')</td><td>'+esc(acctName(x.account))+'</td><td>'+esc(x.mpesa_receipt)+(d?' <span class="tl-bad">duplicate</span>':'')+'</td><td class="n">'+kes(x.amount)+'</td></tr>'}).join("")||'<tr><td colspan="5" class="note">No collections in this period.</td></tr>')+'</table></div>'+(COLL.length>=1000?'<p class="note">Only the latest 1,000 entries are shown. Choose a shorter period.</p>':'');
+}
+
+/* 3. Overdue loans */
+function toRow(r){
+  var l=r.l,m=memById(l.member_id)||{},g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}).map(function(x){return esc(x.members&&x.members.full_name)}).join(", ");
+  return '<tr><td>'+esc(l.members&&l.members.full_name)+'<br><small>'+esc(l.members&&l.members.member_no)+'</small></td><td>'+esc(m.phone)+'</td><td>'+esc(l.loan_products&&l.loan_products.name)+'</td><td class="n">'+kes(l.outstanding)+'</td><td>'+r.mat.toLocaleDateString("en-KE")+'</td><td class="n">'+(r.d>0?r.d+' days late':(-r.d)+' days left')+'</td><td>'+(g||"none")+'</td></tr>';
+}
+function toTable(rows,empty){return '<div class="card scroll"><table><tr><th>Member</th><th>Phone</th><th>Loan</th><th class="n">Outstanding</th><th>Due date</th><th class="n">Status</th><th>Guarantors</th></tr>'+(rows.map(toRow).join("")||'<tr><td colspan="7" class="note">'+empty+'</td></tr>')+'</table></div>'}
+function toDraw(){
+  var now=new Date(),rows=[];
+  D.loans.forEach(function(l){
+    if(l.status!=="disbursed"||!(+l.outstanding>0)||!l.disbursed_at)return;
+    var mat=new Date(l.disbursed_at);mat.setMonth(mat.getMonth()+(+l.months||0));
+    rows.push({l:l,mat:mat,d:Math.floor((now-mat)/864e5)});
+  });
+  var late=rows.filter(function(r){return r.d>0}).sort(function(a,b){return b.d-a.d}),soon=rows.filter(function(r){return r.d<=0&&r.d>=-30}).sort(function(a,b){return b.d-a.d});
+  var risk=late.reduce(function(a,r){return a+(+r.l.outstanding||0)},0);
+  $("toOut").innerHTML=tStats([["Loans past their period",late.length],["Amount outstanding on them",kes(risk)],["Due in the next 30 days",soon.length]])+
+   '<h2>Past their repayment period</h2>'+toTable(late,"No overdue loans.")+'<h2>Due in the next 30 days</h2>'+toTable(soon,"None due soon.")+
+   '<p class="note">Based on the disbursement date plus the loan period. Instalment-level arrears need a repayment schedule table in the database.</p>';
+}
+
+/* 4. Loan limit check */
+var TP=null;
+async function tlProducts(){if(TP)return TP;TP=await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,needs_guarantors&order=name");return TP}
+function tlInit(){
+  $("tlM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
+}
+async function tlRun(){
+  var id=$("tlM").value,asset=+$("tlAsset").value||0,m=memById(id);
+  if(!m){toast("Choose a member.");return}
+  $("tlOut").innerHTML='<p class="note">Checking…</p>';
+  try{
+    var P=await tlProducts(),b=D.bal[id]||{};
+    var out=D.loans.filter(function(l){return l.member_id===id&&l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
+    var res=await Promise.allSettled(P.map(function(p){
+      if(p.limit_basis==="asset_value_pct"&&!(asset>0))return Promise.resolve("asset");
+      return rpc("loan_limit",{p_member:id,p_product:p.code,p_asset:asset})}));
+    var failed=res.filter(function(r){return r.status==="rejected"});
+    var h=tStats([["Member",esc(m.full_name)],["Deposits",kes(b.deposits)],["Outstanding loans",kes(out)]]);
+    h+='<div class="card scroll" style="margin-top:14px"><table><tr><th>Loan type</th><th>Terms</th><th>Guarantors</th><th class="n">Limit</th></tr>'+P.map(function(p,i){
+      var r=res[i],v=r.status==="fulfilled"?r.value:null,cell=v==="asset"?"Enter asset value":r.status==="rejected"?'<span class="tl-bad">Not available</span>':v==null?"Not available":kes(v);
+      return '<tr><td>'+esc(p.name)+'</td><td>'+esc(rateText(p))+', up to '+esc(p.max_months)+' months</td><td>'+(p.needs_guarantors?"Required":"Not required")+'</td><td class="n">'+cell+'</td></tr>'}).join("")+'</table></div>';
+    if(failed.length)h+='<p class="note">The database refused '+failed.length+' check(s): '+esc(failed[0].reason&&failed[0].reason.message)+'. The administrator may need to allow staff to run the loan_limit function.</p>';
+    if(m.status!=="active")h+='<p class="note tl-bad">This member is not active.</p>';
+    $("tlOut").innerHTML=h;
+  }catch(e){$("tlOut").innerHTML='<div class="card note">Could not run the check: '+esc(e.message)+'</div>'}
+}
+
+$("tmQ").addEventListener("input",tmSearch);
+$("tcGo").addEventListener("click",tcLoad);
+$("tcCsv").addEventListener("click",function(){
+  if(!COLL.length){toast("Load collections first.");return}
+  dlCsv([["Date","Member","Member no","Account","Receipt","Amount"]].concat(COLL.map(function(x){return [new Date(x.posted_at).toLocaleString("en-KE"),x.members&&x.members.full_name,x.members&&x.members.member_no,acctName(x.account),x.mpesa_receipt,x.amount]})),"collections-"+$("tcFrom").value+"-to-"+$("tcTo").value+".csv");
+});
+$("tlGo").addEventListener("click",tlRun);
+document.querySelectorAll("#toolNav button").forEach(function(b){b.addEventListener("click",function(){toolShow(b.dataset.tool)})});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-tm]");if(b)tmProfile(b.dataset.tm)});
+document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t==="tools")b.addEventListener("click",toolsInit)});
 </script>
+</div>
 </body>
 </html>
