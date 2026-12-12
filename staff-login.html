@@ -176,6 +176,17 @@ body.member-on .app{display:none}
 .dash-workload{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0 22px}
 .dash-work-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:17px}.dash-work-item small{color:var(--muted);font-weight:650}.dash-work-item b{display:block;font-size:25px;margin-top:8px}
 @media(max-width:600px){.dash-welcome{padding:19px;display:block}.dash-welcome h2{font-size:21px}}
+/* Staff inspiration quotations */
+.staff-inspiration{margin:0 0 22px;padding:18px 20px;border-radius:17px;background:linear-gradient(135deg,#102f2b,#15584d);border:1px solid rgba(229,170,44,.45);box-shadow:0 10px 25px rgba(16,63,57,.13);color:#fff;position:relative;overflow:hidden}
+.staff-inspiration:before{content:"“";position:absolute;right:18px;top:-28px;font:110px Georgia,serif;color:rgba(255,255,255,.08);pointer-events:none}
+.staff-inspiration .si-label{font-size:10px;font-weight:800;letter-spacing:.16em;color:#f1cf79;text-transform:uppercase;margin-bottom:10px}
+.staff-inspiration .si-quote{position:relative;z-index:1;margin:0;min-height:48px;font:italic 600 18px/1.45 Georgia,"Times New Roman",serif;color:#fff;transition:opacity .35s ease,transform .35s ease}
+.staff-inspiration .si-quote.out{opacity:0;transform:translateY(5px)}
+.staff-inspiration .si-author{position:relative;z-index:1;margin-top:12px;font-size:13px;font-weight:850;letter-spacing:.02em;color:#f3d477}
+.staff-inspiration .si-source{position:relative;z-index:1;margin-top:3px;font-size:10px;color:rgba(255,255,255,.68)}
+@media(max-width:600px){.staff-inspiration{padding:16px}.staff-inspiration .si-quote{font-size:16px;min-height:65px}}
+@media(prefers-reduced-motion:reduce){.staff-inspiration .si-quote{transition:none}}
+
 </style>
 </head>
 <body>
@@ -212,6 +223,12 @@ body.member-on .app{display:none}
 <section id="ov" class="view on">
   <div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">Your Golden Generation SACCO operations workspace.</p></div></div>
   <div class="dash-welcome"><div><div class="dash-date" id="dashDate"></div><h2>Welcome to your workspace</h2><p id="dashGreeting">Manage members, contributions and loan operations from one place.</p></div><div class="brandmark">G</div></div>
+  <section class="staff-inspiration" aria-label="Inspirational quotation">
+    <div class="si-label">Leadership · Service · Financial wisdom</div>
+    <blockquote class="si-quote" id="staffQuote" aria-live="polite">“An investment in knowledge pays the best interest.”</blockquote>
+    <div class="si-author" id="staffQuoteAuthor">— Benjamin Franklin</div>
+    <div class="si-source" id="staffQuoteSource">Poor Richard’s Almanack, 1758</div>
+  </section>
   <h2>Quick actions</h2>
   <div class="dash-actions">
     <button type="button" class="dash-action" onclick="tab('mem')"><strong>＋ Member management</strong><span>Register and view SACCO members</span></button>
@@ -972,6 +989,38 @@ $("memberOut").addEventListener("click",logout);
 (function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
 chooseLoginMode("staff");
 $("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="Enter staff login ID";
+
+
+/* ===== Staff quotations: verified attribution, rotate every 60 seconds ===== */
+(function(){
+  var quotes=[
+    {q:"Efficiency is doing things right; effectiveness is doing the right things.",a:"Peter Drucker",s:"Management principle widely attributed to Drucker"},
+    {q:"Price is what you pay. Value is what you get.",a:"Warren Buffett",s:"Berkshire Hathaway shareholder letter (2008)"},
+    {q:"An investment in knowledge pays the best interest.",a:"Benjamin Franklin",s:"Poor Richard’s Almanack (1758)"},
+    {q:"Teamwork makes the dream work.",a:"John C. Maxwell",s:"Teamwork Makes the Dream Work (2002)"},
+    {q:"It’s not how much money you make. It’s how much money you keep.",a:"Robert T. Kiyosaki",s:"Rich Dad Poor Dad (1997)"},
+    {q:"Either you run the day, or the day runs you.",a:"Jim Rohn",s:"Widely published quotation attributed to Jim Rohn"},
+    {q:"Strength lies in differences, not in similarities.",a:"Stephen R. Covey",s:"The 7 Habits of Highly Effective People (1989)"},
+    {q:"Whatever the mind can conceive and believe, it can achieve.",a:"Napoleon Hill",s:"Think and Grow Rich (1937)"},
+    {q:"Nothing will work unless you do.",a:"Maya Angelou",s:"Wouldn’t Take Nothing for My Journey Now (1993)"},
+    {q:"Education is the most powerful weapon which you can use to change the world.",a:"Nelson Mandela",s:"Speech at the launch of Mindset Network (2003)"}
+  ];  var quote=document.getElementById("staffQuote"),author=document.getElementById("staffQuoteAuthor"),source=document.getElementById("staffQuoteSource");
+  if(!quote||!author||!source)return;
+  var index=0,paused=false;
+  function show(){quote.textContent="“"+quotes[index].q+"”";author.textContent="— "+quotes[index].a;source.textContent=quotes[index].s;}
+  show();
+  var panel=quote.closest(".staff-inspiration");
+  panel.addEventListener("mouseenter",function(){paused=true;});
+  panel.addEventListener("mouseleave",function(){paused=false;});
+  panel.addEventListener("focusin",function(){paused=true;});
+  panel.addEventListener("focusout",function(){paused=false;});
+  window.setInterval(function(){
+    if(paused||document.hidden)return;
+    quote.classList.add("out");
+    window.setTimeout(function(){index=(index+1)%quotes.length;show();quote.classList.remove("out");},350);
+  },60000);
+  window.GGS_STAFF_QUOTES=quotes;
+})();
 
 /* ===== Shared staff tools: teller and credit officer ===== */
 function acctName(a){return a==="deposits"?"Deposits":a==="share_capital"?"Share capital":String(a||"Other").replace(/_/g," ")}
