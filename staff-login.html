@@ -38,11 +38,11 @@ th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04e
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="login"><div class="card" style="max-width:380px;margin:8vh auto"><h1>Golden Generation SACCO</h1><div class="sub" style="margin-bottom:12px">Staff sign in</div><div style="display:grid;gap:8px"><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="pri" id="lg">Sign in</button><div class="sub no" id="lm"></div><div class="sub">Demo accounts: teller, officer or manager. Password: sacco123</div></div></div></div>
+<div class="wrap hide" id="app">
 <header>
  <div><h1>Golden Generation SACCO</h1><div class="sub">Staff portal · Demo with sample data</div></div>
- <label class="row"><span class="sub">Signed in as</span>
-  <select id="role"><option value="teller">Teller</option><option value="officer" selected>Loan officer</option><option value="manager">Manager</option></select></label>
+ <div class="row"><span class="sub" id="who"></span><button id="out">Sign out</button><input type="hidden" id="role" value="officer"></div>
 </header>
 <div class="stats" id="stats"></div>
 <nav id="nav"></nav>
@@ -146,7 +146,14 @@ document.getElementById("pgo").onclick=function(){
  R.unshift({no:"RCT-"+(++rno),m:m.n,t:t==="loan"?"Loan repayment":"Savings deposit",a:a,by:role()});
  msg.textContent="Recorded. Receipt RCT-"+rno+" issued.";document.getElementById("pa").value="";render();
 };
-render();
+var U={teller:"Teller",officer:"Loan officer",manager:"Manager"},PW="sacco123";
+function enter(u){document.getElementById("role").value=u;document.getElementById("who").textContent=U[u]+" ("+u+")";document.getElementById("login").classList.add("hide");document.getElementById("app").classList.remove("hide");cur="members";render()}
+function leave(){try{sessionStorage.removeItem("ggs")}catch(e){}document.getElementById("app").classList.add("hide");document.getElementById("login").classList.remove("hide");document.getElementById("lp").value=""}
+document.getElementById("lg").onclick=function(){var u=document.getElementById("lu").value.trim().toLowerCase(),m=document.getElementById("lm");if(U[u]&&document.getElementById("lp").value===PW){try{sessionStorage.setItem("ggs",u)}catch(e){}m.textContent="";enter(u)}else m.textContent="Wrong username or password."};
+document.getElementById("lp").onkeydown=function(e){if(e.key==="Enter")document.getElementById("lg").click()};
+document.getElementById("out").onclick=leave;
+var s0=null;try{s0=sessionStorage.getItem("ggs")}catch(e){}
+if(s0&&U[s0])enter(s0);
 </script>
 </body>
 </html>
