@@ -187,6 +187,14 @@ body.member-on .app{display:none}
 @media(max-width:600px){.staff-inspiration{padding:16px}.staff-inspiration .si-quote{font-size:16px;min-height:65px}}
 @media(prefers-reduced-motion:reduce){.staff-inspiration .si-quote{transition:none}}
 
+/* Staff activity and notification centre */
+.dash-shortcuts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 20px}
+.activity-task,.notice-item{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px;margin-bottom:10px}
+.activity-task h3,.notice-item h3{font-size:14px;margin:0 0 5px}.activity-task p,.notice-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+.activity-task.done{opacity:.58}.activity-task.done h3{text-decoration:line-through}
+.notice-item.unread{border-left:4px solid var(--accent)}.notice-meta{font-size:10px;color:var(--muted);margin-top:7px}
+@media(max-width:760px){.tabs{overflow-x:auto;justify-content:flex-start}.tabs button{min-width:76px;flex:0 0 auto}.activity-task,.notice-item{flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -218,7 +226,7 @@ body.member-on .app{display:none}
 <div class="app">
 <div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
-<div class="tabs" id="tabs"><button data-t="ov" aria-current="page">Overview</button><button data-t="mem">Members</button><button data-t="con">Contributions</button><button data-t="loa">Loans</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
+<div class="tabs" id="tabs"><button data-t="ov" aria-current="page">Overview</button><button data-t="activity">Activity</button><button data-t="mem">Members</button><button data-t="con">Transactions</button><button data-t="loa">Loans</button><button data-t="notifications">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
 <section id="ov" class="view on">
   <div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">Your Golden Generation SACCO operations workspace.</p></div></div>
@@ -238,7 +246,16 @@ body.member-on .app{display:none}
   <h2>Key SACCO figures</h2><div class="stats" id="stats"></div>
   <h2>Loan workload</h2><div class="dash-workload" id="dashWorkload"></div>
   <h2>Latest postings</h2><div class="card scroll" id="latest"></div>
+  <div class="dash-shortcuts"><button class="btn" type="button" onclick="tab('activity')">Open Staff Activity Centre</button><button class="btn gold" type="button" onclick="tab('notifications')">View notifications</button></div>
   <h2>Change my password</h2><div class="card"><div class="form"><div><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"></div><div><label for="cp2">Repeat it</label><input id="cp2" type="password" autocomplete="new-password"></div><div><button class="btn" id="cpGo">Change</button></div></div></div>
+</section>
+
+<section id="activity" class="view">
+  <div class="section-head"><div><div class="eyebrow">DAILY WORKSPACE</div><h2 style="margin:5px 0 0;font-size:22px">Staff Activity Centre</h2><p class="note">A live work queue based on records currently available to your account.</p></div><button class="btn gold" type="button" onclick="load()">Refresh activity</button></div>
+  <div class="stats" id="activityStats"></div>
+  <h2>Tasks requiring attention</h2><div id="activityTasks"></div>
+  <h2>Recent SACCO activity</h2><div class="card scroll" id="activityRecent"></div>
+  <p class="note">Task counts are calculated from the SACCO records your account can access. Marking a task complete here only dismisses it from this browser session; it does not approve or change a financial record.</p>
 </section>
 
 <section id="mem" class="view">
@@ -287,6 +304,11 @@ body.member-on .app{display:none}
   </div></div></div>
   <h2>Needs a decision</h2><div id="pend"></div>
   <h2>All other loans</h2><div id="rest"></div>
+</section>
+<section id="notifications" class="view">
+  <div class="section-head"><div><div class="eyebrow">STAFF MESSAGES</div><h2 style="margin:5px 0 0;font-size:22px">Notifications & Reminders</h2><p class="note">Operational reminders and items that may need staff attention.</p></div><button class="btn gold" type="button" onclick="renderNotifications()">Refresh</button></div>
+  <div id="notificationList"></div>
+  <p class="note">These are portal reminders generated from accessible SACCO records. Official announcements and push notifications can be connected in a later backend phase.</p>
 </section>
 <section id="tools" class="view" data-roles="teller,credit_officer">
   <div class="section-head"><div><div class="eyebrow">TELLERS AND CREDIT OFFICERS</div><h2 style="margin:5px 0 0;font-size:22px">Staff tools</h2><p class="note" style="margin:5px 0 0">The same tools for the teller and the credit officer.</p></div></div>
@@ -495,6 +517,29 @@ function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
     return '<tr><td>'+new Date(t.posted_at).toLocaleDateString("en-KE")+'</td><td>'+esc(t.members&&t.members.full_name)+'</td><td>'+(t.account==="deposits"?"Deposits":"Share capital")+'</td><td>'+esc(t.mpesa_receipt)+'</td><td class="n">'+kes(t.amount)+'</td></tr>'}).join("")||'<tr><td colspan="5" class="note">No postings yet.</td></tr>')+'</table>';
 }
+var dismissedActivity={};
+var readNotices={};
+function activityItems(){
+  var pending=D.loans.filter(function(l){return l.status==="pending"||l.status==="submitted"||l.status==="under_review";});
+  return pending.map(function(l){return {id:"loan-"+l.id,title:"Review loan application",detail:(l.members&&l.members.full_name?l.members.full_name:"A member")+" · "+(l.loan_products&&l.loan_products.name?l.loan_products.name:"Loan application"),type:"Loan",target:"loa"};});
+}
+function renderActivity(){
+  var tasks=activityItems(),active=D.mem.filter(function(m){return m.status==="active"}).length,open=tasks.filter(function(t){return !dismissedActivity[t.id]});
+  $("activityStats").innerHTML='<div class="card stat"><small>Members in records</small><b>'+D.mem.length+'</b></div><div class="card stat"><small>Active members</small><b>'+active+'</b></div><div class="card stat"><small>Loan tasks pending</small><b>'+open.length+'</b></div><div class="card stat"><small>Recent transactions</small><b>'+D.led.length+'</b></div>';
+  $("activityTasks").innerHTML=open.map(function(t){return `<div class="activity-task"><div><h3>${esc(t.title)}</h3><p>${esc(t.detail)}</p><span class="tag wait">${esc(t.type)}</span></div><div class="acts"><button class="btn sm" type="button" onclick="tab('${t.target}')">Open</button><button class="btn gold sm" type="button" onclick="dismissActivity('${t.id}')">Dismiss</button></div></div>`}).join("")||'<div class="card note">No pending tasks are visible at the moment.</div>';
+  $("activityRecent").innerHTML=ledTable();
+}
+function dismissActivity(id){dismissedActivity[id]=true;renderActivity();toast("Task dismissed for this session. No SACCO record was changed.")}
+function renderNotifications(){
+  var pending=D.loans.filter(function(l){return l.status==="pending"||l.status==="submitted"||l.status==="under_review";});
+  var notices=[];
+  if(pending.length)notices.push({id:"pending-loans",title:pending.length+" loan application(s) need attention",body:"Open the Loans section to review the applications visible to your role.",kind:"Action required",target:"loa"});
+  notices.push({id:"verify-receipts",title:"Verify transaction references",body:"Before posting contributions or repayments, confirm the member details, amount and M-Pesa receipt against the supporting record.",kind:"Operational reminder",target:"con"});
+  notices.push({id:"privacy",title:"Protect member information",body:"Only access member records needed for your assigned duties. Never share passwords or one-time reset codes.",kind:"Security reminder",target:"mem"});
+  $("notificationList").innerHTML=notices.map(function(n){var read=!!readNotices[n.id];return `<div class="notice-item ${read?"":"unread"}"><div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="notice-meta">${esc(n.kind)} · ${read?"Read":"Unread"}</div></div><div class="acts"><button class="btn sm" type="button" onclick="tab('${n.target}')">Open</button><button class="btn gold sm" type="button" onclick="markNotice('${n.id}')">${read?"Read":"Mark read"}</button></div></div>`}).join("");
+}
+function markNotice(id){readNotices[id]=true;renderNotifications()}
+
 function render(){
   var dep=0,sh=0,act_=D.mem.filter(function(m){return m.status==="active"}).length;
   Object.keys(D.bal).forEach(function(k){dep+=+D.bal[k].deposits;sh+=+D.bal[k].share_capital});
@@ -940,7 +985,7 @@ function memberExtras(){
   var m=memberRecord||{};setGreeting();
   $("mpEmail").value=m.email||"";$("mpKin").value=m.next_of_kin_name||"";$("mpKinPh").value=m.next_of_kin_phone||"";
   $("mPrintWho").textContent=(m.full_name||"")+" · Member no. "+(m.member_no||"")+" · Printed "+new Date().toLocaleDateString("en-KE");
-  renderGuarReq();loadProducts();
+  renderGuarReq();loadProducts();renderActivity();renderNotifications();
 }
 
 function logout(){S=null;try{sessionStorage.removeItem("ggs")}catch(e){}document.body.classList.remove("app-on","member-on")}
