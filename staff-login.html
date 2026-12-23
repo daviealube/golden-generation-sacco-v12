@@ -616,7 +616,9 @@ function chooseLoginMode(mode){
   $("loginHeading").textContent=staff?"Staff sign in":"Member sign in";
   $("loginDescription").textContent=staff?"Access the SACCO staff management workspace.":"Access your personal SACCO savings, loans and statements.";
   $("memberJoinNote").style.display=staff?"none":"block";
-  $("uE").placeholder=staff?"Enter staff login ID":"Enter your National ID";
+  var idLabel=document.querySelector('label[for="uE"]');
+  if(idLabel)idLabel.textContent=staff?(PORTAL==="admin"?"Administrator staff number":"Staff number"):"National ID";
+  $("uE").placeholder=staff?"GGS-STF-0001":"Enter your National ID";
   $("uErr").textContent="";
 }
 $("staffMode").addEventListener("click",function(){chooseLoginMode("staff")});
@@ -1020,12 +1022,29 @@ async function start(){
   if(loginMode==="member")throw new Error("No member login is linked to this National ID yet. Your registered phone and member record must be verified and linked first.");
   throw new Error("This login is not linked to a SACCO staff or member account. Contact the SACCO administrator.");
 }
+async function staffNumberSignIn(staffNo,password){
+  var response=await fetch(URL_+"/functions/v1/staff-login",{
+    method:"POST",
+    headers:{apikey:KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({staff_no:String(staffNo||"").trim(),password:password})
+  });
+  var data=await response.json().catch(function(){return {error:"The staff sign-in service returned an unreadable response."}});
+  if(!response.ok)throw new Error(data.error||"Staff sign-in failed. Please try again.");
+  return data;
+}
 $("uGo").addEventListener("click",async function(){
   $("uErr").textContent="";
-  if(!$("uE").value.trim()||!$("uP").value){$("uErr").textContent="Enter your login ID and password.";return;}
+  if(!$("uE").value.trim()||!$("uP").value){$("uErr").textContent="Enter your staff number and password.";return;}
   $("uGo").disabled=true;
-  try{setS(await auth("token?grant_type=password",{email:toEmail($("uE").value),password:$("uP").value}));$("uP").value="";await start()}
-  catch(e){$("uErr").textContent=e.message;document.body.classList.remove("app-on")}
+  try{
+    if(loginMode==="staff"){
+      setS(await staffNumberSignIn($("uE").value,$("uP").value));
+    }else{
+      setS(await auth("token?grant_type=password",{email:toEmail($("uE").value),password:$("uP").value}));
+    }
+    $("uP").value="";
+    await start();
+  }catch(e){$("uErr").textContent=e.message;document.body.classList.remove("app-on")}
   $("uGo").disabled=false;
 });
 $("uP").addEventListener("keydown",function(e){if(e.key==="Enter")$("uGo").click()});
@@ -1033,7 +1052,7 @@ $("out").addEventListener("click",logout);
 $("memberOut").addEventListener("click",logout);
 (function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
 chooseLoginMode("staff");
-$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="Enter staff login ID";
+$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="GGS-STF-0001";
 
 
 /* ===== Staff quotations: verified attribution, rotate every 60 seconds ===== */
