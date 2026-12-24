@@ -618,7 +618,7 @@ function chooseLoginMode(mode){
   $("memberJoinNote").style.display=staff?"none":"block";
   var idLabel=document.querySelector('label[for="uE"]');
   if(idLabel)idLabel.textContent=staff?(PORTAL==="admin"?"Administrator staff number":"Staff number"):"National ID";
-  $("uE").placeholder=staff?"GGS-STF-0001":"Enter your National ID";
+  $("uE").placeholder=staff?"GGS-C001":"Enter your National ID";
   $("uErr").textContent="";
 }
 $("staffMode").addEventListener("click",function(){chooseLoginMode("staff")});
@@ -1052,7 +1052,7 @@ $("out").addEventListener("click",logout);
 $("memberOut").addEventListener("click",logout);
 (function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
 chooseLoginMode("staff");
-$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="GGS-STF-0001";
+$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="GGS-C001";
 
 
 /* ===== Staff quotations: verified attribution, rotate every 60 seconds ===== */
