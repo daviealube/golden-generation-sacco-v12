@@ -373,7 +373,8 @@ body.member-on .app{display:none}
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
   <div class="card" id="myEmploymentDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_credit,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee" style="margin-top:18px">
-   <div class="section-head"><div><div class="eyebrow">STAFF SELF-SERVICE</div><h2 style="margin:5px 0">My Employment & Leave</h2><p class="note">Submit your own leave request and review your published employment information, attendance and performance records.</p></div><button class="btn gold" type="button" onclick="load()">Refresh my records</button></div>
+   <div class="section-head"><div><div class="eyebrow">STAFF SELF-SERVICE</div><h2 style="margin:5px 0">My Personal Services</h2><p class="note">Employee leave and employment records are available to operational staff. All staff and committee members can submit and track their own IT support requests.</p></div><button class="btn gold" type="button" onclick="load()">Refresh my records</button></div>
+   <div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer">
    <div class="stats" id="myEmploymentProfile"></div>
    <h3>Submit a leave request</h3>
    <div class="form">
@@ -387,6 +388,7 @@ body.member-on .app{display:none}
    <h3>My leave history</h3><div class="card scroll" id="myLeaveList"></div>
    <h3>My attendance records</h3><div class="card scroll" id="myAttendanceList"></div>
    <h3>Published performance reviews</h3><div class="card scroll" id="myPerformanceList"></div>
+   </div>
    <h3>Report a technical issue</h3>
    <div class="form">
     <div><label for="myITTitle">Issue title</label><input id="myITTitle" maxlength="180" placeholder="Briefly describe the technical issue"></div>
@@ -953,6 +955,7 @@ async function load(){
   var guarantorReaders=["admin","ceo","loans_officer","credit_officer","board_credit","recovery_officer","compliance_officer","internal_auditor","board_chair"];
   var ledgerReaders=["admin","ceo","teller","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
   var productReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit"];
+  var employeeSelfServiceRoles=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","internal_auditor","ict_officer","hr_admin","procurement_officer"];
   var r=await Promise.all([
     memberReaders.includes(role)?api("members?select=id,member_no,full_name,phone,national_id,status,auth_user_id&order=member_no"):Promise.resolve([]),
     balanceReaders.includes(role)?api("member_balances?select=*"):Promise.resolve([]),
@@ -979,10 +982,10 @@ async function load(){
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_asset_register?select=*&order=asset_tag&limit=500"):Promise.resolve([]),
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_system_events?select=*&order=event_at.desc&limit=300"):Promise.resolve([]),
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_activity_log?select=*&order=changed_at.desc&limit=200"):Promise.resolve([]),
-    api("hr_employee_records?select=department,job_title,employment_type,work_location,start_date,probation_end_date,contract_end_date&user_id=eq."+encodeURIComponent(S.uid)+"&limit=1"),
-    api("hr_leave_requests?select=id,leave_type,start_date,end_date,days_requested,status,created_at,review_note&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),
-    api("hr_attendance_records?select=id,work_date,clock_in,clock_out,break_minutes,attendance_status&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),
-    api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50"),
+    employeeSelfServiceRoles.includes(role)?api("hr_employee_records?select=department,job_title,employment_type,work_location,start_date,probation_end_date,contract_end_date&user_id=eq."+encodeURIComponent(S.uid)+"&limit=1"):Promise.resolve([]),
+    employeeSelfServiceRoles.includes(role)?api("hr_leave_requests?select=id,leave_type,start_date,end_date,days_requested,status,created_at,review_note&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"):Promise.resolve([]),
+    employeeSelfServiceRoles.includes(role)?api("hr_attendance_records?select=id,work_date,clock_in,clock_out,break_minutes,attendance_status&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"):Promise.resolve([]),
+    employeeSelfServiceRoles.includes(role)?api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50"):Promise.resolve([]),
     api("ict_support_tickets?select=id,ticket_no,title,category,priority,status,resolution_notes,created_at,resolved_at&created_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100")]);
   D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];D.myHrProfile=(r[25]||[])[0]||null;D.myHrLeaves=r[26]||[];D.myHrAttendance=r[27]||[];D.myHrReviews=r[28]||[];D.myICTickets=r[29]||[];D.hrStaff=[];D.hrEmployees=[];D.hrLeaves=[];D.hrAttendance=[];D.hrReviews=[];D.hrCases=[];D.hrDocuments=[];D.hrAudit=[];
  if(["admin","hr_admin"].includes(role)){var h=await Promise.all([api("staff?select=user_id,staff_no,full_name,role,employment_status,hired_at&order=staff_no"),api("hr_employee_records?select=*&order=department"),api("hr_leave_requests?select=*&order=created_at.desc&limit=300"),api("hr_attendance_records?select=*&order=work_date.desc&limit=500"),api("hr_performance_reviews?select=*&order=review_date.desc&limit=300"),api("hr_disciplinary_cases?select=*&order=incident_date.desc&limit=200"),api("hr_staff_documents?select=*&order=created_at.desc&limit=300"),api("hr_audit_events?select=*&order=changed_at.desc&limit=200")]);D.hrStaff=h[0]||[];D.hrEmployees=h[1]||[];D.hrLeaves=h[2]||[];D.hrAttendance=h[3]||[];D.hrReviews=h[4]||[];D.hrCases=h[5]||[];D.hrDocuments=h[6]||[];D.hrAudit=h[7]||[];}
@@ -1116,7 +1119,8 @@ function renderMyEmploymentDesk(){
 
 }
 function bindMyEmploymentActions(){
- var b=$("myLeaveSubmit");if(!b)return;
+ var employeeSelfServiceRoles=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","internal_auditor","ict_officer","hr_admin","procurement_officer"];
+ var b=employeeSelfServiceRoles.includes(role)?$("myLeaveSubmit"):null;
  b.addEventListener("click",function(){
   var start=$("myLeaveStart").value,end=$("myLeaveEnd").value,days=Number($("myLeaveDays").value);
   if(!start||!end||end<start||!Number.isFinite(days)||days<=0||days>366){toast("Enter valid leave dates and working days.");return;}
