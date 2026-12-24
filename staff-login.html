@@ -207,6 +207,17 @@ body.staff-nav-open #tabs.tabs{transform:translateX(0)}
 }
 @media(prefers-reduced-motion:reduce){#tabs.tabs{transition:none}}
 
+/* Workspace interaction and personal display controls */
+.ui-controlbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 12px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(10,35,30,.045)}
+.ui-find{display:flex;align-items:center;gap:7px;flex:1 1 260px;min-width:0}.ui-find>span{font-size:21px;color:var(--muted);padding-left:3px}.ui-find input{min-width:80px;flex:1;padding:9px 11px;font-size:14px;background:var(--bg)}
+.ui-find button,.ui-tools button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:700;border-radius:9px;padding:9px 11px;min-height:38px;cursor:pointer}
+.ui-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ui-tools button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.ui-controlbar button:hover{border-color:var(--accent);transform:translateY(-1px)}.ui-controlbar button:focus-visible,.ui-controlbar input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body.ui-compact .card{padding:11px;border-radius:12px;margin-bottom:8px}body.ui-compact .stats{gap:8px}body.ui-compact .form{gap:0 8px}body.ui-compact th,body.ui-compact td{padding:7px 6px}body.ui-compact .tabs{gap:4px}
+body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-large th{font-size:14px}body.ui-large td,body.ui-large input,body.ui-large select,body.ui-large textarea{font-size:16px}
+.ui-find-hit{outline:3px solid var(--accent)!important;outline-offset:3px;scroll-margin-top:24px}.btn,.tabs button,.svc{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}.btn:hover,.tabs button:hover{filter:brightness(1.06);transform:translateY(-1px)}input,select,textarea{max-width:100%}
+@media(max-width:600px){.ui-controlbar{align-items:stretch;padding:9px}.ui-find{flex-basis:100%}.ui-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.ui-tools button{padding:8px 5px;white-space:nowrap}.ui-tools button span{font-size:11px}.form{grid-template-columns:minmax(0,1fr)!important}.acts{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.btn,.tabs button,.svc,.ui-controlbar button{transition:none}}
 </style>
 <style>
 .tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
@@ -279,6 +290,7 @@ body.staff-nav-open #tabs.tabs{transform:translateX(0)}
 <div class="app">
 <div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
+<div class="ui-controlbar" id="ui-controlbar" aria-label="Workspace display controls"><div class="ui-find"><span aria-hidden="true">⌕</span><input id="uiQuickFind" type="search" placeholder="Find a section or item…" aria-label="Find a section or item"><button type="button" id="uiFindNext" title="Find next match">Find</button></div><div class="ui-tools"><button type="button" id="uiTheme" aria-label="Change colour theme" title="Cycle colour theme">◐ <span>Theme: System</span></button><button type="button" id="uiDensity" aria-pressed="false" title="Switch between comfortable and compact spacing">↕ <span>Compact view</span></button><button type="button" id="uiTextSize" aria-pressed="false" title="Increase reading text size">A+ <span>Text size</span></button></div></div>
 <button id="staffNavToggle" type="button" aria-label="Open navigation" aria-expanded="false" title="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="staffNavOverlay" aria-hidden="true"></div>
 <div class="tabs" id="tabs"><button data-t="rolehome" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">My workspace</button><button data-t="ov" data-roles="admin" aria-current="page">Overview</button><button data-t="staff" data-roles="admin">Staff administration</button><button data-t="activity" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Activity</button><button data-t="mem" data-roles="admin,ceo,member_services,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Members</button><button data-t="con" data-roles="admin,teller,accountant">Transactions</button><button data-t="loa" data-roles="admin,ceo,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Loans</button><button data-t="accounts" data-roles="admin,ceo,accountant,internal_auditor,board_treasurer,board_chair">Accounts & Reports</button><button data-t="notifications" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
@@ -2792,5 +2804,32 @@ function renderComplaintDesk(){
 })();
 </script>
 
+<script>
+(function(){
+ var bar=document.getElementById("ui-controlbar");if(!bar)return;
+ var theme=document.getElementById("uiTheme"),density=document.getElementById("uiDensity"),size=document.getElementById("uiTextSize"),find=document.getElementById("uiQuickFind"),next=document.getElementById("uiFindNext");
+ var prefs={theme:"system",compact:false,large:false};
+ try{var saved=JSON.parse(localStorage.getItem("ggs-ui-preferences")||"null");if(saved&&typeof saved==="object")prefs=Object.assign(prefs,saved);}catch(e){}
+ function apply(){
+  if(prefs.theme==="system")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",prefs.theme);
+  document.body.classList.toggle("ui-compact",!!prefs.compact);document.body.classList.toggle("ui-large",!!prefs.large);
+  theme.innerHTML="◐ <span>Theme: "+(prefs.theme==="system"?"System":prefs.theme==="dark"?"Dark":"Light")+"</span>";
+  density.setAttribute("aria-pressed",String(!!prefs.compact));density.innerHTML="↕ <span>"+(prefs.compact?"Comfortable view":"Compact view")+"</span>";
+  size.setAttribute("aria-pressed",String(!!prefs.large));size.innerHTML="A+ <span>"+(prefs.large?"Standard text":"Larger text")+"</span>";
+  try{localStorage.setItem("ggs-ui-preferences",JSON.stringify(prefs));}catch(e){}
+ }
+ theme.addEventListener("click",function(){prefs.theme=prefs.theme==="system"?"light":prefs.theme==="light"?"dark":"system";apply();});
+ density.addEventListener("click",function(){prefs.compact=!prefs.compact;apply();});size.addEventListener("click",function(){prefs.large=!prefs.large;apply();});
+ var found=[],at=-1,highlighted=null;
+ function clearHit(){if(highlighted){highlighted.classList.remove("ui-find-hit");highlighted=null;}}
+ function search(){var q=(find.value||"").trim().toLocaleLowerCase();clearHit();found=[];at=-1;if(!q)return;var root=document.querySelector(".app .wrap")||document.querySelector(".wrap");if(!root)return;
+  root.querySelectorAll(".card,.loan,.stat,section h2,.section-head").forEach(function(el){if(el.closest("#ui-controlbar")||!el.getClientRects().length)return;if((el.innerText||el.textContent||"").toLocaleLowerCase().includes(q))found.push(el);});
+  if(!found.length){find.setCustomValidity("No matching section or item was found.");find.reportValidity();find.setCustomValidity("");return;}at=0;showMatch();}
+ function showMatch(){clearHit();if(!found.length)return;var el=found[at%found.length];highlighted=el;el.classList.add("ui-find-hit");el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});next.textContent=(at+1)+"/"+found.length;}
+ next.addEventListener("click",function(){if(!find.value.trim()){find.focus();return;}if(!found.length){search();return;}at=(at+1)%found.length;showMatch();});
+ find.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(found.length){at=(at+1)%found.length;showMatch();}else search();}if(e.key==="Escape"){find.value="";found=[];clearHit();next.textContent="Find";}});
+ find.addEventListener("input",function(){found=[];clearHit();next.textContent="Find";});apply();
+})();
+</script>
 </body>
 </html>
