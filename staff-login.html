@@ -470,6 +470,20 @@ body.member-on .app{display:none}
    <h3>Resolution register and implementation tracking</h3><div class="card scroll" id="govResolutionList"></div>
    <h3>Governance audit trail</h3><div class="card scroll" id="govAuditList"></div>
   </div>
+  <div class="card" id="boardMemberDesk" data-roles="board_member" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Board Member Oversight & Resolution Monitoring</h2><p class="note">Independent, read-only visibility of Board business, decisions, management follow-up and supervisory findings. This workspace cannot post transactions, approve loans or alter Board records.</p></div><button class="btn gold" type="button" id="boardMemberRefresh">Refresh oversight</button></div>
+   <div class="stats" id="boardMemberStats"></div>
+   <h3>Meetings and approved records</h3><div class="card scroll" id="boardMemberMeetings"></div>
+   <h3>Board resolutions and implementation</h3><div class="card scroll" id="boardMemberResolutions"></div>
+   <h3>Supervisory findings requiring Board attention</h3><div class="card scroll" id="boardMemberFindings"></div>
+   <h3>Meeting papers register</h3><div class="card scroll" id="boardMemberPapers"></div>
+   <h3>My attendance record</h3><div class="card scroll" id="boardMemberAttendance"></div>
+   <div class="card" style="margin-top:16px"><h3>Submit an oversight question or clarification request</h3><p class="note">Your query is visible to you and authorised Board Secretariat and audit oversight roles. The original submission cannot be edited.</p>
+    <div class="form"><div><label for="boardQueryMeeting">Related meeting (optional)</label><select id="boardQueryMeeting"></select></div><div><label for="boardQueryResolution">Related resolution (optional)</label><select id="boardQueryResolution"></select></div><div><label for="boardQueryPriority">Priority</label><select id="boardQueryPriority"><option value="normal">Normal</option><option value="urgent">Urgent</option></select></div><div><label for="boardQuerySubject">Subject</label><input id="boardQuerySubject" maxlength="180" placeholder="Clarification on resolution implementation"></div><div style="grid-column:1/-1"><label for="boardQueryText">Question / oversight request</label><textarea id="boardQueryText" rows="4" maxlength="5000" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div><div><button class="btn" type="button" id="boardQuerySubmit">Submit oversight query</button></div></div>
+   </div>
+   <h3>My oversight queries and responses</h3><div class="card scroll" id="boardMemberQueries"></div>
+  </div>
+  <div class="card" id="governanceQueryInbox" data-roles="admin,board_chair,board_secretary,internal_auditor" style="margin-top:18px"><div class="section-head"><div><div class="eyebrow">BOARD SECRETARIAT</div><h2 style="margin:5px 0">Board Member Oversight Query Inbox</h2><p class="note">Acknowledge questions, record formal responses and close queries with a traceable note.</p></div></div><div class="card scroll" id="governanceQueryInboxList"></div></div>
   <div class="card" id="ceoExecutiveDesk" data-roles="ceo" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">EXECUTIVE MANAGEMENT</div><h2 style="margin:5px 0">CEO performance & management report</h2><p class="note">Live operational indicators from the SACCO records available to management. Credit decisions remain with the authorised credit chain.</p></div><button class="btn gold" type="button" onclick="renderCEOExecutiveDesk()">Refresh report</button></div>
    <div class="stats" id="ceoExecStats"></div>
@@ -866,9 +880,10 @@ async function load(){
    api("governance_resolutions?select=*&order=created_at.desc&limit=500"),
    api("governance_attendance?select=*&order=created_at.desc&limit=1000"),
    ["admin","board_chair","board_secretary","internal_auditor"].includes(role)?api("governance_audit_events?select=*&order=changed_at.desc&limit=300"):Promise.resolve([]),
-   api("governance_meeting_papers?select=*&order=created_at.desc&limit=1000")
+   api("governance_meeting_papers?select=*&order=created_at.desc&limit=1000"),
+   api("governance_member_queries?select=*&order=created_at.desc&limit=500")
   ]);
-  D.govMeetings=g[0]||[];D.govResolutions=g[1]||[];D.govAttendance=g[2]||[];D.govAudit=g[3]||[];D.govPapers=g[4]||[];
+  D.govMeetings=g[0]||[];D.govResolutions=g[1]||[];D.govAttendance=g[2]||[];D.govAudit=g[3]||[];D.govPapers=g[4]||[];D.govMemberQueries=g[5]||[];
  }
  if(govRoles.includes(role)){
   try{D.govStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&role=in.(board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit,ceo)&order=role");}catch(e){D.govStaff=[];}
@@ -2235,6 +2250,55 @@ document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t==="
  document.addEventListener("click",function(e){var b=e.target.closest("[data-gov-minutes],[data-gov-paper]");if(!b)return;
   if(b.dataset.govMinutes){if(role!=="board_chair"){toast("Only the Board Chair can decide minutes approval.");return;}var id=b.dataset.govMinutes,status=b.dataset.govMinutesStatus,note=prompt(status==="approved"?"Enter the Board Chair approval note / minute reference:":"Enter the reason for returning the minutes:")||"";if(note.trim().length<5){toast("A decision note of at least five characters is required.");return;}act(b,function(){return api("governance_meetings?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{minutes_approval_status:status,minutes_approved_by:S.uid,minutes_approved_at:new Date().toISOString(),minutes_approval_note:note.trim(),updated_at:new Date().toISOString()}}).then(load);},status==="approved"?"Minutes approved.":"Minutes returned for correction.");}
   if(b.dataset.govPaper){if(!["admin","board_secretary"].includes(role)){toast("Only the Board Secretary can update meeting papers.");return;}var pid=b.dataset.govPaper,pstatus=b.dataset.govPaperStatus;act(b,function(){return api("governance_meeting_papers?id=eq."+encodeURIComponent(pid),{method:"PATCH",body:{status:pstatus,updated_at:new Date().toISOString()}}).then(load);},"Meeting paper status updated.");}
+ });
+})();
+</script>
+
+<script>
+function renderBoardMemberDesk(){
+ var desk=$("boardMemberDesk"),gov=$("governanceDesk"),inbox=$("governanceQueryInbox");
+ if(gov)gov.style.display=role==="board_member"?"none":"";
+ if(desk)desk.style.display=role==="board_member"?"":"none";
+ if(inbox)inbox.style.display=["admin","board_chair","board_secretary","internal_auditor"].includes(role)?"":"none";
+ if(role!=="board_member"&&!["admin","board_chair","board_secretary","internal_auditor"].includes(role))return;
+ var meetings=D.govMeetings||[],res=D.govResolutions||[],findings=D.supFindings||[],papers=D.govPapers||[],attendance=D.govAttendance||[],queries=D.govMemberQueries||[];
+ var today=new Date().toISOString().slice(0,10),upcoming=meetings.filter(function(x){return x.status==="scheduled"&&new Date(x.meeting_date)>=new Date();});
+ var openRes=res.filter(function(x){return !["implemented","rejected"].includes(x.status)}),overdue=openRes.filter(function(x){return x.due_date&&x.due_date<today;});
+ var openFind=findings.filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)}),highFind=openFind.filter(function(x){return ["high","critical"].includes(x.risk_rating);});
+ if(role==="board_member"){
+  $("boardMemberStats").innerHTML=[["Meetings on record",meetings.length],["Upcoming meetings",upcoming.length],["Open resolutions",openRes.length],["Overdue resolution actions",overdue.length],["Open supervisory findings",openFind.length],["High / critical findings",highFind.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+  function fill(id,rows,label){var el=$(id);if(!el)return;var old=el.value;el.innerHTML='<option value="">Choose</option>'+rows.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>';}).join("");if(rows.some(function(x){return x.id===old}))el.value=old;}
+  fill("boardQueryMeeting",meetings,function(x){return x.meeting_no+" · "+x.title;});
+  fill("boardQueryResolution",res,function(x){return x.resolution_no+" · "+x.title;});
+  $("boardMemberMeetings").innerHTML=meetings.length?'<table><tr><th>Meeting</th><th>Date</th><th>Venue</th><th>Agenda</th><th>Minutes status</th><th>Papers</th></tr>'+meetings.map(function(x){return '<tr><td><b>'+esc(x.meeting_no)+'</b><br>'+esc(x.title)+'</td><td>'+new Date(x.meeting_date).toLocaleString("en-KE")+'</td><td>'+esc(x.venue||"—")+'</td><td>'+esc((x.agenda||"").slice(0,160)||"—")+'</td><td>'+esc(x.minutes_approval_status||"draft")+'</td><td>'+papers.filter(function(p){return p.meeting_id===x.id}).length+'</td></tr>';}).join("")+'</table>':'<p class="note">No meetings are currently available to this Board Member.</p>';
+  $("boardMemberResolutions").innerHTML=res.length?'<table><tr><th>Reference</th><th>Resolution / decision</th><th>Responsible officer</th><th>Due</th><th>Status</th><th>Monitoring</th></tr>'+res.map(function(x){var late=x.due_date&&x.due_date<today&&!["implemented","rejected"].includes(x.status);return '<tr><td>'+esc(x.resolution_no)+'</td><td><b>'+esc(x.title)+'</b><br><small>'+esc(x.decision_text||x.background||"")+'</small></td><td>'+esc(x.responsible_officer||"Not assigned")+'</td><td>'+esc(x.due_date||"Not set")+'</td><td>'+esc(x.status)+'</td><td>'+(late?'<span class="tag wait">Overdue</span>':(["implemented","rejected"].includes(x.status)?'<span class="tag ok">Concluded</span>':'Open follow-up'))+'</td></tr>';}).join("")+'</table>':'<p class="note">No resolutions are available.</p>';
+  $("boardMemberFindings").innerHTML=openFind.length?'<table><tr><th>Finding</th><th>Risk</th><th>Department</th><th>Responsible officer</th><th>Target</th><th>Status</th></tr>'+openFind.map(function(x){return '<tr><td>'+esc(x.finding_no||"Finding")+' · '+esc(x.title)+'</td><td>'+esc(x.risk_rating)+'</td><td>'+esc(x.responsible_department||"—")+'</td><td>'+esc(x.responsible_officer||"—")+'</td><td>'+esc(x.target_date||"—")+'</td><td>'+esc(x.status)+'</td></tr>';}).join("")+'</table>':'<p class="note">No open supervisory findings are recorded.</p>';
+  $("boardMemberPapers").innerHTML=papers.length?'<table><tr><th>Meeting</th><th>Paper</th><th>Type</th><th>Department</th><th>Due</th><th>Document reference</th><th>Status</th></tr>'+papers.map(function(x){var m=meetings.find(function(y){return y.id===x.meeting_id})||{};return '<tr><td>'+esc(m.meeting_no||"Meeting")+'</td><td>'+esc(x.paper_title)+'</td><td>'+esc((x.paper_type||"other").replace(/_/g," "))+'</td><td>'+esc(x.responsible_department||"—")+'</td><td>'+esc(x.due_date||"—")+'</td><td>'+esc(x.document_reference||"—")+'</td><td>'+esc(x.status)+'</td></tr>';}).join("")+'</table>':'<p class="note">No meeting papers have been registered.</p>';
+  var mine=attendance.filter(function(x){return x.staff_user_id===S.uid;});
+  $("boardMemberAttendance").innerHTML=mine.length?'<table><tr><th>Meeting</th><th>Date</th><th>Attendance</th><th>Notes</th></tr>'+mine.map(function(x){var m=meetings.find(function(y){return y.id===x.meeting_id})||{};return '<tr><td>'+esc(m.meeting_no||"Meeting")+' · '+esc(m.title||"")+'</td><td>'+esc(m.meeting_date?new Date(m.meeting_date).toLocaleDateString("en-KE"):"—")+'</td><td>'+esc(x.attendance_status)+'</td><td>'+esc(x.notes||"—")+'</td></tr>';}).join("")+'</table>':'<p class="note">No attendance records have been entered for your account yet.</p>';
+  $("boardMemberQueries").innerHTML=queries.length?'<table><tr><th>Reference</th><th>Subject</th><th>Submitted</th><th>Priority</th><th>Status</th><th>Response / closure</th></tr>'+queries.map(function(x){return '<tr><td>'+esc(x.query_no)+'</td><td><b>'+esc(x.subject)+'</b><br><small>'+esc(x.query_text)+'</small></td><td>'+new Date(x.created_at).toLocaleString("en-KE")+'</td><td>'+esc(x.priority)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.response_text||"Awaiting response")+'<br><small>'+esc(x.closure_note||"")+'</small></td></tr>';}).join("")+'</table>':'<p class="note">You have not submitted an oversight query.</p>';
+ }
+ if(inbox&&["admin","board_chair","board_secretary","internal_auditor"].includes(role)){
+  $("governanceQueryInboxList").innerHTML=queries.length?'<table><tr><th>Reference</th><th>Board Member query</th><th>Submitted by</th><th>Priority</th><th>Status</th><th>Response / action</th></tr>'+queries.map(function(x){var submitter=(D.govStaff||[]).find(function(s){return s.user_id===x.submitted_by})||{},actions="";if(["admin","board_chair","board_secretary"].includes(role)&&x.status!=="closed"){if(x.status==="submitted")actions+='<button class="btn sm" data-bq-action="acknowledged" data-bq-id="'+esc(x.id)+'">Acknowledge</button> ';if(x.status==="submitted"||x.status==="acknowledged")actions+='<button class="btn sm gold" data-bq-action="response_recorded" data-bq-id="'+esc(x.id)+'">Record response</button> ';if(x.status==="response_recorded")actions+='<button class="btn sm" data-bq-action="closed" data-bq-id="'+esc(x.id)+'">Close query</button>';}return '<tr><td>'+esc(x.query_no)+'</td><td><b>'+esc(x.subject)+'</b><br>'+esc(x.query_text)+'</td><td>'+esc(submitter.full_name||x.submitted_by)+'</td><td>'+esc(x.priority)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.response_text||"Awaiting response")+'<br>'+esc(x.closure_note||"")+'<br>'+actions+'</td></tr>';}).join("")+'</table>':'<p class="note">No Board Member oversight queries have been submitted.</p>';
+ }
+}
+(function(){
+ var originalRender=render;
+ render=function(){originalRender();renderBoardMemberDesk();};
+ if($("boardMemberRefresh"))$("boardMemberRefresh").addEventListener("click",load);
+ if($("boardQuerySubmit"))$("boardQuerySubmit").addEventListener("click",function(){
+  var subject=$("boardQuerySubject").value.trim(),body=$("boardQueryText").value.trim();
+  if(subject.length<4||body.length<10){toast("Enter a clear subject and a question of at least ten characters.");return;}
+  var no="GGS-BQ-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-5);
+  act($("boardQuerySubmit"),function(){return api("governance_member_queries",{method:"POST",body:{query_no:no,meeting_id:$("boardQueryMeeting").value||null,resolution_id:$("boardQueryResolution").value||null,subject:subject,query_text:body,priority:$("boardQueryPriority").value,status:"submitted",submitted_by:S.uid}}).then(function(){$("boardQuerySubject").value="";$("boardQueryText").value="";return load();});},"Oversight query submitted to the Board Secretariat.");
+ });
+ document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-bq-action]");if(!b)return;
+  if(!["admin","board_chair","board_secretary"].includes(role)){toast("Only the Board Chair or Secretary can respond to oversight queries.");return;}
+  var id=b.dataset.bqId,status=b.dataset.bqAction,payload={status:status,responded_by:S.uid,responded_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+  if(status==="response_recorded"){var response=prompt("Enter the formal response to the Board Member:")||"";if(response.trim().length<10){toast("Enter a substantive response of at least ten characters.");return;}payload.response_text=response.trim();}
+  if(status==="closed"){var note=prompt("Enter the closure note / follow-up reference:")||"";if(note.trim().length<5){toast("Enter a closure note of at least five characters.");return;}payload.closure_note=note.trim();}
+  act(b,function(){return api("governance_member_queries?id=eq."+encodeURIComponent(id),{method:"PATCH",body:payload}).then(load);},status==="acknowledged"?"Query acknowledged.":status==="response_recorded"?"Response recorded.":"Query closed.");
  });
 })();
 </script>
