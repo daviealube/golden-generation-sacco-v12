@@ -750,7 +750,8 @@ async function uploadLoanDocument(){
  var btn=$("loDocUpload");btn.disabled=true;
  var safeName=file.name.replace(/[^A-Za-z0-9._-]/g,"_"),path=LO_CURRENT_LOAN+"/"+crypto.randomUUID()+"-"+safeName;
  try{
-  var up=await fetch(URL_+"/storage/v1/object/loan-documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":file.type,"x-upsert":"false"},body:file});
+  if(Date.now()>S.exp-60000){try{setS(await auth("token?grant_type=refresh_token",{refresh_token:S.r}));}catch(e){logout();throw new Error("Session expired. Sign in again.");}}
+ var up=await fetch(URL_+"/storage/v1/object/loan-documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":file.type,"x-upsert":"false"},body:file});
   var body=await up.json().catch(function(){return {};});if(!up.ok)throw new Error(body.message||body.error||"Document upload failed.");
   try{
    await api("loan_documents",{method:"POST",body:{loan_id:LO_CURRENT_LOAN,document_type:$("loDocType").value,storage_path:path,file_name:file.name,mime_type:file.type,file_size:file.size,uploaded_by:S.uid}});
@@ -764,10 +765,11 @@ async function uploadLoanDocument(){
 async function openLoanDocument(id){
  var d=D.loanDocs.find(function(x){return x.id===id;});if(!d)return;
  try{
+  if(Date.now()>S.exp-60000){try{setS(await auth("token?grant_type=refresh_token",{refresh_token:S.r}));}catch(e){logout();throw new Error("Session expired. Sign in again.");}}
   var r=await fetch(URL_+"/storage/v1/object/sign/loan-documents/"+d.storage_path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:180})});
   var j=await r.json();if(!r.ok)throw new Error(j.message||"Could not open document.");
   var url=j.signedURL||j.signedUrl;if(!url)throw new Error("A secure document link was not returned.");
-  window.open(url.startsWith("http")?url:URL_+url,"_blank","noopener");
+  var href=url.startsWith("http")?url:(url.startsWith("/storage/v1/")?URL_+url:URL_+"/storage/v1"+(url.startsWith("/")?url:"/"+url));window.open(href,"_blank","noopener");
  }catch(e){toast(e.message);}
 }
 async function verifyLoanDocument(id,status){
