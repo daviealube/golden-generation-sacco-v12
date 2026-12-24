@@ -1295,7 +1295,7 @@ function renderRoleWorkspace(){
   }else if(role==="ceo"){
     title="Chief Executive Officer workspace";intro="Executive oversight of SACCO operations, performance and departmental accountability.";
     stats=[["Total members",D.mem.length],["Active members",active],["Loan portfolio",D.loans.length],["Pending decisions",pending.length]];
-    actions=[["Executive performance overview","Review members, loans and financial reports","ov"],["Financial oversight","Open management financial reports","accounts"],["Operational activity","Review cross-department activity","activity"]];
+    actions=[["Executive performance overview","Review members, loans and departmental performance","rolehome"],["Financial oversight","Open management financial reports","accounts"],["Operational activity","Review cross-department activity","activity"]];
   }else if(["board_chair","board_secretary","board_treasurer","board_member","supervisory_committee"].indexOf(role)>-1){
     var gov={board_chair:"Board Chairperson",board_secretary:"Board Secretary",board_treasurer:"Board Treasurer",board_member:"Board Member",supervisory_committee:"Supervisory Committee"};
     title=gov[role]+" workspace";intro="Governance and oversight workspace. Board members do not receive ordinary teller or operational posting permissions.";
