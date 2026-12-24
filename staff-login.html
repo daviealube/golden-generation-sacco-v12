@@ -362,6 +362,13 @@ body.member-on .app{display:none}
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
+  <div class="card" id="ceoExecutiveDesk" data-roles="ceo" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">EXECUTIVE MANAGEMENT</div><h2 style="margin:5px 0">CEO performance & management report</h2><p class="note">Live operational indicators from the SACCO records available to management. Credit decisions remain with the authorised credit chain.</p></div><button class="btn gold" type="button" onclick="renderCEOExecutiveDesk()">Refresh report</button></div>
+   <div class="stats" id="ceoExecStats"></div>
+   <h3>Departmental performance snapshot</h3><div class="card scroll" id="ceoDepartmentReport"></div>
+   <h3>Executive approvals & attention queue</h3><div class="card scroll" id="ceoApprovalQueue"></div>
+   <div class="acts" style="margin-top:12px"><button class="btn" type="button" onclick="document.getElementById('procurementDesk').scrollIntoView({behavior:'smooth',block:'start'})">Open procurement approvals</button><button class="btn gold" type="button" onclick="tab('accounts')">Open financial reports</button><button class="btn" type="button" onclick="tab('activity')">Open operational activity</button></div>
+  </div>
   <div class="card" data-roles="recovery_officer,admin" id="recoveryDesk" style="margin-top:18px"><div class="section-head"><div><div class="eyebrow">CREDIT CONTROL</div><h2 style="margin:5px 0">Recovery case desk</h2><p class="note">Track overdue instalments, contact attempts and repayment promises. This desk cannot post or reverse repayments.</p></div><button class="btn gold" type="button" id="recRefresh">Refresh recovery</button></div>
   <h3>Open a recovery case</h3><div class="form"><div><label for="recLoan">Disbursed loan</label><select id="recLoan"><option value="">Choose an outstanding loan</option></select></div><div><label for="recRisk">Risk level</label><select id="recRisk"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div><div><label for="recNext">Next follow-up date</label><input id="recNext" type="date"></div><div><label for="recNote">Opening notes</label><input id="recNote" placeholder="Reason for recovery follow-up"></div><div><button class="btn" type="button" id="recOpen">Open case</button></div></div>
   <h3>Record a member contact</h3><div class="form"><div><label for="recCase">Assigned recovery case</label><select id="recCase"><option value="">Choose case</option></select></div><div><label for="recChannel">Contact channel</label><select id="recChannel"><option value="phone">Phone</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="visit">Physical visit</option><option value="email">Email</option><option value="other">Other</option></select></div><div><label for="recOutcome">Outcome</label><select id="recOutcome"><option value="contacted">Contacted</option><option value="no_answer">No answer</option><option value="promise_to_pay">Promise to pay</option><option value="dispute">Dispute</option><option value="hardship">Financial hardship</option><option value="refused">Refused to pay</option><option value="wrong_contact">Wrong contact</option><option value="other">Other</option></select></div><div><label for="recSummary">Contact notes</label><input id="recSummary" placeholder="Record what was discussed (at least 5 characters)"></div><div><label for="recPromiseAmount">Promised amount (KES)</label><input id="recPromiseAmount" type="number" min="1"></div><div><label for="recPromiseDate">Promise date</label><input id="recPromiseDate" type="date"></div><div><button class="btn" type="button" id="recLog">Save contact record</button></div></div>
@@ -731,8 +738,10 @@ async function load(){
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_activity_log?select=*&order=changed_at.desc&limit=200"):Promise.resolve([])]);
   D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];D.hrStaff=[];D.hrEmployees=[];D.hrLeaves=[];D.hrAttendance=[];D.hrReviews=[];D.hrCases=[];D.hrDocuments=[];D.hrAudit=[];
  if(["admin","hr_admin"].includes(role)){var h=await Promise.all([api("staff?select=user_id,staff_no,full_name,role,employment_status,hired_at&order=staff_no"),api("hr_employee_records?select=*&order=department"),api("hr_leave_requests?select=*&order=created_at.desc&limit=300"),api("hr_attendance_records?select=*&order=work_date.desc&limit=500"),api("hr_performance_reviews?select=*&order=review_date.desc&limit=300"),api("hr_disciplinary_cases?select=*&order=incident_date.desc&limit=200"),api("hr_staff_documents?select=*&order=created_at.desc&limit=300"),api("hr_audit_events?select=*&order=changed_at.desc&limit=200")]);D.hrStaff=h[0]||[];D.hrEmployees=h[1]||[];D.hrLeaves=h[2]||[];D.hrAttendance=h[3]||[];D.hrReviews=h[4]||[];D.hrCases=h[5]||[];D.hrDocuments=h[6]||[];D.hrAudit=h[7]||[];}
- D.procSuppliers=[];D.procReqs=[];D.procPOs=[];D.procReceipts=[];D.procAudit=[];
- if(["admin","procurement_officer","ceo","internal_auditor"].includes(role)){var p=await Promise.all([api("procurement_suppliers?select=*&order=supplier_name"),api("procurement_requisitions?select=*&order=created_at.desc&limit=300"),api("procurement_purchase_orders?select=*&order=created_at.desc&limit=300"),api("procurement_goods_receipts?select=*&order=received_date.desc&limit=300"),api("procurement_audit_events?select=*&order=changed_at.desc&limit=300")]);D.procSuppliers=p[0]||[];D.procReqs=p[1]||[];D.procPOs=p[2]||[];D.procReceipts=p[3]||[];D.procAudit=p[4]||[];}render();
+ D.procSuppliers=[];D.procReqs=[];D.procPOs=[];D.procReceipts=[];D.procAudit=[];D.execStaff=[];
+ if(["admin","procurement_officer","ceo","internal_auditor"].includes(role)){var p=await Promise.all([api("procurement_suppliers?select=*&order=supplier_name"),api("procurement_requisitions?select=*&order=created_at.desc&limit=300"),api("procurement_purchase_orders?select=*&order=created_at.desc&limit=300"),api("procurement_goods_receipts?select=*&order=received_date.desc&limit=300"),api("procurement_audit_events?select=*&order=changed_at.desc&limit=300")]);D.procSuppliers=p[0]||[];D.procReqs=p[1]||[];D.procPOs=p[2]||[];D.procReceipts=p[3]||[];D.procAudit=p[4]||[];}
+ if(role==="ceo"){try{D.execStaff=await api("staff?select=staff_no,full_name,role,employment_status&order=role");}catch(e){D.execStaff=[];}}
+ render();
 }
 function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
@@ -998,6 +1007,46 @@ function renderRoleWorkspace(){
   $("roleHomeActions").innerHTML=actions.map(function(x){return '<button type="button" class="dash-action" onclick="tab(\''+x[2]+'\')"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></button>';}).join("");
   $("roleHomeRecent").innerHTML=ledTable();
   renderLoansOfficer();
+  renderCEOExecutiveDesk();
+}
+function renderCEOExecutiveDesk(){
+ if(role!=="ceo"||!$("ceoExecutiveDesk"))return;
+ var activeMembers=D.mem.filter(function(m){return m.status==="active"}).length;
+ var deposits=0,shares=0;Object.keys(D.bal||{}).forEach(function(k){deposits+=Number(D.bal[k].deposits)||0;shares+=Number(D.bal[k].share_capital)||0;});
+ var disbursed=D.loans.filter(function(l){return l.status==="disbursed"});
+ var outstanding=disbursed.reduce(function(sum,l){return sum+(Number(l.outstanding)||0)},0);
+ var creditQueue=D.loans.filter(function(l){return ["pending","submitted","under_review"].includes(l.status)}).length;
+ var boardQueue=D.loans.filter(function(l){return l.status==="board_review"}).length;
+ var openReq=(D.procReqs||[]).filter(function(x){return ["submitted","under_review"].includes(x.status)});
+ var poQueue=(D.procPOs||[]).filter(function(x){return x.status==="pending_approval"&&x.created_by!==S.uid});
+ var openRisks=(D.complianceRisks||[]).filter(function(x){return x.status!=="closed"});
+ var severeRisks=openRisks.filter(function(x){return ["high","critical"].includes(String(x.category||"").toLowerCase())||Number(x.likelihood)*Number(x.impact)>=12});
+ var openExceptions=(D.complianceExceptions||[]).filter(function(x){return !["resolved","closed"].includes(x.status)});
+ var auditOpen=(D.auditFindings||[]).filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)});
+ var ictOpen=(D.ictTickets||[]).filter(function(x){return !["resolved","closed"].includes(x.status)});
+ var ictEvents=(D.ictEvents||[]).filter(function(x){return !["completed","closed"].includes(x.status)});
+ var serviceOpen=(D.serviceRequests||[]).filter(function(x){return !["resolved","rejected","closed"].includes(x.status)});
+ var activeStaff=(D.execStaff||[]).filter(function(x){return x.employment_status==="active"});
+ var stats=[
+  ["Active members",activeMembers],["Loan portfolio outstanding",kes(outstanding)],["Member deposits",kes(deposits)],["Share capital",kes(shares)],
+  ["Active staff",activeStaff.length],["Procurement approvals",poQueue.length+openReq.length],["Open risk / exceptions",openRisks.length+" / "+openExceptions.length],["Open audit findings",auditOpen.length]
+ ];
+ $("ceoExecStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ var rows=[
+  ["Credit & Loans",creditQueue+" applications in review; "+boardQueue+" at board review","Credit Officer / Board Credit Committee"],
+  ["Finance",kes(deposits)+" deposits; "+kes(shares)+" share capital","Teller / Accountant"],
+  ["Member Services",serviceOpen.length+" open member requests","Member Services Officer"],
+  ["Procurement & Administration",openReq.length+" requisitions pending; "+poQueue.length+" purchase orders awaiting approval","Procurement Officer / CEO"],
+  ["Risk & Compliance",openRisks.length+" open risks; "+openExceptions.length+" open exceptions","Compliance & Risk Officer"],
+  ["Internal Audit",auditOpen.length+" findings not verified closed","Internal Auditor"],
+  ["ICT & Systems",ictOpen.length+" open support tickets; "+ictEvents.length+" open system events","ICT Officer"]
+ ];
+ $("ceoDepartmentReport").innerHTML='<table><tr><th>Workstream</th><th>Current position</th><th>Accountable function</th></tr>'+rows.map(function(x){return '<tr><td><b>'+esc(x[0])+'</b></td><td>'+esc(x[1])+'</td><td>'+esc(x[2])+'</td></tr>';}).join("")+'</table><p class="note">Staff count reflects active staff records. HR attendance, disciplinary and individual performance records are not exposed in this executive summary.</p>';
+ var queue=[];
+ openReq.forEach(function(x){queue.push({kind:"Requisition",ref:x.requisition_no||"Requisition",detail:x.department+" · "+x.purpose+" · "+kes(x.estimated_total),id:x.id,requester:x.requested_by,canApprove:x.status==="submitted"&&x.requested_by!==S.uid});});
+ poQueue.forEach(function(x){queue.push({kind:"Purchase order",ref:x.po_no||"Purchase order",detail:x.department+" · "+x.description+" · "+kes(x.total_amount),id:x.id,canApprove:x.created_by!==S.uid});});
+ var qhtml=queue.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.detail)+'</td><td>'+(x.canApprove?'<span class="tag wait">Approval available in Procurement Desk</span>':'<span class="tag">Review only</span>')+'</td></tr>';}).join("");
+ $("ceoApprovalQueue").innerHTML=queue.length?'<table><tr><th>Type</th><th>Reference</th><th>Details</th><th>Next step</th></tr>'+qhtml+'</table>':'<p class="note">No procurement approvals are currently waiting for the CEO. Credit applications and board referrals remain with their designated credit authorities.</p>';
 }
 var LO_CURRENT_LOAN=null;
 function loanAssessmentById(id){return D.assessments.find(function(a){return a.loan_id===id})||null}
