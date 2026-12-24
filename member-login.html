@@ -687,6 +687,7 @@ async function loadMemberPortal(m){
     $("memberPublicationCards").innerHTML='<div class="card note">Member publications are temporarily unavailable. Please try again later.</div>';
     console.warn("Member publications could not load:",publicationError.message);
   }
+  await loadMemberComplaints(m);
 
   var dep=balance?balance.deposits:0,shares=balance?balance.share_capital:0;
   var outstanding=loans.reduce(function(sum,l){return sum+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
