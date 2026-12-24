@@ -2561,15 +2561,15 @@ function renderMemberCommsWorkspace(){var el=$("memberCommsWorkspace");if(!el)re
 var complaintDeskLoaded=false,complaintDeskBusy=false;
 var complaintDeskData={cases:[],appeals:[],audit:[],staff:[]};
 async function loadComplaintDesk(){
- var complaintReaders=["admin","ceo","member_services","compliance_officer","internal_auditor","supervisory_committee","board_chair","board_secretary"];
- if(!S||!complaintReaders.includes(role))return;
+ var complaintManagers=["admin","ceo","member_services","compliance_officer","internal_auditor","supervisory_committee","board_chair","board_secretary"];
+ if(!S)return;
  if(complaintDeskBusy)return;complaintDeskBusy=true;
  try{
   var r=await Promise.all([
    api("complaint_cases?select=*,members(member_no,full_name)&order=created_at.desc&limit=500"),
    api("complaint_appeals?select=*,complaint_cases(complaint_no,subject)&order=created_at.desc&limit=300"),
    (["admin","ceo","compliance_officer","internal_auditor","supervisory_committee","board_chair"].includes(role)?api("complaint_audit_events?select=*&order=changed_at.desc&limit=500"):Promise.resolve([])),
-   api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&order=staff_no")
+   complaintManagers.includes(role)?api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&order=staff_no"):Promise.resolve([])
   ]);
   complaintDeskData={cases:r[0]||[],appeals:r[1]||[],audit:r[2]||[],staff:r[3]||[]};
   complaintDeskLoaded=true;renderComplaintDesk();
@@ -2578,8 +2578,9 @@ async function loadComplaintDesk(){
 }
 function renderComplaintDesk(){
  var box=$("complaintDesk");if(!box)return;
- var complaintReaders=["admin","ceo","member_services","compliance_officer","internal_auditor","supervisory_committee","board_chair","board_secretary"];
- var allowed=!!(S&&complaintReaders.includes(role));
+ var complaintManagers=["admin","ceo","member_services","compliance_officer","internal_auditor","supervisory_committee","board_chair","board_secretary"];
+ var assignedCases=(complaintDeskData.cases||[]).length>0,assignedAppeals=(complaintDeskData.appeals||[]).length>0;
+ var allowed=!!(S&&(complaintManagers.includes(role)||assignedCases||assignedAppeals));
  box.style.display=allowed?"":"none";if(!allowed)return;
  var cases=complaintDeskData.cases||[],appeals=complaintDeskData.appeals||[],staff=complaintDeskData.staff||[];
  var open=cases.filter(x=>!["resolved","closed"].includes(x.status)).length;
@@ -2600,7 +2601,7 @@ function renderComplaintDesk(){
  $("complaintAuditList").innerHTML=(complaintDeskData.audit||[]).map(a=>'<p><b>'+esc(a.action.replace(/_/g," "))+'</b> · '+new Date(a.changed_at).toLocaleString("en-KE")+' · '+esc(JSON.stringify(a.summary))+'</p>').join("")||'<p class="note">No audit events recorded.</p>';
 }
 (function(){
- var old=render;render=function(){old();var complaintReaders=["admin","ceo","member_services","compliance_officer","internal_auditor","supervisory_committee","board_chair","board_secretary"];if(S&&complaintReaders.includes(role)&&!complaintDeskLoaded&&!complaintDeskBusy)loadComplaintDesk();renderComplaintDesk();};
+ var old=render;render=function(){old();if(S&&!complaintDeskLoaded&&!complaintDeskBusy)loadComplaintDesk();renderComplaintDesk();};
  $("complaintRefresh")?.addEventListener("click",loadComplaintDesk);
  $("complaintCreate")?.addEventListener("click",async function(){
   var member=$("complaintMember").value,subject=$("complaintSubject").value.trim(),description=$("complaintDescription").value.trim(),accused=$("complaintAccused").value||null;
