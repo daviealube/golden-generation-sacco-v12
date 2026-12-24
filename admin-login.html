@@ -886,7 +886,7 @@ async function loadStaffAdmin(){
   try{
     var rows=await rpc("admin_list_staff");
     var events=await rpc("admin_list_staff_audit",{p_limit:50});
-    var roles=[["admin","Administrator"],["teller","Teller"],["credit_officer","Credit Officer"],["board_credit","Board Credit Committee"]];
+    var roles=[["admin","Administrator"],["teller","Teller"],["credit_officer","Credit Officer"],["board_credit","Board Credit Committee"],["accountant","Accountant"]];
     var statuses=["active","suspended","inactive","terminated"];
     box.innerHTML='<table><tr><th>Staff number</th><th>Staff profile</th><th>Role</th><th>Employment status</th><th>Joined</th><th></th></tr>'+
       rows.map(function(s){
