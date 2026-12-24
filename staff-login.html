@@ -297,6 +297,20 @@ body.member-on .app{display:none}
 <section id="loa" class="view">
   <div id="loansOfficerPanel" data-roles="loans_officer">
     <div class="section-head"><div><div class="eyebrow">CREDIT ORIGINATION</div><h2 style="margin:5px 0 0;font-size:22px">Loans Officer — Application Assessment</h2><p class="note">Review member eligibility, supporting checks and guarantors. Your submission is a recommendation only; the Credit Officer or Board makes the final decision.</p></div><button class="btn gold" type="button" id="loRefresh">Refresh queue</button></div>
+    <div class="card">
+      <h2 style="margin-top:0">Start a member loan application</h2>
+      <p class="note">For walk-in or assisted applications. The system checks active membership, savings qualification, product limits and guarantor requirements. Final approval remains with Credit or the Board.</p>
+      <div class="form">
+        <div><label for="loNewMember">Member</label><select id="loNewMember"><option value="">Choose active member</option></select></div>
+        <div><label for="loNewProduct">Loan product</label><select id="loNewProduct"><option value="">Choose product</option></select></div>
+        <div><label for="loNewAmount">Requested amount (KES)</label><input id="loNewAmount" type="number" min="1" step="1"></div>
+        <div><label for="loNewMonths">Repayment period (months)</label><input id="loNewMonths" type="number" min="1" step="1"></div>
+        <div><label for="loNewAsset">Asset value (KES, asset finance only)</label><input id="loNewAsset" type="number" min="0" step="1"></div>
+      </div>
+      <label for="loNewPurpose">Loan purpose</label><textarea id="loNewPurpose" rows="2" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)" placeholder="Explain why the member needs the loan."></textarea>
+      <div class="acts" style="margin-top:12px"><button class="btn" type="button" id="loCheckLimit">Check eligible limit</button><button class="btn gold" type="button" id="loCreateApplication">Create application</button></div>
+      <p class="note" id="loLimitResult">Select a member and loan product to check eligibility.</p>
+    </div>
     <div class="stats" id="loQueueStats"></div>
     <h2>Applications awaiting assessment</h2><div id="loQueue"></div>
     <div class="card" id="loAssessmentEditor" style="display:none">
@@ -707,6 +721,7 @@ function renderLoansOfficer(){
  var submitted=D.assessments.filter(function(a){return a.assessment_status==="submitted";});
  var drafts=D.assessments.filter(function(a){return a.assessment_status==="draft";});
  $("loQueueStats").innerHTML=[["Applications to assess",queue.filter(function(l){return !loanAssessmentById(l.id)||loanAssessmentById(l.id).assessment_status!=="submitted"}).length],["Draft assessments",drafts.length],["Submitted to Credit",submitted.length],["Board referrals",D.loans.filter(function(l){return l.status==="board_review";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+x[1]+'</b></div>';}).join("");
+ initLoansOfficerForm();
  $("loQueue").innerHTML=queue.map(function(l){
    var a=loanAssessmentById(l.id),m=l.members||{},p=l.loan_products||{},b=D.bal[m.id]||{},g=D.gs.filter(function(x){return x.loan_id===l.id;}),accepted=g.filter(function(x){return x.status==="accepted";}).length;
    var status=a?(a.assessment_status==="submitted"?"Submitted to Credit":"Draft saved"):"Not started";
@@ -732,6 +747,42 @@ function openLoanAssessment(id){
  renderLoanDocuments(id);
  $("loAssessmentEditor").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function initLoansOfficerForm(){
+ var member=$("loNewMember"),product=$("loNewProduct");if(!member||!product)return;
+ var oldMember=member.value,oldProduct=product.value;
+ member.innerHTML='<option value="">Choose active member</option>'+D.mem.filter(function(m){return m.status==="active";}).map(function(m){return '<option value="'+m.id+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>';}).join("");
+ product.innerHTML='<option value="">Choose product</option>'+D.products.map(function(p){return '<option value="'+esc(p.code)+'">'+esc(p.name)+' · '+p.rate_pct+'% · max '+p.max_months+' months'+(p.needs_guarantors?' · guarantors required':'')+'</option>';}).join("");
+ if(oldMember)member.value=oldMember;if(oldProduct)product.value=oldProduct;
+ var p=D.products.find(function(x){return x.code===product.value;});
+ if(p){$("loNewMonths").max=p.max_months;$("loNewMonths").placeholder="1 to "+p.max_months;if(p.limit_basis!=="asset_value_pct")$("loNewAsset").value="";}
+}
+async function checkLoansOfficerLimit(){
+ var member=$("loNewMember").value,product=$("loNewProduct").value,asset=Number($("loNewAsset").value)||0;
+ if(!member||!product){toast("Choose a member and loan product first.");return;}
+ var btn=$("loCheckLimit");btn.disabled=true;$("loLimitResult").textContent="Checking member eligibility…";
+ try{var limit=await rpc("loan_limit",{p_member:member,p_product:product,p_asset:asset});$("loLimitResult").textContent="Current eligible limit: "+kes(limit)+". Final eligibility is rechecked when the application is created.";}
+ catch(e){$("loLimitResult").textContent=e.message;toast(e.message);}finally{btn.disabled=false;}
+}
+async function createLoansOfficerApplication(){
+ var member=$("loNewMember").value,product=$("loNewProduct").value,amount=Number($("loNewAmount").value),months=Number($("loNewMonths").value),asset=Number($("loNewAsset").value)||null,purpose=$("loNewPurpose").value.trim();
+ if(!member||!product||!amount||!months||!purpose){toast("Complete member, product, amount, term and loan purpose.");return;}
+ var btn=$("loCreateApplication");btn.disabled=true;
+ try{
+  await rpc("create_staff_loan_application",{p_member:member,p_product:product,p_principal:amount,p_months:months,p_asset:asset,p_purpose:purpose});
+  toast("Loan application created. It is now in the appropriate guarantor or credit queue.");
+  $("loNewAmount").value=$("loNewMonths").value=$("loNewAsset").value=$("loNewPurpose").value="";
+  $("loLimitResult").textContent="Application created. Select another member to continue.";
+  await load();
+ }catch(e){toast(e.message);}finally{btn.disabled=false;}
+}
+$("loNewProduct").addEventListener("change",function(){
+ var p=D.products.find(function(x){return x.code===$("loNewProduct").value;});
+ if(p){$("loNewMonths").max=p.max_months;$("loNewMonths").placeholder="1 to "+p.max_months;if(p.limit_basis==="asset_value_pct")$("loNewAsset").required=true;else{$("loNewAsset").required=false;$("loNewAsset").value="";}}
+ $("loLimitResult").textContent=p?(p.needs_guarantors?"This product requires guarantor approval before assessment submission.":"Product selected. Check the member's eligible limit."):"Select a loan product.";
+});
+$("loCheckLimit").addEventListener("click",checkLoansOfficerLimit);
+$("loCreateApplication").addEventListener("click",createLoansOfficerApplication);
+
 function renderLoanDocuments(loanId){
  var docs=D.loanDocs.filter(function(d){return d.loan_id===loanId;});
  $("loDocuments").innerHTML='<table><tr><th>Document</th><th>Uploaded</th><th>Status</th><th>Actions</th></tr>'+
