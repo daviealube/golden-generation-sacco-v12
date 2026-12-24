@@ -1043,6 +1043,13 @@ function tab(id){
 }
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin();if(b.dataset.t==="accounts"&&["admin","accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)loadAccountantWorkspace()})});
 
+async function loadResolutionTrackingData(){
+ D.govResolutionActions=[];D.govResolutionProgress=[];D.govResolutionVerifications=[];D.resolutionStaff=[];
+ try{D.govResolutionActions=await api("governance_resolution_actions?select=*,governance_resolutions(id,resolution_no,title,decision_text,status)&order=created_at.desc&limit=500");}catch(e){}
+ try{D.govResolutionProgress=await api("governance_resolution_progress?select=*&order=submitted_at.desc&limit=1000");}catch(e){}
+ try{D.govResolutionVerifications=await api("governance_resolution_verifications?select=*&order=verified_at.desc&limit=500");}catch(e){}
+ if(["admin","ceo"].includes(role)){try{D.resolutionStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&order=role");}catch(e){}}
+}
 async function load(){
   var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
   var memberReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","compliance_officer","internal_auditor","board_chair"];
@@ -1187,12 +1194,8 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  D.govResolutionActions=[];D.govResolutionProgress=[];D.govResolutionVerifications=[];D.resolutionStaff=[];
-  try{D.govResolutionActions=await api("governance_resolution_actions?select=*,governance_resolutions(id,resolution_no,title,decision_text,status)&order=created_at.desc&limit=500");}catch(e){}
-  try{D.govResolutionProgress=await api("governance_resolution_progress?select=*&order=submitted_at.desc&limit=1000");}catch(e){}
-  try{D.govResolutionVerifications=await api("governance_resolution_verifications?select=*&order=verified_at.desc&limit=500");}catch(e){}
-  if(["admin","ceo"].includes(role)){try{D.resolutionStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&order=role");}catch(e){}}
-  renderRoleWorkspace();renderMyEmploymentDesk();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();renderResolutionImplementationDesk();
+  loadResolutionTrackingData().then(renderResolutionImplementationDesk).catch(function(e){console.warn("Resolution tracking load:",e);});
+  renderRoleWorkspace();renderMyEmploymentDesk();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
