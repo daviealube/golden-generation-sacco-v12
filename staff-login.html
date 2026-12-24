@@ -923,8 +923,8 @@ document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener
 async function load(){
   var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
   var memberReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","compliance_officer","internal_auditor","board_chair"];
-  var balanceReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","accountant","recovery_officer","compliance_officer","internal_auditor","board_chair","board_treasurer"];
-  var loanReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","accountant","recovery_officer","compliance_officer","internal_auditor","board_chair","board_treasurer"];
+  var balanceReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","compliance_officer","internal_auditor","board_chair"];
+  var loanReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","accountant","recovery_officer","compliance_officer","internal_auditor","board_chair"];
   var guarantorReaders=["admin","ceo","loans_officer","credit_officer","board_credit","recovery_officer","compliance_officer","internal_auditor","board_chair"];
   var ledgerReaders=["admin","ceo","teller","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
   var productReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit"];
