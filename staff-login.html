@@ -1306,7 +1306,7 @@ function renderRoleWorkspace(){
     actions=[["Review loan applications","Assess applications and record credit decisions","loa"],["Member and guarantor lookup","Review member balances and loan history","tools"],["Overdue loan monitoring","Check loans approaching or past their term","tools"]];
   }else if(role==="board_credit"){
     title="Board Credit Committee workspace";intro="Independent review of credit recommendations and board-level loan decisions.";
-    stats=[["Loans awaiting board review",board.length],["Other applications under review",pending.length],["Approved loans",approved.length],["Active members",active]];
+    stats=[["Loans awaiting board review",board.length],["Approved / rejected decisions",D.loans.filter(function(l){return ["approved","rejected"].includes(l.status)}).length],["Disbursed portfolio",D.loans.filter(function(l){return l.status==="disbursed"}).length],["Members in credit portfolio",active]];
     actions=[["Open board review queue","Review applications referred to the committee","loa"],["Review member and guarantor details","Check the supporting member and guarantee records","mem"],["View loan portfolio","Review approved, disbursed and outstanding loans","loa"]];
   }else if(role==="loans_officer"){
     title="Loans Officer workspace";intro="Loan origination, documentation checks, appraisal progress and disbursement follow-up.";
