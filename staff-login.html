@@ -1121,7 +1121,7 @@ function renderMyEmploymentDesk(){
 function bindMyEmploymentActions(){
  var employeeSelfServiceRoles=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","internal_auditor","ict_officer","hr_admin","procurement_officer"];
  var b=employeeSelfServiceRoles.includes(role)?$("myLeaveSubmit"):null;
- b.addEventListener("click",function(){
+ if(b)b.addEventListener("click",function(){
   var start=$("myLeaveStart").value,end=$("myLeaveEnd").value,days=Number($("myLeaveDays").value);
   if(!start||!end||end<start||!Number.isFinite(days)||days<=0||days>366){toast("Enter valid leave dates and working days.");return;}
   act(b,function(){return api("hr_leave_requests",{method:"POST",body:{employee_user_id:S.uid,leave_type:$("myLeaveType").value,start_date:start,end_date:end,days_requested:days,reason:$("myLeaveReason").value.trim()||null}}).then(function(){$("myLeaveStart").value=$("myLeaveEnd").value=$("myLeaveDays").value=$("myLeaveReason").value="";});},"Your leave request has been submitted to HR.");
