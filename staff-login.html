@@ -483,6 +483,15 @@ body.member-on .app{display:none}
    </div>
    <h3>My oversight queries and responses</h3><div class="card scroll" id="boardMemberQueries"></div>
   </div>
+  <div class="card" id="boardChairDesk" data-roles="board_chair" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">BOARD LEADERSHIP & ACCOUNTABILITY</div><h2 style="margin:5px 0">Board Chairperson Governance Oversight</h2><p class="note">A consolidated chairperson dashboard for meeting readiness, independent minutes approval, Board decisions and management accountability. All decisions remain recorded in the authorised governance register.</p></div><button class="btn gold" type="button" id="boardChairRefresh">Refresh chairperson dashboard</button></div>
+   <div class="stats" id="boardChairStats"></div>
+   <h3>Minutes awaiting the Chair's decision</h3><div class="card scroll" id="boardChairMinutes"></div>
+   <h3>Board resolutions requiring attention</h3><div class="card scroll" id="boardChairResolutions"></div>
+   <h3>Outstanding Board Member queries</h3><div class="card scroll" id="boardChairQueries"></div>
+   <h3>High-risk supervisory matters</h3><div class="card scroll" id="boardChairFindings"></div>
+   <div class="acts" style="margin-top:12px"><button class="btn" type="button" id="boardChairOpenGovernance">Open Board governance controls</button><button class="btn gold" type="button" id="boardChairOpenSecretariat">Open Board Secretariat inbox</button></div>
+  </div>
   <div class="card" id="governanceQueryInbox" data-roles="admin,board_chair,board_secretary,internal_auditor" style="margin-top:18px"><div class="section-head"><div><div class="eyebrow">BOARD SECRETARIAT</div><h2 style="margin:5px 0">Board Member Oversight Query Inbox</h2><p class="note">Acknowledge questions, record formal responses and close queries with a traceable note.</p></div></div><div class="card scroll" id="governanceQueryInboxList"></div></div>
   <div class="card" id="ceoExecutiveDesk" data-roles="ceo" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">EXECUTIVE MANAGEMENT</div><h2 style="margin:5px 0">CEO performance & management report</h2><p class="note">Live operational indicators from the SACCO records available to management. Credit decisions remain with the authorised credit chain.</p></div><button class="btn gold" type="button" onclick="renderCEOExecutiveDesk()">Refresh report</button></div>
@@ -2301,6 +2310,34 @@ function renderBoardMemberDesk(){
   act(b,function(){return api("governance_member_queries?id=eq."+encodeURIComponent(id),{method:"PATCH",body:payload}).then(load);},status==="acknowledged"?"Query acknowledged.":status==="response_recorded"?"Response recorded.":"Query closed.");
  });
 })();
+</script>
+<script>
+
+function renderBoardChairDesk(){
+ var desk=$("boardChairDesk");if(!desk)return;
+ desk.style.display=role==="board_chair"?"":"none";if(role!=="board_chair")return;
+ var meetings=D.govMeetings||[],res=D.govResolutions||[],queries=D.govMemberQueries||[],findings=D.supFindings||[];
+ var today=new Date().toISOString().slice(0,10);
+ var pendingMinutes=meetings.filter(function(x){return x.minutes_approval_status==="submitted";});
+ var pendingRes=res.filter(function(x){return ["proposed","tabled","deferred"].includes(x.status);});
+ var activeRes=res.filter(function(x){return !["implemented","rejected"].includes(x.status);});
+ var overdue=activeRes.filter(function(x){return x.due_date&&x.due_date<today;});
+ var openQueries=queries.filter(function(x){return !["closed","response_recorded"].includes(x.status);});
+ var highFindings=findings.filter(function(x){return ["high","critical"].includes(x.risk_rating)&&!["verified_closed","accepted_risk"].includes(x.status);});
+ var upcoming=meetings.filter(function(x){return x.status==="scheduled"&&new Date(x.meeting_date)>=new Date();});
+ $("boardChairStats").innerHTML=[["Upcoming meetings",upcoming.length],["Minutes awaiting approval",pendingMinutes.length],["Board decisions awaiting action",pendingRes.length],["Overdue resolution actions",overdue.length],["Open member queries",openQueries.length],["High / critical findings",highFindings.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ $("boardChairMinutes").innerHTML=pendingMinutes.length?'<table><tr><th>Meeting</th><th>Date</th><th>Minutes submitted</th><th>Action</th></tr>'+pendingMinutes.map(function(x){return '<tr><td><b>'+esc(x.meeting_no)+'</b><br>'+esc(x.title)+'</td><td>'+new Date(x.meeting_date).toLocaleString("en-KE")+'</td><td>'+esc(x.minutes_submitted_at?new Date(x.minutes_submitted_at).toLocaleString("en-KE"):"Submitted")+'</td><td>Open governance controls to approve or return</td></tr>';}).join("")+'</table>':'<p class="note">No minutes are awaiting the Chair\'s decision.</p>';
+ $("boardChairResolutions").innerHTML=(pendingRes.length||overdue.length)?'<table><tr><th>Reference</th><th>Decision</th><th>Responsible officer</th><th>Due date</th><th>Status</th><th>Attention</th></tr>'+res.filter(function(x){return pendingRes.includes(x)||overdue.includes(x);}).map(function(x){return '<tr><td>'+esc(x.resolution_no)+'</td><td><b>'+esc(x.title)+'</b><br><small>'+esc(x.decision_text||"")+'</small></td><td>'+esc(x.responsible_officer||"Unassigned")+'</td><td>'+esc(x.due_date||"Not set")+'</td><td>'+esc(x.status)+'</td><td>'+(overdue.includes(x)?'<span class="tag wait">Overdue</span>':"Decision required")+'</td></tr>';}).join("")+'</table>':'<p class="note">No Board resolutions currently require a decision or overdue follow-up.</p>';
+ $("boardChairQueries").innerHTML=openQueries.length?'<table><tr><th>Reference</th><th>Subject</th><th>Priority</th><th>Status</th><th>Submitted</th></tr>'+openQueries.map(function(x){return '<tr><td>'+esc(x.query_no)+'</td><td>'+esc(x.subject)+'</td><td>'+esc(x.priority)+'</td><td>'+esc(x.status)+'</td><td>'+new Date(x.created_at).toLocaleString("en-KE")+'</td></tr>';}).join("")+'</table>':'<p class="note">No outstanding Board Member queries.</p>';
+ $("boardChairFindings").innerHTML=highFindings.length?'<table><tr><th>Finding</th><th>Risk</th><th>Department</th><th>Responsible officer</th><th>Target date</th><th>Status</th></tr>'+highFindings.map(function(x){return '<tr><td>'+esc(x.finding_no||"Finding")+' · '+esc(x.title)+'</td><td>'+esc(x.risk_rating)+'</td><td>'+esc(x.responsible_department||"—")+'</td><td>'+esc(x.responsible_officer||"—")+'</td><td>'+esc(x.target_date||"—")+'</td><td>'+esc(x.status)+'</td></tr>';}).join("")+'</table>':'<p class="note">No open high- or critical-risk supervisory findings.</p>';
+}
+(function(){
+ var oldRender=render;render=function(){oldRender();renderBoardChairDesk();};
+ if($("boardChairRefresh"))$("boardChairRefresh").addEventListener("click",function(){load();});
+ if($("boardChairOpenGovernance"))$("boardChairOpenGovernance").addEventListener("click",function(){var x=$("governanceDesk");if(x)x.scrollIntoView({behavior:"smooth",block:"start"});});
+ if($("boardChairOpenSecretariat"))$("boardChairOpenSecretariat").addEventListener("click",function(){var x=$("governanceQueryInbox");if(x)x.scrollIntoView({behavior:"smooth",block:"start"});});
+})();
+
 </script>
 </body>
 </html>
