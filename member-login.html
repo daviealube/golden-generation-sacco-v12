@@ -286,7 +286,7 @@ body.member-on .app{display:none}
       <button data-mt="mdiv">Dividends</button>
       <button data-mt="mstatement">Statements</button>
       <button data-mt="mpayment">Make payment</button>
-      <button data-mt="mprofile">My profile</button>
+      <button data-mt="mpublications">Notices & learning</button>\n      <button data-mt="mprofile">My profile</button>
     </nav>
     <section id="mhome" class="member-view on">
       <section class="wb" aria-label="Welcome">
@@ -382,6 +382,7 @@ body.member-on .app{display:none}
         <div class="member-note">Please use only the official payment instructions issued by Golden Generation SACCO. Keep your M-Pesa confirmation message and share the receipt with the SACCO office for posting.</div>
       </div>
     </section>
+    <section id="mpublications" class="member-view"><h2>Member notices & publications</h2><p class="note">Official updates, member education, annual reports, AGM invitations and published SACCO documents.</p><div id="memberPublicationCards"><p class="note">Loading publications…</p></div></section>
     <section id="mprofile" class="member-view">
       <h2>My profile</h2>
       <div class="card">
@@ -622,6 +623,14 @@ function memberLedgerTable(rows){
       return '<tr><td>'+esc(t.posted_at?new Date(t.posted_at).toLocaleDateString("en-KE"):"—")+'</td><td>'+esc(label)+'</td><td>'+esc(t.account||"—")+'</td><td>'+esc(t.mpesa_receipt||"—")+'</td><td class="n">'+moneyCell(t.amount)+'</td></tr>';
     }).join("")||'<tr><td colspan="5" class="note">No transactions found.</td></tr>')+'</table>';
 }
+function renderMemberPublications(rows){
+ var host=$("memberPublicationCards");if(!host)return;
+ var list=(rows||[]).filter(function(p){return !p.expires_at||new Date(p.expires_at)>new Date();});
+ host.innerHTML=list.length?list.map(function(p){
+  var docs=(p.member_publication_documents||[]).filter(function(d){return d.visibility==="member";});
+  return '<article class="card" style="margin:12px 0"><div class="eyebrow">'+esc((p.publication_type||"member update").replace(/_/g," "))+' · '+esc(p.publish_at?new Date(p.publish_at).toLocaleDateString("en-KE"):"")+'</div><h3>'+esc(p.title)+'</h3>'+(p.summary?'<p>'+esc(p.summary)+'</p>':"")+'<div style="white-space:pre-wrap;line-height:1.65">'+esc(p.body||"")+'</div>'+(docs.length?'<h4>Official documents</h4>'+docs.map(function(d){return '<p>'+esc(d.document_title)+(d.document_reference?' · '+esc(d.document_reference):"")+(d.document_date?' · '+esc(d.document_date):"")+(d.external_url?' · <a href="'+esc(d.external_url)+'" target="_blank" rel="noopener noreferrer">Open document</a>':"")+'</p>';}).join(""):"")+'</article>';
+ }).join(""):'<div class="card note">There are no current publications for members. Please check again later.</div>';
+}
 async function loadMemberPortal(m){
   memberRecord=m;
   $("memberName").textContent=m.full_name||"Member";
@@ -646,6 +655,13 @@ async function loadMemberPortal(m){
   var loans=results[1].status==="fulfilled"?results[1].value:[];
   var ledger=results[2].status==="fulfilled"?results[2].value:[];
   memberData={balance:balance,loans:loans,ledger:ledger};
+  try{
+    var publications=await api("member_publications?select=id,publication_no,title,publication_type,summary,body,publish_at,expires_at,member_publication_documents(id,document_title,document_reference,external_url,document_date,visibility)&status=eq.published&order=publish_at.desc");
+    renderMemberPublications(publications||[]);
+  }catch(publicationError){
+    $("memberPublicationCards").innerHTML='<div class="card note">Member publications are temporarily unavailable. Please try again later.</div>';
+    console.warn("Member publications could not load:",publicationError.message);
+  }
 
   var dep=balance?balance.deposits:0,shares=balance?balance.share_capital:0;
   var outstanding=loans.reduce(function(sum,l){return sum+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
