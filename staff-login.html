@@ -362,6 +362,55 @@ body.member-on .app{display:none}
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
+  <div class="card" id="supervisoryDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">INDEPENDENT GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Supervisory Committee Oversight & Inspection</h2><p class="note">Independent reviews, factual findings, management responses and verification of corrective action. Operational management cannot edit or close committee findings.</p></div><button class="btn gold" id="supRefresh" type="button">Refresh oversight</button></div>
+   <div class="stats" id="supStats"></div>
+   <div data-roles="supervisory_committee">
+    <h3>Plan an inspection / supervisory review</h3><div class="form">
+     <div><label for="supReviewTitle">Review title</label><input id="supReviewTitle" maxlength="180" placeholder="Quarterly member protection inspection"></div>
+     <div><label for="supReviewType">Review type</label><select id="supReviewType"><option value="governance">Governance</option><option value="financial_controls">Financial controls</option><option value="credit_controls">Credit controls</option><option value="member_protection">Member protection</option><option value="operational">Operational</option><option value="compliance">Compliance</option><option value="special_inspection">Special inspection</option></select></div>
+     <div><label for="supReviewDept">Department / process</label><input id="supReviewDept" placeholder="Credit, Finance, Member Services..."></div>
+     <div><label for="supReviewLead">Inspection lead</label><input id="supReviewLead"></div>
+     <div><label for="supReviewStart">Period start</label><input id="supReviewStart" type="date"></div>
+     <div><label for="supReviewEnd">Period end</label><input id="supReviewEnd" type="date"></div>
+     <div><label for="supReviewObjectives">Objectives</label><input id="supReviewObjectives"></div>
+     <div><label for="supReviewScope">Scope / sample and procedures</label><input id="supReviewScope"></div>
+     <div style="grid-column:1/-1"><label for="supReviewObs">Initial observations / terms of reference</label><textarea id="supReviewObs" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" id="supReviewSave" type="button">Create supervisory review</button></div>
+    </div>
+    <h3>Record an independent inspection finding</h3><div class="form">
+     <div><label for="supFindingReview">Related review</label><select id="supFindingReview"></select></div>
+     <div><label for="supFindingNo">Finding reference</label><input id="supFindingNo" placeholder="Leave blank for automatic reference"></div>
+     <div><label for="supFindingTitle">Finding title</label><input id="supFindingTitle" maxlength="180"></div>
+     <div><label for="supFindingRisk">Risk rating</label><select id="supFindingRisk"><option>low</option><option selected>medium</option><option>high</option><option>critical</option></select></div>
+     <div><label for="supFindingDept">Responsible department</label><input id="supFindingDept"></div>
+     <div><label for="supFindingOwner">Responsible officer</label><input id="supFindingOwner"></div>
+     <div><label for="supFindingDue">Target correction date</label><input id="supFindingDue" type="date"></div>
+     <div><label for="supFindingEvidence">Evidence reference</label><input id="supFindingEvidence" placeholder="File, sample, ledger or minute reference"></div>
+     <div><label for="supFindingCriteria">Criteria / expected control</label><input id="supFindingCriteria"></div>
+     <div><label for="supFindingCause">Root cause (if established)</label><input id="supFindingCause"></div>
+     <div style="grid-column:1/-1"><label for="supFindingCondition">Condition / factual observation</label><textarea id="supFindingCondition" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div style="grid-column:1/-1"><label for="supFindingImpact">Impact / exposure</label><textarea id="supFindingImpact" rows="2" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div style="grid-column:1/-1"><label for="supFindingRecommendation">Committee recommendation / required corrective action</label><textarea id="supFindingRecommendation" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" id="supFindingSave" type="button">Record inspection finding</button></div>
+    </div>
+   </div>
+   <h3>Supervisory reviews register</h3><div class="card scroll" id="supReviewList"></div>
+   <h3>Inspection findings and corrective action status</h3><div class="card scroll" id="supFindingList"></div>
+   <div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
+    <h3>Management response to committee finding</h3><p class="note">Department officers submit explanations and corrective action plans. The Supervisory Committee independently verifies closure.</p>
+    <div class="form">
+     <div><label for="supResponseFinding">Finding</label><select id="supResponseFinding"></select></div>
+     <div><label for="supResponseOwner">Responsible officer</label><input id="supResponseOwner"></div>
+     <div><label for="supResponseDue">Expected completion</label><input id="supResponseDue" type="date"></div>
+     <div style="grid-column:1/-1"><label for="supResponseText">Management response</label><textarea id="supResponseText" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div style="grid-column:1/-1"><label for="supResponseAction">Corrective action plan</label><textarea id="supResponseAction" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" id="supResponseSave" type="button">Submit management response</button></div>
+    </div>
+   </div>
+   <h3>Management responses register</h3><div class="card scroll" id="supResponseList"></div>
+   <div data-roles="supervisory_committee,admin,internal_auditor"><h3>Supervisory audit trail</h3><div class="card scroll" id="supAuditList"></div></div>
+  </div>
   <div class="card" id="governanceDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">BOARD & COMMITTEE SECRETARIAT</div><h2 style="margin:5px 0">Board Governance Workspace</h2><p class="note">Meetings, attendance, resolutions, follow-up and governance audit trail. Board decisions are recorded here; this desk does not authorise loan disbursements or financial postings.</p></div><button class="btn gold" id="govRefresh" type="button">Refresh governance</button></div>
    <div class="stats" id="govStats"></div>
@@ -799,6 +848,18 @@ async function load(){
  if(govRoles.includes(role)){
   try{D.govStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&role=in.(board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit,ceo)&order=role");}catch(e){D.govStaff=[];}
  }
+ D.supReviews=[];D.supFindings=[];D.supResponses=[];D.supAudit=[];
+ var supOversight=["admin","ceo","internal_auditor","board_chair","board_secretary","board_treasurer","board_member","supervisory_committee"];
+ var supManagement=["loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"];
+ if(supOversight.includes(role)||supManagement.includes(role)){
+  var sr=await Promise.all([
+   supOversight.includes(role)?api("supervisory_reviews?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
+   api("supervisory_findings?select=*&order=created_at.desc&limit=500"),
+   supOversight.includes(role)?api("supervisory_management_responses?select=*&order=created_at.desc&limit=500"):api("supervisory_management_responses?select=*&response_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),
+   ["admin","internal_auditor","supervisory_committee"].includes(role)?api("supervisory_audit_events?select=*&order=changed_at.desc&limit=300"):Promise.resolve([])
+  ]);
+  D.supReviews=sr[0]||[];D.supFindings=sr[1]||[];D.supResponses=sr[2]||[];D.supAudit=sr[3]||[];
+ }
  render();
 }
 function ledTable(){
@@ -857,7 +918,7 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();
+  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
@@ -973,6 +1034,29 @@ function bindGovernanceActions(){
  document.addEventListener("click",function(e){var b=e.target.closest("[data-gov-res]");if(!b)return;if(!["admin","board_chair","board_secretary"].includes(role))return;var status=b.dataset.govStatus,id=b.dataset.govRes;if(status==="approved"&&!(D.govResolutions||[]).some(function(x){return x.id===id&&x.proposed_by!==S.uid})){toast("A proposer cannot approve their own resolution.");return;}var note=prompt("Enter the formal board / committee decision or minute reference:")||"";if(note.trim().length<5){toast("A formal decision note is required.");return;}act(b,function(){return api("governance_resolutions?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:status,recorded_by:S.uid,decision_text:note,updated_at:new Date().toISOString()}}).then(load);},"Resolution status updated.");});
 }
 bindGovernanceActions();
+
+function renderSupervisoryDesk(){
+ if(!$("supervisoryDesk"))return;
+ var reviews=D.supReviews||[],findings=D.supFindings||[],responses=D.supResponses||[],canInspect=role==="supervisory_committee",canRespond=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"].includes(role);
+ var open=findings.filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)});
+ var high=open.filter(function(x){return ["high","critical"].includes(x.risk_rating)});
+ $("supStats").innerHTML=[["Reviews",reviews.length],["Open findings",open.length],["High / critical",high.length],["Responses received",responses.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ function fill(id,rows,label){var el=$(id);if(!el)return;var old=el.value;el.innerHTML='<option value="">Choose</option>'+rows.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>';}).join("");if(rows.some(function(x){return x.id===old}))el.value=old;}
+ fill("supFindingReview",reviews,function(x){return x.review_no+" · "+x.review_title;});
+ fill("supResponseFinding",open,function(x){return x.finding_no+" · "+x.title+" ("+x.risk_rating+")";});
+ $("supReviewList").innerHTML=reviews.length?'<table><tr><th>Reference</th><th>Review</th><th>Department</th><th>Period</th><th>Lead</th><th>Status</th></tr>'+reviews.map(function(x){return '<tr><td>'+esc(x.review_no)+'</td><td>'+esc(x.review_title)+'<br><small>'+esc(x.review_type.replace(/_/g," "))+'</small></td><td>'+esc(x.department)+'</td><td>'+esc(x.period_start||"—")+" to "+esc(x.period_end||"—")+'</td><td>'+esc(x.lead_name||"—")+'</td><td>'+esc(x.status)+'</td></tr>';}).join("")+'</table>':'<p class="note">No supervisory reviews have been planned.</p>';
+ $("supFindingList").innerHTML=findings.length?'<table><tr><th>Finding</th><th>Department / owner</th><th>Risk</th><th>Condition / recommendation</th><th>Due</th><th>Status</th><th>Independent verification</th></tr>'+findings.map(function(x){var rv=reviews.find(function(y){return y.id===x.review_id})||{},rs=responses.filter(function(y){return y.finding_id===x.id}),latest=rs[0],actions="—";if(canInspect&&x.raised_by!==S.uid&&x.status==="pending_verification")actions='<button class="btn sm gold" data-sup-verify="'+esc(x.id)+'" data-sup-status="verified_closed">Verify closed</button> <button class="btn sm" data-sup-verify="'+esc(x.id)+'" data-sup-status="accepted_risk">Accept risk</button>';if(canInspect&&x.status!=="verified_closed"&&x.status!=="accepted_risk"&&latest&&latest.status==="completed"&&x.status!=="pending_verification")actions='<button class="btn sm" data-sup-pending="'+esc(x.id)+'">Send for verification</button>';return '<tr><td><b>'+esc(x.finding_no)+'</b><br>'+esc(x.title)+'<br><small>'+esc(rv.review_no||"No linked review")+'</small></td><td>'+esc(x.responsible_department)+'<br><small>'+esc(x.responsible_officer||"—")+'</small></td><td><span class="tag '+(["high","critical"].includes(x.risk_rating)?"no":"wait")+'">'+esc(x.risk_rating)+'</span></td><td>'+esc(x.condition)+'<br><small>'+esc(x.recommendation)+'</small></td><td>'+esc(x.target_date||"—")+'</td><td>'+esc(x.status)+'</td><td>'+actions+'</td></tr>';}).join("")+'</table>':'<p class="note">No inspection findings have been recorded.</p>';
+ $("supResponseList").innerHTML=responses.length?'<table><tr><th>Finding</th><th>Response / corrective action</th><th>Owner / due</th><th>Status</th><th>Update</th></tr>'+responses.map(function(x){var f=findings.find(function(y){return y.id===x.finding_id})||{},own=x.response_by===S.uid;var buttons=own&&canRespond&&x.status==="submitted"?'<button class="btn sm" data-sup-response="'+esc(x.id)+'" data-sup-response-status="action_started">Start action</button> <button class="btn sm gold" data-sup-response="'+esc(x.id)+'" data-sup-response-status="completed">Mark completed</button>':own&&canRespond&&x.status==="action_started"?'<button class="btn sm gold" data-sup-response="'+esc(x.id)+'" data-sup-response-status="completed">Mark completed</button>':"—";return '<tr><td>'+esc(f.finding_no||"Finding")+' · '+esc(f.title||"")+'</td><td>'+esc(x.response_text)+'<br><small>'+esc(x.corrective_action||"")+'</small></td><td>'+esc(x.responsible_officer||"—")+'<br>'+esc(x.expected_completion||"—")+'</td><td>'+esc(x.status)+'</td><td>'+buttons+'</td></tr>';}).join("")+'</table>':'<p class="note">No management responses submitted yet.</p>';
+ $("supAuditList").innerHTML=(D.supAudit||[]).length?'<table><tr><th>When</th><th>Record</th><th>Action</th><th>Summary</th></tr>'+D.supAudit.map(function(x){return '<tr><td>'+new Date(x.changed_at).toLocaleString("en-KE")+'</td><td>'+esc(x.entity_type)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.summary||x.entity_id)+'</td></tr>';}).join("")+'</table>':'<p class="note">No supervisory audit entries yet.</p>';
+}
+function bindSupervisoryActions(){
+ if($("supRefresh"))$("supRefresh").addEventListener("click",load);
+ if($("supReviewSave"))$("supReviewSave").addEventListener("click",function(){var title=$("supReviewTitle").value.trim(),dept=$("supReviewDept").value.trim();if(!title||!dept){toast("Enter the review title and department.");return;}var no="GGS-SUP-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-5);act($("supReviewSave"),function(){return api("supervisory_reviews",{method:"POST",body:{review_no:no,review_title:title,review_type:$("supReviewType").value,department:dept,period_start:$("supReviewStart").value||null,period_end:$("supReviewEnd").value||null,objectives:$("supReviewObjectives").value.trim()||null,scope:$("supReviewScope").value.trim()||null,observations:$("supReviewObs").value.trim()||null,lead_name:$("supReviewLead").value.trim()||null,created_by:S.uid,status:"planned"}}).then(load);},"Supervisory review created.");});
+ if($("supFindingSave"))$("supFindingSave").addEventListener("click",function(){var title=$("supFindingTitle").value.trim(),condition=$("supFindingCondition").value.trim(),recommendation=$("supFindingRecommendation").value.trim(),dept=$("supFindingDept").value.trim();if(!title||condition.length<10||recommendation.length<10||!dept){toast("Complete the title, department, factual condition and recommendation.");return;}var no=$("supFindingNo").value.trim()||("GGS-SF-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-5));act($("supFindingSave"),function(){return api("supervisory_findings",{method:"POST",body:{finding_no:no,review_id:$("supFindingReview").value||null,title:title,criteria:$("supFindingCriteria").value.trim()||null,condition:condition,root_cause:$("supFindingCause").value.trim()||null,risk_rating:$("supFindingRisk").value,impact:$("supFindingImpact").value.trim()||null,recommendation:recommendation,evidence_reference:$("supFindingEvidence").value.trim()||null,responsible_department:dept,responsible_officer:$("supFindingOwner").value.trim()||null,target_date:$("supFindingDue").value||null,status:"management_response_due",raised_by:S.uid}}).then(load);},"Inspection finding recorded.");});
+ if($("supResponseSave"))$("supResponseSave").addEventListener("click",function(){var id=$("supResponseFinding").value,response=$("supResponseText").value.trim(),action=$("supResponseAction").value.trim();if(!id||response.length<10||action.length<10){toast("Choose a finding and provide a clear response and corrective action plan.");return;}act($("supResponseSave"),function(){return api("supervisory_management_responses",{method:"POST",body:{finding_id:id,response_text:response,corrective_action:action,responsible_officer:$("supResponseOwner").value.trim()||null,expected_completion:$("supResponseDue").value||null,response_by:S.uid,status:"submitted"}}).then(load);},"Management response submitted.");});
+ document.addEventListener("click",function(e){var b=e.target.closest("[data-sup-response]");if(b){var status=b.dataset.supResponseStatus;act(b,function(){return api("supervisory_management_responses?id=eq."+encodeURIComponent(b.dataset.supResponse),{method:"PATCH",body:{status:status}}).then(load);},"Management response updated.");return;}var p=e.target.closest("[data-sup-pending]");if(p){act(p,function(){return api("supervisory_findings?id=eq."+encodeURIComponent(p.dataset.supPending),{method:"PATCH",body:{status:"pending_verification",updated_at:new Date().toISOString()}}).then(load);},"Finding sent for independent verification.");return;}var v=e.target.closest("[data-sup-verify]");if(!v||role!=="supervisory_committee")return;var note=prompt("Enter the evidence checked and formal verification / risk acceptance rationale:")||"";if(note.trim().length<5){toast("A verification note of at least five characters is required.");return;}act(v,function(){return api("supervisory_findings?id=eq."+encodeURIComponent(v.dataset.supVerify),{method:"PATCH",body:{status:v.dataset.supStatus,verified_by:S.uid,verified_at:new Date().toISOString(),verification_note:note,updated_at:new Date().toISOString()}}).then(load);},v.dataset.supStatus==="verified_closed"?"Finding independently verified closed.":"Risk acceptance recorded.");});
+}
+bindSupervisoryActions();
 
 function renderHRDesk(){
  if(!$("hrDesk"))return;var st=D.hrStaff||[],pr=D.hrEmployees||[],lv=D.hrLeaves||[],at=D.hrAttendance||[],rv=D.hrReviews||[],cs=D.hrCases||[],dc=D.hrDocuments||[],au=D.hrAudit||[];
