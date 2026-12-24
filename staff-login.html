@@ -769,8 +769,12 @@ function can(list){return list.split(",").indexOf(role)>-1}
 function loanCard(l){
   var g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}),cov=g.reduce(function(a,x){return a+(+x.pledged_amount)},0);
   var tag=l.status==="rejected"||l.status==="defaulted"?"no":l.status==="draft"||l.status==="guarantors_pending"||l.status==="under_review"||l.status==="board_review"?"wait":"ok";
-  var btns="";
-  if((l.status==="under_review"||l.status==="board_review")&&can("credit_officer,board_credit"))btns='<button class="btn sm" data-ap="'+l.id+'">Approve</button><button class="btn sm red" data-rj="'+l.id+'">Reject</button>';
+  var btns="",assessment=loanAssessmentById(l.id),canDecide=(role==="credit_officer"&&l.status==="under_review")||(role==="board_credit"&&l.status==="board_review");
+  if(canDecide){
+    if(!assessment||assessment.assessment_status!=="submitted")btns='<span class="tag wait">Awaiting Loans Officer assessment</span>';
+    else if(assessment.recommendation==="decline")btns='<button class="btn sm red" data-rj="'+l.id+'">Reject recommendation</button>';
+    else btns='<button class="btn sm" data-ap="'+l.id+'">Approve</button><button class="btn sm red" data-rj="'+l.id+'">Reject</button>';
+  }
   if(l.status==="approved"&&can("admin,teller"))btns='<button class="btn sm gold" data-ds="'+l.id+'">Mark disbursed</button>';
   return '<div class="card loan"><div><h3>'+esc(l.members&&l.members.full_name)+': '+esc(l.loan_products&&l.loan_products.name)+'</h3><p>'+kes(l.principal)+' over '+l.months+' months at '+l.rate_pct+'%. Fee '+kes(l.fee_amount)+'.</p><p>Guarantors accepted: '+g.length+' ('+kes(cov)+' pledged)'+(l.status==="disbursed"?'. Outstanding '+kes(l.outstanding):'')+'</p></div><div class="acts"><span class="tag '+tag+'">'+l.status.replace("_"," ")+'</span>'+btns+'</div></div>';
 }
