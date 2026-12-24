@@ -818,7 +818,7 @@ function tab(id){
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});
   document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
-document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin();if(b.dataset.t==="accounts"&&["accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)loadAccountantWorkspace()})});
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin();if(b.dataset.t==="accounts"&&["admin","accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)loadAccountantWorkspace()})});
 
 async function load(){
   var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
