@@ -437,12 +437,17 @@ body.member-on .app{display:none}
     </div>
    </div>
    <h3>Meetings and minutes</h3><div class="card scroll" id="govMeetingList"></div>
+   <div class="card" data-roles="admin,board_secretary">
+    <h3>Meeting papers and agenda pack</h3><p class="note">Register papers requested for each meeting, track receipt and confirm when each paper is tabled. Store the actual document in the approved records repository and enter its reference here.</p>
+    <div class="form"><div><label for="govPaperMeeting">Meeting</label><select id="govPaperMeeting"></select></div><div><label for="govPaperTitle">Paper title</label><input id="govPaperTitle" maxlength="180" placeholder="Management report / audited accounts"></div><div><label for="govPaperType">Paper type</label><select id="govPaperType"><option value="agenda_paper">Agenda paper</option><option value="management_report">Management report</option><option value="financial_report">Financial report</option><option value="credit_report">Credit report</option><option value="audit_report">Audit report</option><option value="committee_report">Committee report</option><option value="compliance_report">Compliance report</option><option value="other">Other</option></select></div><div><label for="govPaperDepartment">Responsible department</label><input id="govPaperDepartment"></div><div><label for="govPaperDue">Submission due date</label><input id="govPaperDue" type="date"></div><div><label for="govPaperRef">Document reference / repository path</label><input id="govPaperRef" maxlength="240"></div><div style="grid-column:1/-1"><label for="govPaperNotes">Secretariat notes</label><input id="govPaperNotes" maxlength="500"></div><div><button class="btn" id="govPaperSave" type="button">Add to meeting pack</button></div></div>
+   </div>
+   <h3>Meeting paper register</h3><div class="card scroll" id="govPaperList"></div>
    <div data-roles="admin,board_chair,board_secretary">
     <h3>Record minutes / meeting outcome</h3><div class="form">
      <div><label for="govMinutesMeeting">Meeting</label><select id="govMinutesMeeting"></select></div>
      <div><label for="govMinutesStatus">Meeting status</label><select id="govMinutesStatus"><option value="held">Held</option><option value="scheduled">Scheduled</option><option value="cancelled">Cancelled</option></select></div>
      <div style="grid-column:1/-1"><label for="govMinutesText">Minutes / proceedings / action notes</label><textarea id="govMinutesText" rows="4" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
-     <div><button class="btn" id="govMinutesSave" type="button">Save minutes</button></div>
+     <div class="acts"><button class="btn" id="govMinutesSave" type="button">Save minutes draft</button><button class="btn gold" id="govMinutesSubmit" type="button">Submit to Board Chair</button></div>
     </div>
     <h3>Record attendance</h3><div class="form">
      <div><label for="govAttendMeeting">Meeting</label><select id="govAttendMeeting"></select></div>
@@ -860,9 +865,10 @@ async function load(){
    api("governance_meetings?select=*&order=meeting_date.desc&limit=300"),
    api("governance_resolutions?select=*&order=created_at.desc&limit=500"),
    api("governance_attendance?select=*&order=created_at.desc&limit=1000"),
-   ["admin","board_chair","board_secretary","internal_auditor"].includes(role)?api("governance_audit_events?select=*&order=changed_at.desc&limit=300"):Promise.resolve([])
+   ["admin","board_chair","board_secretary","internal_auditor"].includes(role)?api("governance_audit_events?select=*&order=changed_at.desc&limit=300"):Promise.resolve([]),
+   api("governance_meeting_papers?select=*&order=created_at.desc&limit=1000")
   ]);
-  D.govMeetings=g[0]||[];D.govResolutions=g[1]||[];D.govAttendance=g[2]||[];D.govAudit=g[3]||[];
+  D.govMeetings=g[0]||[];D.govResolutions=g[1]||[];D.govAttendance=g[2]||[];D.govAudit=g[3]||[];D.govPapers=g[4]||[];
  }
  if(govRoles.includes(role)){
   try{D.govStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&role=in.(board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit,ceo)&order=role");}catch(e){D.govStaff=[];}
@@ -2204,5 +2210,33 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-tm]"
 document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t==="tools")b.addEventListener("click",toolsInit)});
 </script>
 </div>
+
+<script>
+(function(){
+ var originalGovRender=renderGovernanceDesk;
+ renderGovernanceDesk=function(){
+  originalGovRender();
+  var desk=$("governanceDesk");if(!desk)return;
+  if(role==="board_secretary"){
+   var heading=desk.querySelector(".section-head h2"),note=desk.querySelector(".section-head .note");
+   if(heading)heading.textContent="Board Secretary — Governance & Secretariat";
+   if(note)note.textContent="Prepare meeting packs, record attendance, maintain minutes, submit them for independent Board Chair approval and follow up on resolutions.";
+  }
+  var meetings=D.govMeetings||[],papers=D.govPapers||[],stats=$("govStats");
+  if(stats)stats.insertAdjacentHTML("beforeend",'<div class="card stat"><small>Minutes awaiting approval</small><b>'+meetings.filter(function(x){return x.minutes_approval_status==="submitted"}).length+'</b></div><div class="card stat"><small>Outstanding meeting papers</small><b>'+papers.filter(function(x){return ["requested","received"].includes(x.status)}).length+'</b></div>');
+  var select=$("govPaperMeeting");
+  if(select){var old=select.value;select.innerHTML='<option value="">Choose meeting</option>'+meetings.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.meeting_no+" · "+x.title)+'</option>';}).join("");if(meetings.some(function(x){return x.id===old}))select.value=old;}
+  if($("govMeetingList"))$("govMeetingList").innerHTML=meetings.length?'<table><tr><th>Reference</th><th>Meeting</th><th>Date</th><th>Venue</th><th>Meeting status</th><th>Minutes approval</th><th>Minutes / decision</th></tr>'+meetings.map(function(x){var decision="";if(role==="board_chair"&&x.minutes_approval_status==="submitted")decision='<button class="btn sm gold" data-gov-minutes="'+esc(x.id)+'" data-gov-minutes-status="approved">Approve</button> <button class="btn sm red" data-gov-minutes="'+esc(x.id)+'" data-gov-minutes-status="returned">Return</button>';return '<tr><td>'+esc(x.meeting_no)+'</td><td>'+esc(x.title)+'<br><small>'+esc(x.meeting_type.replace(/_/g," "))+'</small></td><td>'+new Date(x.meeting_date).toLocaleString("en-KE")+'</td><td>'+esc(x.venue||"—")+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.minutes_approval_status||"draft")+'<br>'+decision+'</td><td>'+esc((x.minutes||"").slice(0,160)||"Not recorded")+'<br><small>'+esc(x.minutes_approval_note||"")+'</small></td></tr>';}).join("")+'</table>':'<p class="note">No meetings have been scheduled.</p>';
+  if($("govPaperList"))$("govPaperList").innerHTML=papers.length?'<table><tr><th>Meeting</th><th>Paper</th><th>Department</th><th>Due</th><th>Document reference</th><th>Status / action</th></tr>'+papers.map(function(x){var m=meetings.find(function(y){return y.id===x.meeting_id})||{},buttons=["admin","board_secretary"].includes(role)?["requested","received","tabled","withdrawn"].filter(function(st){return st!==x.status}).map(function(st){return '<button class="btn sm" data-gov-paper="'+esc(x.id)+'" data-gov-paper-status="'+st+'">'+st+'</button>';}).join(" "):"";return '<tr><td>'+esc(m.meeting_no||"Meeting")+'</td><td><b>'+esc(x.paper_title)+'</b><br><small>'+esc((x.paper_type||"other").replace(/_/g," "))+'</small></td><td>'+esc(x.responsible_department||"—")+'</td><td>'+esc(x.due_date||"—")+'</td><td>'+esc(x.document_reference||"—")+'</td><td>'+esc(x.status)+'<br>'+buttons+'</td></tr>';}).join("")+'</table>':'<p class="note">No papers registered for upcoming meetings.</p>';
+ };
+ document.addEventListener("click",function(e){var b=e.target.closest("#govMinutesSave");if(!b)return;e.preventDefault();e.stopImmediatePropagation();var id=$("govMinutesMeeting").value;if(!id){toast("Choose a meeting.");return;}var old=(D.govMeetings||[]).find(function(x){return x.id===id});if(old&&old.minutes_approval_status==="approved"){toast("Approved minutes are locked. Ask the Board Chair to return them before editing.");return;}act(b,function(){return api("governance_meetings?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{minutes:$("govMinutesText").value.trim()||null,status:$("govMinutesStatus").value,minutes_approval_status:old&&old.minutes_approval_status==="returned"?"returned":"draft",updated_at:new Date().toISOString()}}).then(load);},"Minutes draft saved.");},true);
+ if($("govMinutesSubmit"))$("govMinutesSubmit").addEventListener("click",function(){var id=$("govMinutesMeeting").value,minutes=$("govMinutesText").value.trim();if(!id||minutes.length<10){toast("Choose a meeting and enter complete minutes before submission.");return;}var old=(D.govMeetings||[]).find(function(x){return x.id===id});if(old&&old.minutes_approval_status==="approved"){toast("Approved minutes are locked.");return;}if(!confirm("Submit these minutes to the Board Chair for independent approval?"))return;act($("govMinutesSubmit"),function(){return api("governance_meetings?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{minutes:minutes,status:$("govMinutesStatus").value,minutes_approval_status:"submitted",minutes_submitted_by:S.uid,minutes_submitted_at:new Date().toISOString(),minutes_approval_note:null,updated_at:new Date().toISOString()}}).then(load);},"Minutes submitted for Board Chair approval.");});
+ if($("govPaperSave"))$("govPaperSave").addEventListener("click",function(){var mid=$("govPaperMeeting").value,title=$("govPaperTitle").value.trim();if(!mid||title.length<3){toast("Choose a meeting and enter the paper title.");return;}act($("govPaperSave"),function(){return api("governance_meeting_papers",{method:"POST",body:{meeting_id:mid,paper_title:title,paper_type:$("govPaperType").value,responsible_department:$("govPaperDepartment").value.trim()||null,document_reference:$("govPaperRef").value.trim()||null,due_date:$("govPaperDue").value||null,notes:$("govPaperNotes").value.trim()||null,status:"requested",recorded_by:S.uid}}).then(load);},"Paper added to meeting pack.");});
+ document.addEventListener("click",function(e){var b=e.target.closest("[data-gov-minutes],[data-gov-paper]");if(!b)return;
+  if(b.dataset.govMinutes){if(role!=="board_chair"){toast("Only the Board Chair can decide minutes approval.");return;}var id=b.dataset.govMinutes,status=b.dataset.govMinutesStatus,note=prompt(status==="approved"?"Enter the Board Chair approval note / minute reference:":"Enter the reason for returning the minutes:")||"";if(note.trim().length<5){toast("A decision note of at least five characters is required.");return;}act(b,function(){return api("governance_meetings?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{minutes_approval_status:status,minutes_approved_by:S.uid,minutes_approved_at:new Date().toISOString(),minutes_approval_note:note.trim(),updated_at:new Date().toISOString()}}).then(load);},status==="approved"?"Minutes approved.":"Minutes returned for correction.");}
+  if(b.dataset.govPaper){if(!["admin","board_secretary"].includes(role)){toast("Only the Board Secretary can update meeting papers.");return;}var pid=b.dataset.govPaper,pstatus=b.dataset.govPaperStatus;act(b,function(){return api("governance_meeting_papers?id=eq."+encodeURIComponent(pid),{method:"PATCH",body:{status:pstatus,updated_at:new Date().toISOString()}}).then(load);},"Meeting paper status updated.");}
+ });
+})();
+</script>
 </body>
 </html>
