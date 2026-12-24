@@ -483,6 +483,48 @@ body.member-on .app{display:none}
    </div>
    <h3>My oversight queries and responses</h3><div class="card scroll" id="boardMemberQueries"></div>
   </div>
+  <div class="card" id="agmWorkspace" data-roles="admin,board_secretary,board_chair" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">MEMBER DEMOCRACY & ANNUAL GOVERNANCE</div><h2 style="margin:5px 0">Annual General Meeting & Delegate Governance</h2><p class="note">Prepare AGM events, register eligible SACCO members as delegates, record attendance and capture aggregate motion tallies. The Board Chairperson independently certifies submitted results. Individual ballot choices are not collected.</p></div><button class="btn gold" type="button" id="agmRefresh">Refresh AGM records</button></div>
+   <div class="stats" id="agmStats"></div>
+   <div data-roles="admin,board_secretary">
+    <h3>Schedule an AGM</h3><div class="form">
+     <div><label for="agmTitle">AGM title</label><input id="agmTitle" maxlength="180" placeholder="Annual General Meeting"></div>
+     <div><label for="agmDate">Meeting date and time</label><input id="agmDate" type="datetime-local"></div>
+     <div><label for="agmVenue">Venue</label><input id="agmVenue" maxlength="240" placeholder="Venue / meeting link"></div>
+     <div><label for="agmNoticeDate">Notice date</label><input id="agmNoticeDate" type="date"></div>
+     <div><label for="agmQuorum">Required quorum</label><input id="agmQuorum" type="number" min="1" value="1"></div>
+     <div style="grid-column:1/-1"><label for="agmAgenda">Agenda and member notices</label><textarea id="agmAgenda" rows="3" maxlength="8000" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" type="button" id="agmCreate">Create AGM event</button></div>
+    </div>
+    <h3>Register a member delegate</h3><div class="form">
+     <div><label for="agmDelegateEvent">AGM event</label><select id="agmDelegateEvent"></select></div>
+     <div><label for="agmDelegateMember">Active SACCO member</label><select id="agmDelegateMember"></select></div>
+     <div><label for="agmDelegateCategory">Delegate category</label><select id="agmDelegateCategory"><option value="elected">Elected delegate</option><option value="appointed">Appointed delegate</option><option value="ex_officio">Ex-officio</option></select></div>
+     <div><label for="agmConstituency">Constituency / branch</label><input id="agmConstituency" maxlength="160"></div>
+     <div><label for="agmRegistrationRef">Registration reference (optional)</label><input id="agmRegistrationRef" maxlength="80"></div>
+     <div><button class="btn" type="button" id="agmRegisterDelegate">Register delegate</button></div>
+    </div>
+    <h3>Record AGM motion and voting tally</h3><div class="form">
+     <div><label for="agmMotionEvent">AGM event</label><select id="agmMotionEvent"></select></div>
+     <div><label for="agmMotionNo">Motion number</label><input id="agmMotionNo" maxlength="40" placeholder="AGM-01"></div>
+     <div><label for="agmMotionTitle">Motion title</label><input id="agmMotionTitle" maxlength="180"></div>
+     <div><label for="agmProposer">Proposed by</label><input id="agmProposer" maxlength="160"></div>
+     <div><label for="agmSeconder">Seconded by</label><input id="agmSeconder" maxlength="160"></div>
+     <div><label for="agmEligible">Eligible voters</label><input id="agmEligible" type="number" min="0" value="0"></div>
+     <div><label for="agmFor">Votes for</label><input id="agmFor" type="number" min="0" value="0"></div>
+     <div><label for="agmAgainst">Votes against</label><input id="agmAgainst" type="number" min="0" value="0"></div>
+     <div><label for="agmAbstain">Abstentions</label><input id="agmAbstain" type="number" min="0" value="0"></div>
+     <div style="grid-column:1/-1"><label for="agmMotionText">Motion wording / resolution</label><textarea id="agmMotionText" rows="3" maxlength="8000" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div style="grid-column:1/-1"><label for="agmResultNote">Tally notes (optional)</label><textarea id="agmResultNote" rows="2" maxlength="2000" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" type="button" id="agmSaveMotion">Save motion tally as draft</button></div>
+    </div>
+    <h3>AGM event register</h3><div class="card scroll" id="agmEventList"></div>
+   </div>
+   <h3>Delegate register and attendance</h3><div class="card scroll" id="agmDelegateList"></div>
+   <h3>Motion register and submitted voting tallies</h3><div class="card scroll" id="agmMotionList"></div>
+   <div data-roles="board_chair" style="margin-top:14px"><h3>Independent certification of AGM results</h3><div class="form"><div><label for="agmCertEvent">AGM event</label><select id="agmCertEvent"></select></div><div style="grid-column:1/-1"><label for="agmCertNote">Certification note (minimum 10 characters)</label><textarea id="agmCertNote" rows="3" maxlength="3000" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div><div><button class="btn gold" type="button" id="agmCertify">Certify submitted results</button></div></div></div>
+   <h3>AGM audit trail</h3><div class="card scroll" id="agmAuditList"></div>
+  </div>
   <div class="card" id="boardChairDesk" data-roles="board_chair" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">BOARD LEADERSHIP & ACCOUNTABILITY</div><h2 style="margin:5px 0">Board Chairperson Governance Oversight</h2><p class="note">A consolidated chairperson dashboard for meeting readiness, independent minutes approval, Board decisions and management accountability. All decisions remain recorded in the authorised governance register.</p></div><button class="btn gold" type="button" id="boardChairRefresh">Refresh chairperson dashboard</button></div>
    <div class="stats" id="boardChairStats"></div>
@@ -893,6 +935,19 @@ async function load(){
    api("governance_member_queries?select=*&order=created_at.desc&limit=500")
   ]);
   D.govMeetings=g[0]||[];D.govResolutions=g[1]||[];D.govAttendance=g[2]||[];D.govAudit=g[3]||[];D.govPapers=g[4]||[];D.govMemberQueries=g[5]||[];
+  D.agmEvents=[];D.agmDelegates=[];D.agmMotions=[];D.agmCertifications=[];D.agmAudit=[];
+  var agmRoles=["admin","ceo","internal_auditor","board_chair","board_secretary","board_treasurer","board_member","supervisory_committee"];
+  if(agmRoles.includes(role)){
+   var ar=await Promise.all([
+    api("agm_events?select=*&order=meeting_date.desc&limit=200"),
+    api("agm_delegates?select=*,members(full_name,member_no)&order=created_at.desc&limit=2000"),
+    api("agm_motions?select=*,agm_events(event_no,title)&order=created_at.desc&limit=1000"),
+    api("agm_result_certifications?select=*,agm_events(event_no,title)&order=certified_at.desc"),
+    ["admin","internal_auditor","board_chair","board_secretary"].includes(role)?api("agm_audit_events?select=*&order=changed_at.desc&limit=500"):Promise.resolve([])
+   ]);
+   D.agmEvents=ar[0]||[];D.agmDelegates=ar[1]||[];D.agmMotions=ar[2]||[];D.agmCertifications=ar[3]||[];D.agmAudit=ar[4]||[];
+  }
+
  }
  if(govRoles.includes(role)){
   try{D.govStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&role=in.(board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit,ceo)&order=role");}catch(e){D.govStaff=[];}
@@ -2336,6 +2391,60 @@ function renderBoardChairDesk(){
  if($("boardChairRefresh"))$("boardChairRefresh").addEventListener("click",function(){load();});
  if($("boardChairOpenGovernance"))$("boardChairOpenGovernance").addEventListener("click",function(){var x=$("governanceDesk");if(x)x.scrollIntoView({behavior:"smooth",block:"start"});});
  if($("boardChairOpenSecretariat"))$("boardChairOpenSecretariat").addEventListener("click",function(){var x=$("governanceQueryInbox");if(x)x.scrollIntoView({behavior:"smooth",block:"start"});});
+})();
+
+</script>
+<script>
+
+function renderAGMWorkspace(){
+ var box=$("agmWorkspace");if(!box)return;
+ box.style.display=["admin","board_secretary","board_chair"].includes(role)?"":"none";
+ var events=D.agmEvents||[],delegates=D.agmDelegates||[],motions=D.agmMotions||[],certs=D.agmCertifications||[];
+ var activeMembers=(D.mem||[]).filter(function(m){return m.status==="active";});
+ var certified={};certs.forEach(function(c){certified[c.event_id]=c;});
+ $("agmStats").innerHTML=[["AGM events",events.length],["Registered delegates",delegates.filter(function(d){return d.attendance_status!=="withdrawn";}).length],["Checked in",delegates.filter(function(d){return d.attendance_status==="checked_in";}).length],["Motions submitted",motions.filter(function(m){return m.status!=="draft";}).length],["Results certified",certs.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ var opts='<option value="">Select AGM event</option>'+events.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.event_no)+' · '+esc(e.title)+'</option>';}).join("");
+ ["agmDelegateEvent","agmMotionEvent","agmCertEvent"].forEach(function(id){var el=$(id);if(!el)return;var old=el.value;el.innerHTML=opts;if(old&&events.some(function(e){return e.id===old;}))el.value=old;});
+ var mopts='<option value="">Select active member</option>'+activeMembers.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.member_no)+' · '+esc(m.full_name)+'</option>';}).join("");
+ if($("agmDelegateMember")){var oldMember=$("agmDelegateMember").value;$("agmDelegateMember").innerHTML=mopts;if(oldMember&&activeMembers.some(function(m){return m.id===oldMember;}))$("agmDelegateMember").value=oldMember;}
+ $("agmEventList").innerHTML=events.length?'<table><tr><th>Event</th><th>Date / venue</th><th>Quorum</th><th>Status</th><th>Result</th><th>Update status</th></tr>'+events.map(function(e){return '<tr><td><b>'+esc(e.event_no)+'</b><br>'+esc(e.title)+'</td><td>'+new Date(e.meeting_date).toLocaleString("en-KE")+'<br>'+esc(e.venue||"—")+'</td><td>'+esc(e.quorum_required)+'</td><td>'+esc(e.status)+'</td><td>'+(certified[e.id]?'<span class="tag ok">Chair certified</span>':'Awaiting certification')+'</td><td><select data-agm-status="'+esc(e.id)+'"><option value="planned">Planned</option><option value="registration_open">Registration open</option><option value="in_session">In session</option><option value="closed">Closed</option><option value="results_submitted">Results submitted</option></select><button class="btn sm" type="button" data-agm-save-status="'+esc(e.id)+'">Save</button></td></tr>';}).join("")+'</table>':'<p class="note">No AGM events scheduled yet.</p>';
+ $("agmDelegateList").innerHTML=delegates.length?'<table><tr><th>Member</th><th>Event</th><th>Category</th><th>Constituency</th><th>Attendance</th><th>Action</th></tr>'+delegates.map(function(d){return '<tr><td><b>'+esc(d.members&&d.members.member_no)+'</b><br>'+esc(d.members&&d.members.full_name)+'</td><td>'+esc(events.find(function(e){return e.id===d.event_id;})?.event_no||"")+'</td><td>'+esc(d.delegate_category)+'</td><td>'+esc(d.constituency||"—")+'</td><td>'+esc(d.attendance_status)+'</td><td>'+(d.attendance_status==="registered"?'<button class="btn sm" type="button" data-agm-checkin="'+esc(d.id)+'">Check in</button>':"—")+'</td></tr>';}).join("")+'</table>':'<p class="note">No delegates registered.</p>';
+ $("agmMotionList").innerHTML=motions.length?'<table><tr><th>Motion</th><th>Event</th><th>Eligible</th><th>For</th><th>Against</th><th>Abstain</th><th>Result</th><th>Action</th></tr>'+motions.map(function(m){return '<tr><td><b>'+esc(m.motion_no)+'</b><br>'+esc(m.motion_title)+'</td><td>'+esc(events.find(function(e){return e.id===m.event_id;})?.event_no||"")+'</td><td>'+esc(m.eligible_voters)+'</td><td>'+esc(m.votes_for)+'</td><td>'+esc(m.votes_against)+'</td><td>'+esc(m.abstentions)+'</td><td>'+esc(m.status)+'</td><td>'+(m.status==="draft"&&m.created_by===S.uid?'<button class="btn sm gold" type="button" data-agm-submit-motion="'+esc(m.id)+'">Submit tally</button>':"—")+'</td></tr>';}).join("")+'</table>':'<p class="note">No AGM motions or voting tallies recorded.</p>';
+ $("agmAuditList").innerHTML=(D.agmAudit||[]).length?'<table><tr><th>Time</th><th>Record</th><th>Action</th><th>Summary</th></tr>'+D.agmAudit.map(function(a){return '<tr><td>'+new Date(a.changed_at).toLocaleString("en-KE")+'</td><td>'+esc(a.entity_type)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.summary)+'</td></tr>';}).join("")+'</table>':'<p class="note">No AGM audit events recorded yet.</p>';
+ if(role==="board_chair"){
+  var pending=events.filter(function(e){return !certified[e.id]&&motions.some(function(m){return m.event_id===e.id&&m.status==="submitted";});});
+  var ce=$("agmCertEvent"),old=ce.value;ce.innerHTML='<option value="">Select event with submitted results</option>'+pending.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.event_no)+' · '+esc(e.title)+'</option>';}).join("");if(old&&pending.some(function(e){return e.id===old;}))ce.value=old;
+ }
+}
+(function(){
+ var oldRender=render;render=function(){oldRender();renderAGMWorkspace();};
+ if($("agmRefresh"))$("agmRefresh").addEventListener("click",function(){load();});
+ if($("agmCreate"))$("agmCreate").addEventListener("click",function(){
+  var title=$("agmTitle").value.trim(),date=$("agmDate").value,venue=$("agmVenue").value.trim(),quorum=Number($("agmQuorum").value);
+  if(!title||!date||!venue||!Number.isInteger(quorum)||quorum<1){toast("Enter AGM title, date, venue and a valid quorum.");return;}
+  var year=new Date(date).getFullYear(),no="GGS-AGM-"+year+"-"+String(Date.now()).slice(-5);
+  act($("agmCreate"),function(){return api("agm_events",{method:"POST",body:{event_no:no,agm_year:year,title:title,meeting_date:new Date(date).toISOString(),venue:venue,notice_date:$("agmNoticeDate").value||null,quorum_required:quorum,agenda:$("agmAgenda").value.trim()||null,status:"planned",created_by:S.uid}});},"AGM event created.");
+ });
+ if($("agmRegisterDelegate"))$("agmRegisterDelegate").addEventListener("click",function(){
+  var eventId=$("agmDelegateEvent").value,memberId=$("agmDelegateMember").value;if(!eventId||!memberId){toast("Choose an AGM event and active member.");return;}
+  var ref=$("agmRegistrationRef").value.trim()||("GGS-DEL-"+String(Date.now()).slice(-7));
+  act($("agmRegisterDelegate"),function(){return api("agm_delegates",{method:"POST",body:{event_id:eventId,member_id:memberId,delegate_category:$("agmDelegateCategory").value,constituency:$("agmConstituency").value.trim()||null,registration_reference:ref,registered_by:S.uid,attendance_status:"registered"}});},"Delegate registered.");
+ });
+ if($("agmSaveMotion"))$("agmSaveMotion").addEventListener("click",function(){
+  var eventId=$("agmMotionEvent").value,no=$("agmMotionNo").value.trim(),title=$("agmMotionTitle").value.trim(),wording=$("agmMotionText").value.trim();
+  var eligible=Number($("agmEligible").value),yes=Number($("agmFor").value),noVotes=Number($("agmAgainst").value),abstain=Number($("agmAbstain").value);
+  if(!eventId||!no||!title||wording.length<10||![eligible,yes,noVotes,abstain].every(function(x){return Number.isInteger(x)&&x>=0;})||yes+noVotes+abstain>eligible){toast("Complete the motion and enter valid vote counts that do not exceed eligible voters.");return;}
+  act($("agmSaveMotion"),function(){return api("agm_motions",{method:"POST",body:{event_id:eventId,motion_no:no,motion_title:title,motion_text:wording,proposed_by:$("agmProposer").value.trim()||null,seconder:$("agmSeconder").value.trim()||null,eligible_voters:eligible,votes_for:yes,votes_against:noVotes,abstentions:abstain,result_note:$("agmResultNote").value.trim()||null,status:"draft",created_by:S.uid}});},"Motion tally saved as draft.");
+ });
+ document.addEventListener("click",function(ev){
+  var check=ev.target.closest("[data-agm-checkin]");if(check){var id=check.getAttribute("data-agm-checkin");act(check,function(){return api("agm_delegates?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{attendance_status:"checked_in",checked_in_at:new Date().toISOString()}});},"Delegate checked in.");return;}
+  var submit=ev.target.closest("[data-agm-submit-motion]");if(submit){var id=submit.getAttribute("data-agm-submit-motion");act(submit,function(){return api("agm_motions?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:"submitted",submitted_by:S.uid,submitted_at:new Date().toISOString()}});},"Voting tally submitted for independent certification.");return;}
+  var save=ev.target.closest("[data-agm-save-status]");if(save){var id=save.getAttribute("data-agm-save-status"),sel=document.querySelector('[data-agm-status="'+id+'"]');act(save,function(){return api("agm_events?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:sel.value,updated_at:new Date().toISOString()}});},"AGM status updated.");}
+ });
+ if($("agmCertify"))$("agmCertify").addEventListener("click",function(){
+  var eventId=$("agmCertEvent").value,note=$("agmCertNote").value.trim();if(!eventId||note.length<10){toast("Select an event and enter a certification note of at least 10 characters.");return;}
+  act($("agmCertify"),function(){return api("agm_result_certifications",{method:"POST",body:{event_id:eventId,certified_by:S.uid,certification_note:note}});},"AGM results certified by the Board Chairperson.");
+ });
 })();
 
 </script>
