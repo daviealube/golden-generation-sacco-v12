@@ -302,6 +302,13 @@ body.member-on .app{display:none}
     <div class="card" id="loAssessmentEditor" style="display:none">
       <div class="section-head"><div><div class="eyebrow">ASSESSMENT FORM</div><h2 style="margin:5px 0 0" id="loEditTitle">Loan assessment</h2><p class="note" id="loEditMeta"></p></div><button class="btn sm" type="button" id="loClose">Close</button></div>
       <div class="stats" id="loMemberFacts"></div>
+      <h2>Supporting documents</h2>
+      <div class="form">
+        <div><label for="loDocType">Document type</label><select id="loDocType"><option value="national_id">National ID</option><option value="payslip">Payslip / income evidence</option><option value="bank_statement">Bank statement</option><option value="business_evidence">Business evidence</option><option value="guarantor_consent">Guarantor consent</option><option value="asset_valuation">Asset valuation</option><option value="other">Other supporting document</option></select></div>
+        <div><label for="loDocFile">Choose PDF or image (max 10 MB)</label><input id="loDocFile" type="file" accept="application/pdf,image/jpeg,image/png"></div>
+        <div><button class="btn" type="button" id="loDocUpload">Upload document</button></div>
+      </div>
+      <div id="loDocuments" class="card scroll"><p class="note">No documents loaded.</p></div>
       <h2>Verification checklist</h2>
       <div class="form">
         <div><label><input id="loIdentity" type="checkbox" style="width:auto;min-height:0"> Identity and member details verified</label></div>
@@ -517,7 +524,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
 var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_credit:"Board Credit Committee",teller:"Teller",accountant:"Accountant",member_services:"Member Services Officer",recovery_officer:"Credit Recovery Officer",compliance_officer:"Compliance & Risk Officer",internal_auditor:"Internal Auditor",ict_officer:"ICT Officer",hr_admin:"HR & Administration Officer",procurement_officer:"Procurement Officer",ceo:"Chief Executive Officer",board_chair:"Board Chairperson",board_secretary:"Board Secretary",board_treasurer:"Board Treasurer",board_member:"Board Member",supervisory_committee:"Supervisory Committee",admin:"System Administrator"};
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -556,8 +563,9 @@ async function load(){
     api("loan_guarantors?select=loan_id,pledged_amount,status,members(full_name)"),
     api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15"),
     api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"),
-    canAssess?api("loan_assessments?select=*"):Promise.resolve([])]);
-  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];render();
+    canAssess?api("loan_assessments?select=*"):Promise.resolve([]),
+    canAssess?api("loan_documents?select=*&order=uploaded_at.desc"):Promise.resolve([])]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];render();
 }
 function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
@@ -721,8 +729,60 @@ function openLoanAssessment(id){
  $("loMemberFacts").innerHTML=[["Member status",m.status||"—"],["Deposits",kes(b.deposits)],["Free deposits",kes(b.free_deposits)],["Existing loan balance",kes(b.loan_outstanding)],["Guarantors accepted",accepted.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
  $("loIdentity").checked=!!(a&&a.identity_verified);$("loIncome").checked=!!(a&&a.income_verified);$("loSavings").checked=!!(a&&a.savings_verified);$("loPurpose").checked=!!(a&&a.purpose_verified);$("loGuarantors").checked=!!(a&&a.guarantors_verified);$("loAffordability").checked=!!(a&&a.affordability_verified);
  $("loRecommendation").value=a?a.recommendation:"recommend";$("loNotes").value=a?a.assessment_notes||"":"";
+ renderLoanDocuments(id);
  $("loAssessmentEditor").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function renderLoanDocuments(loanId){
+ var docs=D.loanDocs.filter(function(d){return d.loan_id===loanId;});
+ $("loDocuments").innerHTML='<table><tr><th>Document</th><th>Uploaded</th><th>Status</th><th>Actions</th></tr>'+
+ (docs.map(function(d){var status=d.verification_status==="verified"?"ok":d.verification_status==="rejected"?"no":"wait";
+  var actions='<button class="btn sm" type="button" data-lo-doc-open="'+d.id+'">Open</button>';
+  if(d.verification_status==="pending")actions+=' <button class="btn sm gold" type="button" data-lo-doc-verify="'+d.id+'">Verify</button><button class="btn sm red" type="button" data-lo-doc-reject="'+d.id+'">Reject</button>';
+  return '<tr><td>'+esc(d.document_type.replace(/_/g," "))+'<br><span class="note">'+esc(d.file_name)+'</span></td><td>'+new Date(d.uploaded_at).toLocaleString("en-KE")+'</td><td><span class="tag '+status+'">'+esc(d.verification_status)+'</span></td><td>'+actions+'</td></tr>';
+ }).join("")||'<tr><td colspan="4" class="note">No supporting documents uploaded for this application.</td></tr>')+'</table>';
+}
+async function uploadLoanDocument(){
+ if(!LO_CURRENT_LOAN){toast("Open a loan application first.");return;}
+ var input=$("loDocFile"),file=input.files&&input.files[0];if(!file){toast("Choose a document to upload.");return;}
+ var allowed=["application/pdf","image/jpeg","image/png"];
+ if(allowed.indexOf(file.type)<0){toast("Only PDF, JPG and PNG files are allowed.");return;}
+ if(file.size>10485760){toast("The file exceeds the 10 MB limit.");return;}
+ var btn=$("loDocUpload");btn.disabled=true;
+ var safeName=file.name.replace(/[^A-Za-z0-9._-]/g,"_"),path=LO_CURRENT_LOAN+"/"+crypto.randomUUID()+"-"+safeName;
+ try{
+  var up=await fetch(URL_+"/storage/v1/object/loan-documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":file.type,"x-upsert":"false"},body:file});
+  var body=await up.json().catch(function(){return {};});if(!up.ok)throw new Error(body.message||body.error||"Document upload failed.");
+  try{
+   await api("loan_documents",{method:"POST",body:{loan_id:LO_CURRENT_LOAN,document_type:$("loDocType").value,storage_path:path,file_name:file.name,mime_type:file.type,file_size:file.size,uploaded_by:S.uid}});
+  }catch(e){
+   await fetch(URL_+"/storage/v1/object/loan-documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+S.a}});
+   throw e;
+  }
+  input.value="";toast("Supporting document uploaded.");await load();renderLoanDocuments(LO_CURRENT_LOAN);
+ }catch(e){toast(e.message);}finally{btn.disabled=false;}
+}
+async function openLoanDocument(id){
+ var d=D.loanDocs.find(function(x){return x.id===id;});if(!d)return;
+ try{
+  var r=await fetch(URL_+"/storage/v1/object/sign/loan-documents/"+d.storage_path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+S.a,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:180})});
+  var j=await r.json();if(!r.ok)throw new Error(j.message||"Could not open document.");
+  var url=j.signedURL||j.signedUrl;if(!url)throw new Error("A secure document link was not returned.");
+  window.open(url.startsWith("http")?url:URL_+url,"_blank","noopener");
+ }catch(e){toast(e.message);}
+}
+async function verifyLoanDocument(id,status){
+ var note=prompt(status==="verified"?"Optional verification note:":"Reason for rejecting this document:");
+ if(status==="rejected"&&!String(note||"").trim()){toast("Enter a reason before rejecting a document.");return;}
+ try{await rpc("verify_loan_document",{p_document:id,p_status:status,p_note:note||null});toast(status==="verified"?"Document marked verified.":"Document rejected.");await load();if(LO_CURRENT_LOAN)renderLoanDocuments(LO_CURRENT_LOAN);}catch(e){toast(e.message);}
+}
+$("loDocUpload").addEventListener("click",uploadLoanDocument);
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.loDocOpen)openLoanDocument(b.dataset.loDocOpen);
+ if(b.dataset.loDocVerify)verifyLoanDocument(b.dataset.loDocVerify,"verified");
+ if(b.dataset.loDocReject)verifyLoanDocument(b.dataset.loDocReject,"rejected");
+});
+
 async function saveLoanAssessment(submit){
  if(!LO_CURRENT_LOAN){toast("Choose an application first.");return;}
  var btn=submit?$("loSubmit"):$("loSaveDraft");btn.disabled=true;
