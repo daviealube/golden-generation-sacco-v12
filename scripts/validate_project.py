@@ -61,9 +61,9 @@ if not errors:
     else:
         for filename in ("index.html", "member-login.html", "staff-login.html", "admin-login.html"):
             content = (ROOT / filename).read_text(encoding="utf-8")
-            for index, match in enumerate(re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", content, re.IGNORECASE), start=1):
+            for index, match in enumerate(re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", content, re.IGNORECASE), start=1):
                 attrs, source = match.group(1), match.group(2)
-                if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE) or not source.strip():
+                if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE) or not source.strip():
                     continue
                 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as temp:
                     temp.write(source)
