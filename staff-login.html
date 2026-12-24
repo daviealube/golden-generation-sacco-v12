@@ -1404,7 +1404,7 @@ function exportAccountantLedger(){
 $("accRefresh").addEventListener("click",loadAccountantWorkspace);
 $("accCsv").addEventListener("click",exportAccountantLedger);
 
-var BT_PERIODS=[],BT_LINES=[],BT_REVIEWS=[],BT_LEDGER=[];
+var BT_PERIODS=[],BT_LINES=[],BT_REVIEWS=[],BT_ACTUALS={};
 function btMoney(n){return "KES "+(Number(n)||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function btDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-KE"):"—";}
 function btRoleControls(){
@@ -1420,7 +1420,7 @@ function btPeriodOptions(){
  $("btPeriodSelect").innerHTML=opts;$("btReviewPeriod").innerHTML=opts;
 }
 function btActual(line,period){
- return BT_LEDGER.filter(function(x){var d=String(x.posted_at||"").slice(0,10);return x.account===line.ledger_account&&d>=period.period_start&&d<=period.period_end;}).reduce(function(a,x){return a+(Number(x.amount)||0);},0);
+ var rows=BT_ACTUALS[period.id]||[],found=rows.find(function(x){return x.ledger_account===line.ledger_account;});return found?Number(found.total_amount)||0:0;
 }
 function btRenderBudgets(){
  var html='<table><tr><th>Period / status</th><th>Budget line</th><th>Ledger account</th><th class="n">Budget (KES)</th><th class="n">Recorded ledger amount (KES)</th><th class="n">Variance (KES)</th><th>Action</th></tr>';
@@ -1442,17 +1442,17 @@ function btRenderStats(){
  var deposits=0,shares=0,outstanding=0,disbursed=0,activeMembers=D.mem.filter(function(m){return m.status==="active"}).length;
  Object.keys(D.bal).forEach(function(id){deposits+=Number(D.bal[id].deposits)||0;shares+=Number(D.bal[id].share_capital)||0;});
  D.loans.forEach(function(l){if(l.status==="disbursed"){disbursed+=Number(l.principal)||0;outstanding+=Number(l.outstanding)||0;}});
- $("treasuryStats").innerHTML=[["Active members",activeMembers],["Member deposits",btMoney(deposits)],["Share capital",btMoney(shares)],["Loans disbursed (principal)",btMoney(disbursed)],["Loan balance outstanding",btMoney(outstanding)],["Ledger records in source",BT_LEDGER.length]].map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
+ $("treasuryStats").innerHTML=[["Active members",activeMembers],["Member deposits",btMoney(deposits)],["Share capital",btMoney(shares)],["Loans disbursed (principal)",btMoney(disbursed)],["Loan balance outstanding",btMoney(outstanding)],["Ledger records in source",Object.keys(BT_ACTUALS).reduce(function(a,k){return a+(BT_ACTUALS[k]||[]).reduce(function(n,x){return n+(Number(x.entry_count)||0);},0);},0)]].map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
 }
 async function loadTreasurerWorkspace(){
  try{
   var r=await Promise.all([
    api("board_budget_periods?select=*&order=period_start.desc"),
    api("board_budget_lines?select=*&order=created_at.asc"),
-   api("board_budget_reviews?select=*&order=created_at.desc"),
-   api("ledger?select=amount,account,kind,posted_at&order=posted_at.desc&limit=5000")
+   api("board_budget_reviews?select=*&order=created_at.desc")
   ]);
-  BT_PERIODS=r[0]||[];BT_LINES=r[1]||[];BT_REVIEWS=r[2]||[];BT_LEDGER=r[3]||[];
+  BT_PERIODS=r[0]||[];BT_LINES=r[1]||[];BT_REVIEWS=r[2]||[];BT_ACTUALS={};
+  await Promise.all(BT_PERIODS.map(async function(p){BT_ACTUALS[p.id]=await rpc("board_budget_actuals",{p_start:p.period_start,p_end:p.period_end});}));
   btPeriodOptions();btRenderBudgets();btRenderReviews();btRenderStats();
  }catch(e){$("btBudgetList").innerHTML='<p class="note">Treasury records could not be loaded: '+esc(e.message)+'</p>';toast("Treasury reports: "+e.message);}
 }
@@ -1477,8 +1477,7 @@ async function btSaveReview(){
 async function btPeriodDecision(id,status){
  var note=status==="returned"?prompt("Reason for returning this budget to the Treasurer:"):null;
  if(status==="returned"&&!String(note||"").trim()){toast("A return reason is required.");return;}
- var patch={status:status,approved_by:S.uid,approved_at:new Date().toISOString()};
- if(note)patch.notes=note;
+ var patch={status:status,decision_by:S.uid,decision_at:new Date().toISOString(),decision_note:note||null};
  await api("board_budget_periods?id=eq."+encodeURIComponent(id),{method:"PATCH",body:patch});
  toast(status==="approved"?"Budget approved by Board Chair.":"Budget returned to the Treasurer.");await loadTreasurerWorkspace();
 }
