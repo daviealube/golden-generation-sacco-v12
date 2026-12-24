@@ -1268,7 +1268,7 @@ function renderRoleWorkspace(){
   }else if(role==="member_services"){
     title="Member Services workspace";intro="Member onboarding, service requests, profile support and member communication.";
     stats=[["Total members",D.mem.length],["Active members",active],["Pending registrations",D.mem.filter(function(m){return m.status==="pending";}).length],["Open service requests",(D.serviceRequests||[]).filter(function(x){return x.status==="open"||x.status==="in_progress";}).length]];
-    actions=[["Member directory","Assist members and maintain service records","mem"],["Service request desk","Manage member enquiries and service requests","rolehome"],["Notifications","Follow up member service reminders","notifications"]];
+    actions=[["Member directory","Assist members and maintain service records","mem"],["Service request desk","Manage member enquiries and service requests","mem"],["Notifications","Follow up member service reminders","notifications"]];
   }else if(role==="recovery_officer"){
     title="Credit Recovery workspace";intro="Portfolio follow-up, arrears monitoring and repayment recovery coordination.";
     var todayDate=new Date().toISOString().slice(0,10);
