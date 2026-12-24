@@ -259,13 +259,19 @@ body.member-on .app{display:none}
 </section>
 
 <section id="mem" class="view">
-  <div data-roles="admin,teller"><h2>Register a new member</h2>
+  <div data-roles="admin,teller,member_services"><h2>Register a new member</h2>
   <div class="card"><div class="form">
     <div><label for="nName">Full name</label><input id="nName"></div>
     <div><label for="nPh">Phone</label><input id="nPh" type="tel" placeholder="0712345678"></div>
     <div><label for="nId">National ID</label><input id="nId" inputmode="numeric"></div>
+    <div><label for="nEmail">Email (optional)</label><input id="nEmail" type="email"></div>
+    <div><label for="nKin">Next of kin</label><input id="nKin"></div>
+    <div><label for="nKinPh">Next of kin phone</label><input id="nKinPh" type="tel"></div>
+    <div><label for="nSalary">Gross salary (KES, optional)</label><input id="nSalary" type="number" min="0"></div>
+    <div><label for="nCheckOff">Check-off member</label><select id="nCheckOff"><option value="false">No</option><option value="true">Yes</option></select></div>
     <div><button class="btn" id="nAdd">Add member</button></div>
-  </div><p class="note">The member stays pending until you confirm the KES 1,000 registration fee.</p></div></div>
+  </div><p class="note">New members remain pending until the authorised registration-fee confirmation is completed. Member Services cannot post fees or activate accounts.</p></div></div>
+  <div data-roles="admin,member_services"><h2>Member service desk</h2><div class="card"><div class="form"><div><label for="msMember">Member</label><select id="msMember"><option value="">Choose member</option></select></div><div><label for="msType">Request type</label><select id="msType"><option value="statement">Account statement</option><option value="account_enquiry">Account enquiry</option><option value="membership_confirmation">Membership confirmation</option><option value="profile_update">Profile update (JSON details)</option><option value="next_of_kin_update">Next-of-kin update (JSON details)</option><option value="other">Other</option></select></div><div><label for="msSubject">Request subject</label><input id="msSubject" placeholder="Briefly describe the request"></div><div><label for="msDetails">Details (profile changes: JSON object)</label><input id="msDetails" placeholder='{"phone":"0712345678"}'></div><div><button class="btn" id="msCreate" type="button">Create service request</button></div></div><p class="note">Profile and next-of-kin changes require administrator approval. This desk cannot post contributions, change balances, approve loans or activate members.</p></div><h2>Service request queue</h2><div class="card scroll" id="msRequests">Loading service requests…</div></div>
   <div data-roles="admin"><h2>Link a member to their login</h2>
   <div class="card"><div class="form">
     <div><label for="lM">Member</label><select id="lM"></select></div>
@@ -538,7 +544,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
 var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_credit:"Board Credit Committee",teller:"Teller",accountant:"Accountant",member_services:"Member Services Officer",recovery_officer:"Credit Recovery Officer",compliance_officer:"Compliance & Risk Officer",internal_auditor:"Internal Auditor",ict_officer:"ICT Officer",hr_admin:"HR & Administration Officer",procurement_officer:"Procurement Officer",ceo:"Chief Executive Officer",board_chair:"Board Chairperson",board_secretary:"Board Secretary",board_treasurer:"Board Treasurer",board_member:"Board Member",supervisory_committee:"Supervisory Committee",admin:"System Administrator"};
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -578,8 +584,9 @@ async function load(){
     api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15"),
     api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"),
     canAssess?api("loan_assessments?select=*"):Promise.resolve([]),
-    canAssess?api("loan_documents?select=*&order=uploaded_at.desc"):Promise.resolve([])]);
-  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];render();
+    canAssess?api("loan_documents?select=*&order=uploaded_at.desc"):Promise.resolve([]),
+    ["admin","member_services","ceo","internal_auditor"].indexOf(role)>-1?api("member_service_requests?select=id,member_id,request_type,subject,details,status,created_at,created_by,resolution_note,members(full_name,member_no)&order=created_at.desc&limit=100"):Promise.resolve([])]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];render();
 }
 function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
@@ -637,7 +644,13 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  renderRoleWorkspace();
+  renderRoleWorkspace();renderMemberServices();
+}
+function renderMemberServices(){
+ if(!$("msRequests"))return;
+ $("msMember").innerHTML='<option value="">Choose member</option>'+D.mem.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
+ var rows=D.serviceRequests||[];
+ $("msRequests").innerHTML='<table><tr><th>Created</th><th>Member</th><th>Request</th><th>Status</th><th>Details</th><th>Actions</th></tr>'+rows.map(function(r){var m=r.members||{},details=r.details&&Object.keys(r.details).length?JSON.stringify(r.details):"—";var actions=(r.status==="open"?'<button class="btn sm" data-ms-id="'+esc(r.id)+'" data-ms-status="in_progress">Start</button> ':"")+(r.status!=="resolved"&&r.status!=="rejected"?'<button class="btn sm gold" data-ms-id="'+esc(r.id)+'" data-ms-status="resolved">Resolve</button> <button class="btn sm red" data-ms-id="'+esc(r.id)+'" data-ms-status="rejected">Reject</button>':"");return '<tr><td>'+new Date(r.created_at).toLocaleString("en-KE")+'</td><td>'+esc(m.full_name)+'<br><small>'+esc(m.member_no)+'</small></td><td>'+esc(r.subject)+'<br><small>'+esc(r.request_type.replace(/_/g," "))+'</small></td><td><span class="tag '+(r.status==="resolved"?"ok":r.status==="rejected"?"no":"wait")+'">'+esc(r.status)+'</span></td><td>'+esc(details)+'</td><td>'+actions+'</td></tr>'}).join("")||'<tr><td colspan="6" class="note">No member service requests yet.</td></tr>'+'</table>';
 }
 function renderRoleWorkspace(){
   if(!$("roleHomeStats"))return;
@@ -666,7 +679,7 @@ function renderRoleWorkspace(){
     actions=[["Loan application pipeline","Track and prepare applications for credit assessment","loa"],["Member eligibility checks","Review member profiles and savings history","mem"],["Credit review activity","Open your daily work queue","activity"]];
   }else if(role==="member_services"){
     title="Member Services workspace";intro="Member onboarding, service requests, profile support and member communication.";
-    stats=[["Total members",D.mem.length],["Active members",active],["Pending registrations",D.mem.filter(function(m){return m.status==="pending";}).length],["Recent service transactions",D.led.length]];
+    stats=[["Total members",D.mem.length],["Active members",active],["Pending registrations",D.mem.filter(function(m){return m.status==="pending";}).length],["Open service requests",(D.serviceRequests||[]).filter(function(x){return x.status==="open"||x.status==="in_progress";}).length]];
     actions=[["Member directory","Assist members and maintain service records","mem"],["Member activity","Review recent member account activity","activity"],["Notifications","Follow up member service reminders","notifications"]];
   }else if(role==="recovery_officer"){
     title="Credit Recovery workspace";intro="Portfolio follow-up, arrears monitoring and repayment recovery coordination.";
@@ -902,9 +915,11 @@ document.addEventListener("click",function(e){
 $("q").addEventListener("input",render);
 $("nAdd").addEventListener("click",function(){
   var n=$("nName").value.trim(),p=$("nPh").value.trim(),i=$("nId").value.trim();
-  if(!n||!p||!i){toast("Fill in name, phone and national ID.");return}
-  act($("nAdd"),function(){return rpc("register_member",{p_name:n,p_phone:p,p_national_id:i}).then(function(){$("nName").value=$("nPh").value=$("nId").value=""})},"Member added as pending.");
+  if(!n||!p||!i){toast("Fill in name, phone and National ID.");return}
+  act($("nAdd"),function(){return rpc("register_member",{p_name:n,p_phone:p,p_national_id:i,p_email:$("nEmail").value.trim()||null,p_kin_name:$("nKin").value.trim()||null,p_kin_phone:$("nKinPh").value.trim()||null,p_check_off:$("nCheckOff").value==="true",p_salary:$("nSalary").value?Number($("nSalary").value):null}).then(function(){["nName","nPh","nId","nEmail","nKin","nKinPh","nSalary"].forEach(function(id){$(id).value=""});$("nCheckOff").value="false"})},"Member added as pending.");
 });
+$("msCreate").addEventListener("click",function(){var member=$("msMember").value,type=$("msType").value,subject=$("msSubject").value.trim(),raw=$("msDetails").value.trim(),details={};if(!member||!subject){toast("Choose a member and enter the request subject.");return}if(raw){try{details=JSON.parse(raw);if(!details||typeof details!=="object"||Array.isArray(details))throw new Error();}catch(e){toast("Enter valid JSON details, or leave the details field blank.");return}}act($("msCreate"),function(){return rpc("submit_member_service_request",{p_member:member,p_type:type,p_subject:subject,p_details:details}).then(function(){$("msSubject").value=$("msDetails").value=""})},"Member service request created.");});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-ms-status]");if(!b)return;var id=b.dataset.msId,status=b.dataset.msStatus,note=prompt("Add a processing note (optional):")||"";act(b,function(){return rpc("resolve_member_service_request",{p_request:id,p_status:status,p_note:note})},"Service request updated.");});
 $("lGo").addEventListener("click",function(){
   var m=$("lM").value,mm=D.mem.find(function(x){return x.id===m}),em=toEmail($("lE").value.trim()||(mm&&mm.national_id));if(!m||!mm){toast("Choose a member.");return}
   act($("lGo"),function(){return rpc("link_member_login",{p_member:m,p_email:em}).then(function(){$("lE").value=""})},"Login linked.");
