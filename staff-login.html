@@ -581,6 +581,7 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
+  renderRoleWorkspace();
 }
 function renderRoleWorkspace(){
   if(!$("roleHomeStats"))return;
@@ -632,7 +633,6 @@ async function loadAccountantWorkspace(){
 function exportAccountantLedger(){
   if(!ACC_LEDGER.length){toast("There are no ledger records to export.");return;}
   dlCsv([["Date","Member","Member number","Account","Transaction","M-Pesa receipt","Amount KES"]].concat(ACC_LEDGER.map(function(x){return [x.posted_at,x.members&&x.members.full_name,x.members&&x.members.member_no,acctName(x.account),x.kind,x.mpesa_receipt,x.amount];})),"ggs-accountant-ledger.csv");
-  renderRoleWorkspace();
 }
 $("accRefresh").addEventListener("click",loadAccountantWorkspace);
 $("accCsv").addEventListener("click",exportAccountantLedger);
