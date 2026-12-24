@@ -999,7 +999,7 @@ async function start(){
   if(s.length){
     if(loginMode==="member"){logout();throw new Error("This is a staff account. Please use the Staff or Administrator portal.");}
     if(PORTAL==="admin"&&s[0].role!=="admin"){logout();throw new Error("This account is not an administrator. Please use the Staff portal.");}
-    if(PORTAL==="staff"&&s[0].role==="admin"){logout();throw new Error("Administrators sign in through the Administrator portal.");}
+    if(PORTAL==="staff"&&s[0].role==="admin"){window.location.replace("admin-login.html?dashboard=1");return;}
     document.body.classList.remove("member-on");
     role=s[0].role;$("who").textContent=s[0].full_name+" · "+(ROLES[role]||"Staff");
     document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
