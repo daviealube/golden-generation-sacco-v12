@@ -1369,7 +1369,7 @@ function renderRoleWorkspace(){
   $("roleHomeTitle").textContent=title;$("roleHomeIntro").textContent=intro;
   $("roleHomeStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
   $("roleHomeActions").innerHTML=actions.map(function(x){return '<button type="button" class="dash-action" onclick="tab(\''+x[2]+'\')"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></button>';}).join("");
-  $("roleHomeRecent").innerHTML=["admin","ceo","teller","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"].includes(role)?ledTable():'<p class="note">Your role-specific work records are shown in the authorised modules above. Financial transaction details are not loaded into this workspace.</p>';
+  $("roleHomeRecent").innerHTML=["admin","ceo","teller","compliance_officer","internal_auditor","board_chair"].includes(role)?ledTable():'<p class="note">Your role-specific work records are shown in the authorised modules above. Financial transaction details are not loaded into this workspace.</p>';
   renderLoansOfficer();
   renderCEOExecutiveDesk();
 }
