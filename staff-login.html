@@ -295,6 +295,31 @@ body.member-on .app{display:none}
 </section>
 
 <section id="loa" class="view">
+  <div id="loansOfficerPanel" data-roles="loans_officer">
+    <div class="section-head"><div><div class="eyebrow">CREDIT ORIGINATION</div><h2 style="margin:5px 0 0;font-size:22px">Loans Officer — Application Assessment</h2><p class="note">Review member eligibility, supporting checks and guarantors. Your submission is a recommendation only; the Credit Officer or Board makes the final decision.</p></div><button class="btn gold" type="button" id="loRefresh">Refresh queue</button></div>
+    <div class="stats" id="loQueueStats"></div>
+    <h2>Applications awaiting assessment</h2><div id="loQueue"></div>
+    <div class="card" id="loAssessmentEditor" style="display:none">
+      <div class="section-head"><div><div class="eyebrow">ASSESSMENT FORM</div><h2 style="margin:5px 0 0" id="loEditTitle">Loan assessment</h2><p class="note" id="loEditMeta"></p></div><button class="btn sm" type="button" id="loClose">Close</button></div>
+      <div class="stats" id="loMemberFacts"></div>
+      <h2>Verification checklist</h2>
+      <div class="form">
+        <div><label><input id="loIdentity" type="checkbox" style="width:auto;min-height:0"> Identity and member details verified</label></div>
+        <div><label><input id="loIncome" type="checkbox" style="width:auto;min-height:0"> Income / employment evidence verified</label></div>
+        <div><label><input id="loSavings" type="checkbox" style="width:auto;min-height:0"> Savings history and loan eligibility checked</label></div>
+        <div><label><input id="loPurpose" type="checkbox" style="width:auto;min-height:0"> Loan purpose and supporting documents checked</label></div>
+        <div><label><input id="loGuarantors" type="checkbox" style="width:auto;min-height:0"> Guarantors / security verified where required</label></div>
+        <div><label><input id="loAffordability" type="checkbox" style="width:auto;min-height:0"> Repayment affordability assessed</label></div>
+      </div>
+      <label for="loRecommendation">Recommendation to Credit</label>
+      <select id="loRecommendation"><option value="recommend">Recommend for credit review</option><option value="decline">Recommend decline</option><option value="refer_board">Refer to Board Credit Committee</option></select>
+      <label for="loNotes">Assessment notes and findings</label>
+      <textarea id="loNotes" rows="4" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)" placeholder="Record findings, missing documents, repayment capacity and any risks."></textarea>
+      <p class="note">Submitting locks this assessment and forwards it to the next authorised decision-maker. All required checks and notes must be completed.</p>
+      <div class="acts"><button class="btn" type="button" id="loSaveDraft">Save draft</button><button class="btn gold" type="button" id="loSubmit">Submit assessment</button></div>
+    </div>
+    <h2>Submitted assessments</h2><div id="loSubmitted"></div>
+  </div>
   <div data-roles="admin,teller"><h2>Record a loan repayment</h2>
   <div class="card"><div class="form">
     <div><label for="rL">Loan</label><select id="rL"></select></div>
@@ -492,7 +517,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
 var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_credit:"Board Credit Committee",teller:"Teller",accountant:"Accountant",member_services:"Member Services Officer",recovery_officer:"Credit Recovery Officer",compliance_officer:"Compliance & Risk Officer",internal_auditor:"Internal Auditor",ict_officer:"ICT Officer",hr_admin:"HR & Administration Officer",procurement_officer:"Procurement Officer",ceo:"Chief Executive Officer",board_chair:"Board Chairperson",board_secretary:"Board Secretary",board_treasurer:"Board Treasurer",board_member:"Board Member",supervisory_committee:"Supervisory Committee",admin:"System Administrator"};
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -523,13 +548,16 @@ function tab(id){
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin()})});
 
 async function load(){
+  var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
   var r=await Promise.all([
     api("members?select=id,member_no,full_name,phone,national_id,status,auth_user_id&order=member_no"),
     api("member_balances?select=*"),
-    api("loans?select=*,members(full_name,member_no),loan_products(name)&order=requested_at.desc"),
+    api("loans?select=*,members(full_name,member_no),loan_products(name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months)&order=requested_at.desc"),
     api("loan_guarantors?select=loan_id,pledged_amount,status,members(full_name)"),
-    api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15")]);
-  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];render();
+    api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15"),
+    api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"),
+    canAssess?api("loan_assessments?select=*"):Promise.resolve([])]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];render();
 }
 function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
@@ -661,7 +689,56 @@ function renderRoleWorkspace(){
   $("roleHomeStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
   $("roleHomeActions").innerHTML=actions.map(function(x){return '<button type="button" class="dash-action" onclick="tab(\''+x[2]+'\')"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></button>';}).join("");
   $("roleHomeRecent").innerHTML=ledTable();
+  renderLoansOfficer();
 }
+var LO_CURRENT_LOAN=null;
+function loanAssessmentById(id){return D.assessments.find(function(a){return a.loan_id===id})||null}
+function renderLoansOfficer(){
+ if(role!=="loans_officer")return;
+ var queue=D.loans.filter(function(l){return ["guarantors_pending","under_review","board_review"].indexOf(l.status)>-1;});
+ var submitted=D.assessments.filter(function(a){return a.assessment_status==="submitted";});
+ var drafts=D.assessments.filter(function(a){return a.assessment_status==="draft";});
+ $("loQueueStats").innerHTML=[["Applications to assess",queue.filter(function(l){return !loanAssessmentById(l.id)||loanAssessmentById(l.id).assessment_status!=="submitted"}).length],["Draft assessments",drafts.length],["Submitted to Credit",submitted.length],["Board referrals",D.loans.filter(function(l){return l.status==="board_review";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+x[1]+'</b></div>';}).join("");
+ $("loQueue").innerHTML=queue.map(function(l){
+   var a=loanAssessmentById(l.id),m=l.members||{},p=l.loan_products||{},b=D.bal[m.id]||{},g=D.gs.filter(function(x){return x.loan_id===l.id;}),accepted=g.filter(function(x){return x.status==="accepted";}).length;
+   var status=a?(a.assessment_status==="submitted"?"Submitted to Credit":"Draft saved"):"Not started";
+   var action=a&&a.assessment_status==="submitted"?' <span class="tag ok">Assessment submitted</span>':'<button class="btn sm" type="button" data-lo-open="'+l.id+'">'+(a?"Continue assessment":"Assess application")+'</button>';
+   return '<div class="card"><div class="loan"><div><h3>'+esc(m.full_name||"Member")+' · '+esc(m.member_no||"")+'</h3><p>'+esc(p.name||l.product_code)+' · '+kes(l.principal)+' · '+l.months+' months · '+esc(l.status.replace(/_/g," "))+'</p><p>Deposits '+kes(b.deposits)+' · Outstanding '+kes(b.loan_outstanding)+' · Guarantors accepted '+accepted+(p.needs_guarantors?" (required)":"")+'</p><p class="note">Assessment: '+esc(status)+(a&&a.recommendation?" · Recommendation: "+esc(a.recommendation.replace(/_/g," ")):"")+'</p></div><div class="acts">'+action+'</div></div></div>';
+ }).join("")||'<div class="card note">There are no loan applications awaiting Loans Officer assessment.</div>';
+ $("loSubmitted").innerHTML=submitted.map(function(a){
+   var l=D.loans.find(function(x){return x.id===a.loan_id;})||{},m=l.members||{};
+   return '<div class="card loan"><div><h3>'+esc(m.full_name||"Member")+' · '+esc(m.member_no||"")+'</h3><p>'+kes(l.principal)+' · '+esc(a.recommendation.replace(/_/g," "))+' · Submitted '+new Date(a.submitted_at).toLocaleString("en-KE")+'</p></div><span class="tag ok">With Credit</span></div>';
+ }).join("")||'<div class="card note">No assessments have been submitted yet.</div>';
+}
+function openLoanAssessment(id){
+ var l=D.loans.find(function(x){return x.id===id;});if(!l)return;
+ var a=loanAssessmentById(id);if(a&&a.assessment_status==="submitted"){toast("This assessment has already been submitted.");return;}
+ LO_CURRENT_LOAN=id;
+ var m=l.members||{},p=l.loan_products||{},b=D.bal[m.id]||{},g=D.gs.filter(function(x){return x.loan_id===id;}),accepted=g.filter(function(x){return x.status==="accepted";});
+ $("loAssessmentEditor").style.display="block";
+ $("loEditTitle").textContent=(m.full_name||"Member")+" — "+(p.name||l.product_code);
+ $("loEditMeta").textContent=(m.member_no||"")+" · "+kes(l.principal)+" · "+l.months+" months · "+l.status.replace(/_/g," ");
+ $("loMemberFacts").innerHTML=[["Member status",m.status||"—"],["Deposits",kes(b.deposits)],["Free deposits",kes(b.free_deposits)],["Existing loan balance",kes(b.loan_outstanding)],["Guarantors accepted",accepted.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ $("loIdentity").checked=!!(a&&a.identity_verified);$("loIncome").checked=!!(a&&a.income_verified);$("loSavings").checked=!!(a&&a.savings_verified);$("loPurpose").checked=!!(a&&a.purpose_verified);$("loGuarantors").checked=!!(a&&a.guarantors_verified);$("loAffordability").checked=!!(a&&a.affordability_verified);
+ $("loRecommendation").value=a?a.recommendation:"recommend";$("loNotes").value=a?a.assessment_notes||"":"";
+ $("loAssessmentEditor").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveLoanAssessment(submit){
+ if(!LO_CURRENT_LOAN){toast("Choose an application first.");return;}
+ var btn=submit?$("loSubmit"):$("loSaveDraft");btn.disabled=true;
+ var checks={identity:$("loIdentity").checked,income:$("loIncome").checked,savings:$("loSavings").checked,purpose:$("loPurpose").checked,guarantors:$("loGuarantors").checked,affordability:$("loAffordability").checked};
+ try{
+  await rpc("save_loan_assessment",{p_loan:LO_CURRENT_LOAN,p_recommendation:$("loRecommendation").value,p_notes:$("loNotes").value,p_checks:checks,p_submit:submit});
+  toast(submit?"Assessment submitted to the Credit team.":"Assessment draft saved.");
+  $("loAssessmentEditor").style.display="none";LO_CURRENT_LOAN=null;await load();
+ }catch(e){toast(e.message);}finally{btn.disabled=false;}
+}
+$("loRefresh").addEventListener("click",load);
+$("loClose").addEventListener("click",function(){LO_CURRENT_LOAN=null;$("loAssessmentEditor").style.display="none";});
+$("loSaveDraft").addEventListener("click",function(){saveLoanAssessment(false);});
+$("loSubmit").addEventListener("click",function(){if(confirm("Submit this assessment to the Credit team? You will not be able to edit it afterwards."))saveLoanAssessment(true);});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-lo-open]");if(b)openLoanAssessment(b.dataset.loOpen);});
+
 var ACC_LEDGER=[];
 function accountantStats(){
   var deposits=0,shares=0,outstanding=0,disbursed=0;
