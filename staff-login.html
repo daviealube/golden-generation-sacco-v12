@@ -922,13 +922,19 @@ document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener
 
 async function load(){
   var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
+  var memberReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","compliance_officer","internal_auditor","board_chair"];
+  var balanceReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","accountant","recovery_officer","compliance_officer","internal_auditor","board_chair","board_treasurer"];
+  var loanReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","accountant","recovery_officer","compliance_officer","internal_auditor","board_chair","board_treasurer"];
+  var guarantorReaders=["admin","ceo","loans_officer","credit_officer","board_credit","recovery_officer","compliance_officer","internal_auditor","board_chair"];
+  var ledgerReaders=["admin","ceo","teller","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
+  var productReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit"];
   var r=await Promise.all([
-    api("members?select=id,member_no,full_name,phone,national_id,status,auth_user_id&order=member_no"),
-    api("member_balances?select=*"),
-    api("loans?select=*,members(full_name,member_no),loan_products(name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months)&order=requested_at.desc"),
-    api("loan_guarantors?select=loan_id,pledged_amount,status,members(full_name)"),
-    api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15"),
-    api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"),
+    memberReaders.includes(role)?api("members?select=id,member_no,full_name,phone,national_id,status,auth_user_id&order=member_no"):Promise.resolve([]),
+    balanceReaders.includes(role)?api("member_balances?select=*"):Promise.resolve([]),
+    loanReaders.includes(role)?api("loans?select=*,members(full_name,member_no),loan_products(name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months)&order=requested_at.desc"):Promise.resolve([]),
+    guarantorReaders.includes(role)?api("loan_guarantors?select=loan_id,pledged_amount,status,members(full_name)"):Promise.resolve([]),
+    ledgerReaders.includes(role)?api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15"):Promise.resolve([]),
+    productReaders.includes(role)?api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"):Promise.resolve([]),
     canAssess?api("loan_assessments?select=*"):Promise.resolve([]),
     canAssess?api("loan_documents?select=*&order=uploaded_at.desc"):Promise.resolve([]),
     ["admin","member_services","ceo","internal_auditor"].indexOf(role)>-1?api("member_service_requests?select=id,member_id,request_type,subject,details,status,created_at,created_by,resolution_note,members(full_name,member_no)&order=created_at.desc&limit=100"):Promise.resolve([]),
