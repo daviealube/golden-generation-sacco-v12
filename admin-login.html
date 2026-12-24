@@ -876,7 +876,7 @@ function memberExtras(){
   renderGuarReq();loadProducts();
 }
 
-function logout(){S=null;try{sessionStorage.removeItem("ggs")}catch(e){}document.body.classList.remove("app-on","member-on")}
+function logout(){S=null;try{sessionStorage.removeItem("ggs")}catch(e){}document.body.classList.remove("app-on","member-on");window.location.replace("staff-login.html")}
 
 async function loadStaffAdmin(){
   var box=$("staffAdminList"),auditBox=$("staffAuditList");
@@ -994,9 +994,13 @@ $("uGo").addEventListener("click",async function(){
 $("uP").addEventListener("keydown",function(e){if(e.key==="Enter")$("uGo").click()});
 $("out").addEventListener("click",logout);
 $("memberOut").addEventListener("click",logout);
-(function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
-chooseLoginMode("staff");
-$("loginHeading").textContent="Administrator sign in";$("loginDescription").textContent="Restricted to SACCO administrators.";$("uE").placeholder="GGS-A001";
+(function(){
+  try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}
+  if(!S){window.location.replace("staff-login.html");return;}
+  loginMode="staff";
+  document.body.classList.add("app-on");
+  start().catch(function(){logout()});
+})();
 </script>
 </div>
 </body>
