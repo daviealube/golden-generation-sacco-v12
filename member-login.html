@@ -286,7 +286,8 @@ body.member-on .app{display:none}
       <button data-mt="mdiv">Dividends</button>
       <button data-mt="mstatement">Statements</button>
       <button data-mt="mpayment">Make payment</button>
-      <button data-mt="mpublications">Notices & learning</button>\n      <button data-mt="mprofile">My profile</button>
+      <button data-mt="mpublications">Notices & learning</button>
+      <button data-mt="mcomplaints">Feedback & complaints</button>\n      <button data-mt="mprofile">My profile</button>
     </nav>
     <section id="mhome" class="member-view on">
       <section class="wb" aria-label="Welcome">
@@ -383,6 +384,30 @@ body.member-on .app{display:none}
       </div>
     </section>
     <section id="mpublications" class="member-view"><h2>Member notices & publications</h2><p class="note">Official updates, member education, annual reports, AGM invitations and published SACCO documents.</p><div id="memberPublicationCards"><p class="note">Loading publications…</p></div></section>
+
+    <section id="mcomplaints" class="member-view">
+      <h2>Feedback, complaints & appeals</h2>
+      <p class="note">Raise a concern securely and keep the tracking number for follow-up. Your complaint is visible to you and authorised SACCO officers only.</p>
+      <div class="card">
+        <h3>Submit a complaint</h3>
+        <div class="form">
+          <div><label for="mComplaintType">Category</label><select id="mComplaintType"><option value="service">Service</option><option value="staff_conduct">Staff conduct</option><option value="loan">Loan</option><option value="savings">Savings</option><option value="transactions">Transactions</option><option value="privacy">Privacy</option><option value="governance">Governance</option><option value="other">Other</option></select></div>
+          <div><label for="mComplaintSeverity">Priority</label><select id="mComplaintSeverity"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+          <div style="grid-column:1/-1"><label for="mComplaintSubject">Subject</label><input id="mComplaintSubject" maxlength="180"></div>
+          <div style="grid-column:1/-1"><label for="mComplaintDescription">Describe your concern</label><textarea id="mComplaintDescription" rows="4" maxlength="10000"></textarea></div>
+          <div><button class="btn gold" type="button" id="mComplaintSubmit">Submit complaint</button></div>
+        </div>
+        <p class="note">Response targets: urgent 2 days, high 5 days, normal 10 days. These are calendar-day targets.</p>
+      </div>
+      <h3>My complaints</h3><div id="mComplaintList"><p class="note">Loading your complaints…</p></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Appeal a resolved complaint</h3>
+        <p class="note">If you disagree with a resolution or closure, submit an appeal for independent review.</p>
+        <div class="form"><div><label for="mAppealCase">Complaint tracking number</label><select id="mAppealCase"><option value="">No eligible complaint</option></select></div><div style="grid-column:1/-1"><label for="mAppealReason">Why are you appealing?</label><textarea id="mAppealReason" rows="3" maxlength="5000"></textarea></div><div><button class="btn" type="button" id="mAppealSubmit">Submit appeal</button></div></div>
+      </div>
+      <h3>My appeals</h3><div id="mAppealList"><p class="note">Loading your appeals…</p></div>
+    </section>
+
     <section id="mprofile" class="member-view">
       <h2>My profile</h2>
       <div class="card">
@@ -1041,5 +1066,44 @@ document.querySelectorAll("#memberNav button").forEach(function(b){b.addEventLis
 })});
 </script>
 </div>
+
+<script>
+var memberComplaintRows=[],memberAppealRows=[];
+async function loadMemberComplaints(m){
+ var host=$("mComplaintList");if(host)host.innerHTML='<p class="note">Loading your complaints…</p>';
+ try{
+  var id=encodeURIComponent(m.id);
+  var r=await Promise.all([
+   api("complaint_cases?select=id,complaint_no,complaint_type,subject,description,severity,status,due_at,resolution,created_at,updated_at&member_id=eq."+id+"&order=created_at.desc"),
+   api("complaint_appeals?select=id,appeal_no,complaint_id,appeal_reason,status,decision_note,created_at&member_id=eq."+id+"&order=created_at.desc")
+  ]);
+  memberComplaintRows=r[0]||[];memberAppealRows=r[1]||[];renderMemberComplaints();
+ }catch(e){if(host)host.innerHTML='<p class="note">Your complaint register is temporarily unavailable. Please try again later.</p>';console.warn("Member complaint register unavailable",e);}
+}
+function renderMemberComplaints(){
+ var rows=memberComplaintRows||[],appeals=memberAppealRows||[];
+ $("mComplaintList").innerHTML=rows.length?rows.map(c=>'<article class="card" style="margin:10px 0"><div class="eyebrow">'+esc(c.complaint_no)+' · '+esc(c.complaint_type.replace(/_/g," "))+'</div><h3>'+esc(c.subject)+'</h3><p>'+esc(c.description)+'</p><p><b>Status:</b> '+esc(c.status.replace(/_/g," "))+' · <b>Priority:</b> '+esc(c.severity)+' · <b>Response target:</b> '+new Date(c.due_at).toLocaleDateString("en-KE")+'</p>'+(c.resolution?'<p><b>Response:</b> '+esc(c.resolution)+'</p>':'<p class="note">The SACCO is reviewing your complaint.</p>')+'</article>').join(""):'<div class="card note">You have not submitted any complaints.</div>';
+ var eligible=rows.filter(c=>["resolved","closed"].includes(c.status)&&!appeals.some(a=>a.complaint_id===c.id));
+ var select=$("mAppealCase"),old=select.value;select.innerHTML=eligible.length?'<option value="">Select complaint</option>'+eligible.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.complaint_no)+' · '+esc(c.subject)+'</option>').join(""):'<option value="">No eligible complaint</option>';if(eligible.some(c=>c.id===old))select.value=old;
+ $("mAppealList").innerHTML=appeals.length?'<table><tr><th>Appeal number</th><th>Complaint</th><th>Status</th><th>Decision</th></tr>'+appeals.map(a=>'<tr><td>'+esc(a.appeal_no)+'</td><td>'+esc((rows.find(c=>c.id===a.complaint_id)||{}).complaint_no||"")+'</td><td>'+esc(a.status.replace(/_/g," "))+'</td><td>'+esc(a.decision_note||"Awaiting independent review")+'</td></tr>').join("")+'</table>':'<div class="card note">You have not submitted any appeals.</div>';
+}
+(function(){
+ $("mComplaintSubmit")?.addEventListener("click",async function(){
+  if(!memberRecord){toast("Please sign in again.");return;}
+  var subject=$("mComplaintSubject").value.trim(),description=$("mComplaintDescription").value.trim();
+  if(subject.length<5||description.length<20){toast("Enter a subject and describe your concern in at least 20 characters.");return;}
+  var b=$("mComplaintSubmit");b.disabled=true;
+  try{await api("complaint_cases",{method:"POST",body:{member_id:memberRecord.id,submitted_by:S.uid,complaint_type:$("mComplaintType").value,subject:subject,description:description,severity:$("mComplaintSeverity").value}});$("mComplaintSubject").value=$("mComplaintDescription").value="";toast("Your complaint has been submitted. A tracking number is now available in My complaints.");await loadMemberComplaints(memberRecord);}catch(e){toast(e.message);}b.disabled=false;
+ });
+ $("mAppealSubmit")?.addEventListener("click",async function(){
+  if(!memberRecord){toast("Please sign in again.");return;}
+  var complaint=$("mAppealCase").value,reason=$("mAppealReason").value.trim();
+  if(!complaint||reason.length<20){toast("Select an eligible complaint and explain your appeal in at least 20 characters.");return;}
+  var b=$("mAppealSubmit");b.disabled=true;
+  try{await api("complaint_appeals",{method:"POST",body:{complaint_id:complaint,member_id:memberRecord.id,appeal_reason:reason,created_by:S.uid}});$("mAppealReason").value="";toast("Your appeal has been submitted for independent review.");await loadMemberComplaints(memberRecord);}catch(e){toast(e.message);}b.disabled=false;
+ });
+})();
+</script>
+
 </body>
 </html>
