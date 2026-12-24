@@ -373,8 +373,8 @@ body.member-on .app{display:none}
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
   <div class="card" id="supervisoryDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px">
-   <div class="section-head"><div><div class="eyebrow">INDEPENDENT GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Supervisory Committee Oversight & Inspection</h2><p class="note">Independent reviews, factual findings, management responses and verification of corrective action. Operational management cannot edit or close committee findings.</p></div><button class="btn gold" id="supRefresh" type="button">Refresh oversight</button></div>
-   <div class="stats" id="supStats"></div>
+   <div class="section-head" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"><div><div class="eyebrow">INDEPENDENT GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Supervisory Committee Oversight & Inspection</h2><p class="note">Independent reviews, factual findings, management responses and verification of corrective action. Operational management cannot edit or close committee findings.</p></div><button class="btn gold" id="supRefresh" type="button">Refresh oversight</button></div>
+   <div class="stats" id="supStats" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
    <div data-roles="supervisory_committee">
     <h3>Plan an inspection / supervisory review</h3><div class="form">
      <div><label for="supReviewTitle">Review title</label><input id="supReviewTitle" maxlength="180" placeholder="Quarterly member protection inspection"></div>
@@ -405,8 +405,8 @@ body.member-on .app{display:none}
      <div><button class="btn" id="supFindingSave" type="button">Record inspection finding</button></div>
     </div>
    </div>
-   <h3>Supervisory reviews register</h3><div class="card scroll" id="supReviewList"></div>
-   <h3>Inspection findings and corrective action status</h3><div class="card scroll" id="supFindingList"></div>
+   <h3 data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee">Supervisory reviews register</h3><div class="card scroll" id="supReviewList" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
+   <h3 data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee">Inspection findings and corrective action status</h3><div class="card scroll" id="supFindingList" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
    <div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
     <h3>Management response to committee finding</h3><p class="note">Department officers submit explanations and corrective action plans. The Supervisory Committee independently verifies closure.</p>
     <div class="form">
