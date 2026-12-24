@@ -409,6 +409,40 @@ body.member-on .app{display:none}
    <h3>Investigation register</h3><div class="card scroll" id="ciList"></div>
    <h3>Compliance audit trail</h3><div class="card scroll" id="caList"></div>
   </div>
+  <div class="card" id="ictDesk" data-roles="ict_officer,admin,ceo,internal_auditor" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">TECHNOLOGY OPERATIONS</div><h2 style="margin:5px 0">ICT & Systems Desk</h2><p class="note">Manage support requests, ICT assets, system incidents, maintenance and backup activity. CEO and Internal Audit have read-only oversight.</p></div><button class="btn gold" type="button" id="ictRefresh">Refresh ICT desk</button></div>
+   <div class="stats" id="ictStats"></div>
+   <div data-roles="ict_officer,admin">
+    <h3>Log an IT support request</h3><div class="form">
+     <div><label for="itTitle">Issue title</label><input id="itTitle" maxlength="180" placeholder="Describe the technical issue"></div>
+     <div><label for="itCategory">Category</label><select id="itCategory"><option value="hardware">Hardware</option><option value="software">Software</option><option value="network">Network / Internet</option><option value="access">User access</option><option value="email">Email</option><option value="security">Security</option><option value="other">Other</option></select></div>
+     <div><label for="itPriority">Priority</label><select id="itPriority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+     <div><label for="itRequester">Requester / department</label><input id="itRequester" placeholder="Staff name or department"></div>
+     <div><label for="itAssignee">Assigned technician</label><input id="itAssignee" placeholder="ICT officer"></div>
+     <div><label for="itDescription">Issue details</label><input id="itDescription" placeholder="Describe symptoms and impact"></div>
+     <div><button class="btn" id="itCreate" type="button">Create ticket</button></div>
+    </div>
+    <h3>Register ICT equipment / software</h3><div class="form">
+     <div><label for="iaTag">Asset tag</label><input id="iaTag" placeholder="GGS-ICT-001"></div><div><label for="iaName">Asset name</label><input id="iaName" placeholder="Office laptop"></div>
+     <div><label for="iaType">Asset type</label><select id="iaType"><option value="computer">Computer</option><option value="printer">Printer</option><option value="network">Network equipment</option><option value="mobile">Mobile device</option><option value="server">Server</option><option value="software">Software</option><option value="other">Other</option></select></div>
+     <div><label for="iaSerial">Serial / licence reference</label><input id="iaSerial"></div><div><label for="iaAssigned">Assigned to</label><input id="iaAssigned"></div><div><label for="iaDepartment">Department</label><input id="iaDepartment"></div>
+     <div><label for="iaLocation">Location</label><input id="iaLocation"></div><div><label for="iaCondition">Condition</label><select id="iaCondition"><option value="new">New</option><option value="good" selected>Good</option><option value="fair">Fair</option><option value="poor">Poor</option><option value="damaged">Damaged</option><option value="retired">Retired</option></select></div>
+     <div><label for="iaAcquired">Date acquired</label><input id="iaAcquired" type="date"></div><div><label for="iaWarranty">Warranty expiry</label><input id="iaWarranty" type="date"></div><div><label for="iaNotes">Notes</label><input id="iaNotes"></div>
+     <div><button class="btn" id="iaAssetCreate" type="button">Save asset</button></div>
+    </div>
+    <h3>Record system event, security incident or backup activity</h3><div class="form">
+     <div><label for="ieType">Event type</label><select id="ieType"><option value="security_incident">Security incident</option><option value="service_outage">Service outage</option><option value="maintenance">Maintenance</option><option value="backup">Backup activity</option><option value="restore_test">Restore test</option><option value="access_request">Access request</option></select></div>
+     <div><label for="ieTitle">Event title</label><input id="ieTitle" maxlength="180"></div><div><label for="ieSeverity">Severity</label><select id="ieSeverity"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+     <div><label for="ieOwner">Responsible officer</label><input id="ieOwner"></div><div><label for="ieFollow">Follow-up date</label><input id="ieFollow" type="date"></div>
+     <div><label for="ieDescription">Description / activity details</label><input id="ieDescription"></div><div><label for="ieAction">Action taken / outcome</label><input id="ieAction"></div>
+     <div><button class="btn" id="ieCreate" type="button">Save system record</button></div>
+    </div>
+   </div>
+   <h3>Support ticket register</h3><div class="card scroll" id="ictTickets"></div>
+   <h3>ICT asset register</h3><div class="card scroll" id="ictAssets"></div>
+   <h3>System events and backup log</h3><div class="card scroll" id="ictEvents"></div>
+   <h3>ICT activity audit trail</h3><div class="card scroll" id="ictAudit"></div>
+  </div>
   <div class="card" id="internalAuditDesk" data-roles="internal_auditor,admin,ceo,compliance_officer" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">INDEPENDENT ASSURANCE</div><h2 style="margin:5px 0">Internal Audit Desk</h2><p class="note">Plan audits, document findings, track management responses and verify corrective action. Audit records remain separate from operational registers.</p></div><button class="btn gold" type="button" id="iaRefresh">Refresh audit desk</button></div>
    <div class="stats" id="iaStats"></div>
@@ -620,7 +654,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
 var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_credit:"Board Credit Committee",teller:"Teller",accountant:"Accountant",member_services:"Member Services Officer",recovery_officer:"Credit Recovery Officer",compliance_officer:"Compliance & Risk Officer",internal_auditor:"Internal Auditor",ict_officer:"ICT Officer",hr_admin:"HR & Administration Officer",procurement_officer:"Procurement Officer",ceo:"Chief Executive Officer",board_chair:"Board Chairperson",board_secretary:"Board Secretary",board_treasurer:"Board Treasurer",board_member:"Board Member",supervisory_committee:"Supervisory Committee",admin:"System Administrator"};
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoverySchedule:[],complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoverySchedule:[],complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -673,8 +707,12 @@ async function load(){
     ["admin","ceo","internal_auditor","compliance_officer"].indexOf(role)>-1?api("audit_engagements?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
     ["admin","ceo","internal_auditor","compliance_officer"].indexOf(role)>-1?api("audit_findings?select=*&order=created_at.desc&limit=500"):Promise.resolve([]),
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("audit_management_responses?select=*&order=submitted_at.desc&limit=300"):Promise.resolve([]),
-    ["admin","ceo","internal_auditor"].indexOf(role)>-1?api("audit_event_log?select=*&order=changed_at.desc&limit=150"):Promise.resolve([])]);
-  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];render();
+    ["admin","ceo","internal_auditor"].indexOf(role)>-1?api("audit_event_log?select=*&order=changed_at.desc&limit=150"):Promise.resolve([]),
+    ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_support_tickets?select=*&order=updated_at.desc&limit=300"):Promise.resolve([]),
+    ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_asset_register?select=*&order=asset_tag&limit=500"):Promise.resolve([]),
+    ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_system_events?select=*&order=event_at.desc&limit=300"):Promise.resolve([]),
+    ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_activity_log?select=*&order=changed_at.desc&limit=200"):Promise.resolve([])]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];render();
 }
 function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
@@ -732,7 +770,7 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();
+  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
@@ -782,6 +820,26 @@ function bindComplianceActions(){
  document.addEventListener("click",function(e){var b=e.target.closest("[data-comp-table]");if(!b)return;var table=b.dataset.compTable,id=b.dataset.compId,status=b.dataset.compStatus;if(!["compliance_obligations","compliance_risks","compliance_exceptions","compliance_investigations"].includes(table))return;act(b,function(){return api(table+"?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:status,updated_by:S.uid}}).then(load);},"Compliance record updated.");});
 }
 bindComplianceActions();
+
+function renderICTDesk(){
+ if(!$("ictDesk"))return;
+ var tickets=D.ictTickets||[],assets=D.ictAssets||[],events=D.ictEvents||[],audit=D.ictAudit||[];
+ $("ictStats").innerHTML=[["Open tickets",tickets.filter(function(x){return !["resolved","closed"].includes(x.status)}).length],["Assets",assets.length],["Open events",events.filter(function(x){return !["completed","closed"].includes(x.status)}).length],["High / critical events",events.filter(function(x){return ["high","critical"].includes(x.severity)&&!["completed","closed"].includes(x.status)}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+x[1]+'</b></div>';}).join("");
+ function statusButtons(table,id,statuses){if(!["ict_officer","admin"].includes(role))return '<span class="note">Read only</span>';return statuses.map(function(s){return '<button class="btn sm" data-ict-table="'+table+'" data-ict-id="'+esc(id)+'" data-ict-status="'+s+'">'+s.replace(/_/g," ")+'</button>';}).join(" ");}
+ $("ictTickets").innerHTML='<table><tr><th>Ticket</th><th>Issue</th><th>Category</th><th>Priority</th><th>Requester</th><th>Assigned</th><th>Status</th><th>Update</th></tr>'+(tickets.map(function(x){return '<tr><td>'+esc(x.ticket_no)+'</td><td>'+esc(x.title)+'<br><small>'+esc(x.description)+'</small></td><td>'+esc(x.category)+'</td><td>'+esc(x.priority)+'</td><td>'+esc(x.requester_name||"—")+'</td><td>'+esc(x.assigned_to||"—")+'</td><td>'+esc(x.status)+'</td><td>'+statusButtons("ict_support_tickets",x.id,["assigned","in_progress","waiting_user","resolved","closed"])+'</td></tr>';}).join("")||'<tr><td colspan="8" class="note">No support tickets recorded.</td></tr>')+'</table>';
+ $("ictAssets").innerHTML='<table><tr><th>Asset tag</th><th>Asset</th><th>Type</th><th>Serial / licence</th><th>Assigned to</th><th>Department / location</th><th>Condition</th><th>Update</th></tr>'+(assets.map(function(x){return '<tr><td>'+esc(x.asset_tag)+'</td><td>'+esc(x.asset_name)+'</td><td>'+esc(x.asset_type)+'</td><td>'+esc(x.serial_number||"—")+'</td><td>'+esc(x.assigned_to||"—")+'</td><td>'+esc((x.department||"—")+" / "+(x.location||"—"))+'</td><td>'+esc(x.condition)+'</td><td>'+statusButtons("ict_asset_register",x.id,["good","fair","poor","damaged","retired"])+'</td></tr>';}).join("")||'<tr><td colspan="8" class="note">No ICT assets registered.</td></tr>')+'</table>';
+ $("ictEvents").innerHTML='<table><tr><th>Date</th><th>Type</th><th>Event</th><th>Severity</th><th>Owner</th><th>Follow-up</th><th>Status</th><th>Update</th></tr>'+(events.map(function(x){return '<tr><td>'+new Date(x.event_at).toLocaleString("en-KE")+'</td><td>'+esc(x.event_type)+'</td><td>'+esc(x.title)+'<br><small>'+esc(x.description)+'</small><br><small>Action: '+esc(x.action_taken||"—")+'</small></td><td>'+esc(x.severity)+'</td><td>'+esc(x.owner_name||"—")+'</td><td>'+esc(x.follow_up_date||"—")+'</td><td>'+esc(x.status)+'</td><td>'+statusButtons("ict_system_events",x.id,["investigating","action_required","completed","closed"])+'</td></tr>';}).join("")||'<tr><td colspan="8" class="note">No system events recorded.</td></tr>')+'</table>';
+ $("ictAudit").innerHTML='<table><tr><th>When</th><th>Register</th><th>Action</th><th>Record</th><th>By</th></tr>'+(audit.map(function(x){return '<tr><td>'+new Date(x.changed_at).toLocaleString("en-KE")+'</td><td>'+esc(x.entity_type)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.summary||x.entity_id)+'</td><td>'+esc(x.changed_by||"—")+'</td></tr>';}).join("")||'<tr><td colspan="5" class="note">No ICT changes recorded.</td></tr>')+'</table>';
+}
+function bindICTActions(){
+ $("ictRefresh").addEventListener("click",load);
+ $("itCreate").addEventListener("click",function(){var title=$("itTitle").value.trim(),description=$("itDescription").value.trim();if(title.length<4||description.length<8){toast("Enter an issue title and useful description.");return;}var no="GGS-ICT-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-5);act($("itCreate"),function(){return api("ict_support_tickets",{method:"POST",body:{ticket_no:no,title:title,category:$("itCategory").value,priority:$("itPriority").value,description:description,requester_name:$("itRequester").value.trim()||null,assigned_to:$("itAssignee").value.trim()||null,created_by:S.uid}}).then(function(){$("itTitle").value=$("itDescription").value=$("itRequester").value=$("itAssignee").value="";load();});},"Support ticket "+no+" created.");});
+ $("iaAssetCreate").addEventListener("click",function(){var tag=$("iaTag").value.trim().toUpperCase(),name=$("iaName").value.trim();if(!/^GGS-ICT-[A-Z0-9-]{2,30}$/.test(tag)||name.length<2){toast("Use an asset tag such as GGS-ICT-001 and enter an asset name.");return;}act($("iaAssetCreate"),function(){return api("ict_asset_register",{method:"POST",body:{asset_tag:tag,asset_name:name,asset_type:$("iaType").value,serial_number:$("iaSerial").value.trim()||null,assigned_to:$("iaAssigned").value.trim()||null,department:$("iaDepartment").value.trim()||null,location:$("iaLocation").value.trim()||null,condition:$("iaCondition").value,acquired_on:$("iaAcquired").value||null,warranty_until:$("iaWarranty").value||null,notes:$("iaNotes").value.trim()||null,created_by:S.uid}}).then(function(){$("iaTag").value=$("iaName").value=$("iaSerial").value=$("iaAssigned").value=$("iaDepartment").value=$("iaLocation").value=$("iaAcquired").value=$("iaWarranty").value=$("iaNotes").value="";load();});},"ICT asset registered.");});
+ $("ieCreate").addEventListener("click",function(){var title=$("ieTitle").value.trim(),description=$("ieDescription").value.trim();if(title.length<4||description.length<8){toast("Enter an event title and description.");return;}act($("ieCreate"),function(){return api("ict_system_events",{method:"POST",body:{event_type:$("ieType").value,title:title,severity:$("ieSeverity").value,description:description,status:"open",event_at:new Date().toISOString(),owner_name:$("ieOwner").value.trim()||null,follow_up_date:$("ieFollow").value||null,action_taken:$("ieAction").value.trim()||null,created_by:S.uid}}).then(function(){$("ieTitle").value=$("ieDescription").value=$("ieOwner").value=$("ieFollow").value=$("ieAction").value="";load();});},"ICT system record saved.");});
+ document.addEventListener("click",function(e){var b=e.target.closest("[data-ict-table]");if(!b)return;var table=b.dataset.ictTable,id=b.dataset.ictId,status=b.dataset.ictStatus;if(!["ict_support_tickets","ict_asset_register","ict_system_events"].includes(table)||!["ict_officer","admin"].includes(role))return;var body=table==="ict_asset_register"?{condition:status,updated_by:S.uid}:{status:status,updated_by:S.uid};if(table==="ict_support_tickets"&&status==="resolved")body.resolved_at=new Date().toISOString();act(b,function(){return api(table+"?id=eq."+encodeURIComponent(id),{method:"PATCH",body:body}).then(load);},"ICT record updated.");});
+}
+bindICTActions();
+
 
 function renderRecoveryDesk(){
  var panel=$("recoveryDesk");if(!panel)return;
@@ -848,9 +906,9 @@ function renderRoleWorkspace(){
     stats=[["Members in scope",D.mem.length],["Ledger entries",D.led.length],["Loans in portfolio",D.loans.length],["Active members",active]];
     actions=[["Financial reports","Open the accounting reports workspace","accounts"],["Review ledger activity","Inspect recent postings","activity"]];
   }else if(role==="ict_officer"){
-    title="ICT & Systems workspace";intro="System operations, user-access support and technical issue coordination.";
-    stats=[["Staff role types",Object.keys(ROLES).length],["Member records",D.mem.length],["Loan records",D.loans.length],["Recent activity records",D.led.length]];
-    actions=[["User access oversight","Review operational access through authorised administration","activity"],["System activity","Review recent operational records","activity"],["Notifications","Track system notices","notifications"]];
+    title="ICT & Systems workspace";intro="Manage support tickets, equipment inventory, user-access requests, security incidents, maintenance and backup records.";
+    stats=[["Open support tickets",D.ictTickets.filter(function(x){return !["resolved","closed"].includes(x.status)}).length],["Registered ICT assets",D.ictAssets.length],["Open system events",D.ictEvents.filter(function(x){return !["completed","closed"].includes(x.status)}).length],["Critical / high events",D.ictEvents.filter(function(x){return ["critical","high"].includes(x.severity)&&!["completed","closed"].includes(x.status)}).length]];
+    actions=[["ICT support desk","Create and resolve technical support tickets","rolehome"],["Equipment register","Track devices, software and assignment","rolehome"],["Security, outage and backup log","Record incidents, maintenance and backup activity","rolehome"]];
   }else if(role==="hr_admin"){
     title="HR & Administration workspace";intro="Staff coordination, workforce administration and operational support.";
     stats=[["Staff role types",Object.keys(ROLES).length],["Member records",D.mem.length],["Active members",active],["Operational notices",D.led.length]];
