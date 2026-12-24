@@ -226,7 +226,7 @@ body.member-on .app{display:none}
 <div class="app">
 <div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
-<div class="tabs" id="tabs"><button data-t="rolehome" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">My workspace</button><button data-t="ov" data-roles="admin" aria-current="page">Overview</button><button data-t="activity" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Activity</button><button data-t="mem" data-roles="admin,ceo,member_services,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Members</button><button data-t="con" data-roles="admin,teller,accountant">Transactions</button><button data-t="loa" data-roles="admin,ceo,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Loans</button><button data-t="accounts" data-roles="admin,ceo,accountant,internal_auditor,board_treasurer,board_chair">Accounts & Reports</button><button data-t="notifications" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
+<div class="tabs" id="tabs"><button data-t="rolehome" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">My workspace</button><button data-t="ov" data-roles="admin" aria-current="page">Overview</button><button data-t="staff" data-roles="admin">Staff administration</button><button data-t="activity" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Activity</button><button data-t="mem" data-roles="admin,ceo,member_services,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Members</button><button data-t="con" data-roles="admin,teller,accountant">Transactions</button><button data-t="loa" data-roles="admin,ceo,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Loans</button><button data-t="accounts" data-roles="admin,ceo,accountant,internal_auditor,board_treasurer,board_chair">Accounts & Reports</button><button data-t="notifications" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
 <section id="ov" class="view on">
   <div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">Your Golden Generation SACCO operations workspace.</p></div></div>
@@ -349,6 +349,12 @@ body.member-on .app{display:none}
     </div></div>
     <div id="tlOut"></div>
   </div>
+</section>
+<section id="staff" class="view">
+  <div class="section-head"><div><div class="eyebrow">PEOPLE &amp; SECURITY</div><h2 style="margin:5px 0 0;font-size:22px">Staff administration</h2><p class="note">Manage staff profiles, roles and employment access. Staff numbers are permanent and cannot be edited.</p></div><button class="btn gold" type="button" onclick="loadStaffAdmin()">Refresh staff</button></div>
+  <div class="card"><p class="note">Suspending or deactivating an account immediately removes its staff permissions on the next request. Staff records are retained for accountability; do not delete staff accounts.</p></div>
+  <h2>Staff accounts</h2><div class="card scroll" id="staffAdminList"><p class="note">Open this section to load staff records.</p></div>
+  <h2>Recent staff audit history</h2><div class="card scroll" id="staffAuditList"><p class="note">Audit history will appear here.</p></div>
 </section>
 </div></div>
 
@@ -514,7 +520,7 @@ function tab(id){
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});
   document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
-document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t)})});
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin()})});
 
 async function load(){
   var r=await Promise.all([
@@ -1103,6 +1109,64 @@ function memberExtras(){
 }
 
 function logout(){S=null;try{sessionStorage.removeItem("ggs")}catch(e){}document.body.classList.remove("app-on","member-on")}
+async function loadStaffAdmin(){
+  var box=$("staffAdminList"),auditBox=$("staffAuditList");
+  if(!box||!auditBox)return;
+  box.innerHTML='<p class="note">Loading staff accounts…</p>';
+  auditBox.innerHTML='<p class="note">Loading audit history…</p>';
+  try{
+    var rows=await rpc("admin_list_staff");
+    var events=await rpc("admin_list_staff_audit",{p_limit:50});
+    var roles=[["admin","System Administrator"],["ceo","Chief Executive Officer"],["loans_officer","Loans Officer"],["credit_officer","Credit Officer"],["teller","Teller"],["member_services","Member Services Officer"],["recovery_officer","Credit Recovery Officer"],["accountant","Accountant"],["compliance_officer","Compliance & Risk Officer"],["internal_auditor","Internal Auditor"],["ict_officer","ICT Officer"],["hr_admin","HR & Administration Officer"],["procurement_officer","Procurement Officer"],["board_credit","Board Credit Committee"],["board_chair","Board Chairperson"],["board_secretary","Board Secretary"],["board_treasurer","Board Treasurer"],["board_member","Board Member"],["supervisory_committee","Supervisory Committee"]];
+    var statuses=["active","suspended","inactive","terminated"];
+    box.innerHTML='<table><tr><th>Staff number</th><th>Staff profile</th><th>Role</th><th>Employment status</th><th>Joined</th><th></th></tr>'+
+      rows.map(function(s){
+        var self=s.user_id===S.uid;
+        var roleOptions=roles.map(function(r){return '<option value="'+r[0]+'" '+(s.role===r[0]?'selected':'')+'>'+r[1]+'</option>'}).join('');
+        var statusOptions=statuses.map(function(v){return '<option value="'+v+'" '+(s.employment_status===v?'selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>'}).join('');
+        return '<tr><td><strong>'+esc(s.staff_no)+'</strong><br><span class="note">'+(self?'Your account':'Permanent ID')+'</span></td>'+
+          '<td><input data-staff-name="'+esc(s.user_id)+'" value="'+esc(s.full_name)+'" aria-label="Full name" style="min-width:170px;margin-bottom:6px"><input data-staff-phone="'+esc(s.user_id)+'" value="'+esc(s.phone||'')+'" aria-label="Phone number" style="min-width:150px"></td>'+
+          '<td><select data-staff-role="'+esc(s.user_id)+'" '+(self?'disabled':'')+'>'+roleOptions+'</select></td>'+
+          '<td><select data-staff-status="'+esc(s.user_id)+'" '+(self?'disabled':'')+'>'+statusOptions+'</select></td>'+
+          '<td>'+ (s.hired_at?new Date(s.hired_at).toLocaleDateString("en-KE"):"—") +'</td>'+
+          '<td><button class="btn sm gold" type="button" data-save-staff="'+esc(s.user_id)+'">Save</button></td></tr>';
+      }).join('')+'</table>';
+    auditBox.innerHTML='<table><tr><th>Date</th><th>Staff number</th><th>Action</th><th>Change</th></tr>'+
+      (events.map(function(e){
+        var before=e.old_values||{},after=e.new_values||{};
+        var change=(before.role&&after.role&&before.role!==after.role?'Role: '+before.role+' → '+after.role+'; ':'')+
+          (before.employment_status&&after.employment_status&&before.employment_status!==after.employment_status?'Status: '+before.employment_status+' → '+after.employment_status:'');
+        return '<tr><td>'+new Date(e.occurred_at).toLocaleString("en-KE")+'</td><td>'+esc(e.staff_no||'—')+'</td><td>'+esc(e.action.replace(/_/g,' '))+'</td><td>'+esc(change||'Profile or account record updated')+'</td></tr>';
+      }).join('')||'<tr><td colspan="4" class="note">No staff changes have been recorded yet.</td></tr>')+'</table>';
+  }catch(e){
+    box.innerHTML='<p class="note">Could not load staff administration: '+esc(e.message)+'</p>';
+    auditBox.innerHTML='<p class="note">Audit history is unavailable.</p>';
+  }
+}
+document.addEventListener("click",async function(e){
+  var button=e.target.closest("[data-save-staff]");
+  if(!button)return;
+  var id=button.dataset.saveStaff;
+  var name=document.querySelector('[data-staff-name="'+id+'"]');
+  var phone=document.querySelector('[data-staff-phone="'+id+'"]');
+  var roleInput=document.querySelector('[data-staff-role="'+id+'"]');
+  var statusInput=document.querySelector('[data-staff-status="'+id+'"]');
+  if(!name||!roleInput||!statusInput)return;
+  button.disabled=true;
+  try{
+    await rpc("admin_update_staff_account",{
+      p_user_id:id,
+      p_full_name:name.value.trim(),
+      p_phone:phone?phone.value.trim():null,
+      p_role:roleInput.value,
+      p_employment_status:statusInput.value
+    });
+    toast("Staff account updated successfully.");
+    await loadStaffAdmin();
+  }catch(err){toast(err.message||"Could not update staff account.");}
+  button.disabled=false;
+});
+
 async function start(){
   // Staff accounts retain the existing staff portal and permissions.
   var s=[],staffLookupError=null;
