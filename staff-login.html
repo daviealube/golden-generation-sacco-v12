@@ -164,6 +164,23 @@ body.member-on .app{display:none}
 .svc .t{font-weight:650;font-size:14px;line-height:1.2}.svc .s{font-size:11.5px;color:var(--muted)}
 .svc.soon svg{stroke:var(--muted)}.svc.soon .s{color:#9a6a00}
 #svcPanel{margin-top:12px}
+
+/* Compact icon rail: labels appear only while hovering/focusing an item */
+@media(min-width:761px){
+  .wrap{padding-left:106px!important}
+  #tabs.tabs{width:72px!important;padding:18px 10px!important;gap:9px!important;align-items:center;overflow-x:visible!important;overflow-y:auto}
+  #tabs.tabs:before{content:"GGS";width:100%;text-align:center;padding:7px 0 12px;font-size:10px;letter-spacing:.12em}
+  #tabs.tabs button{position:relative;width:48px!important;height:48px;min-height:48px;padding:0!important;margin:0 auto;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:13px;font-size:0!important;overflow:visible;flex:none}
+  #tabs.tabs button .nav-icon{width:21px;height:21px;display:grid;place-items:center;pointer-events:none}
+  #tabs.tabs button .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tabs.tabs button .nav-label{position:absolute;left:58px;top:50%;transform:translateY(-50%) translateX(-5px);z-index:100;white-space:nowrap;background:#102f2b;color:#fff;border:1px solid #ffffff26;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:650;line-height:1.2;box-shadow:0 8px 22px #001a1680;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s ease,transform .14s ease}
+  #tabs.tabs button:hover .nav-label,#tabs.tabs button:focus-visible .nav-label{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
+  #tabs.tabs button[aria-current="page"]{box-shadow:inset 0 0 0 1px #ffffff20,0 0 0 1px #e5aa2c}
+}
+@media(max-width:760px){
+  #tabs.tabs button .nav-icon{display:none}
+}
+
 </style>
 <style>
 .tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
@@ -913,7 +930,33 @@ var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_c
 // Every staff role has an explicit landing destination. Only administrators use the administration overview; all other staff enter their own role-rendered workspace first.
 var ROLE_WORKSPACE_ROUTES={admin:"ov",ceo:"rolehome",credit_officer:"rolehome",loans_officer:"rolehome",board_credit:"rolehome",teller:"rolehome",accountant:"rolehome",member_services:"rolehome",recovery_officer:"rolehome",compliance_officer:"rolehome",internal_auditor:"rolehome",ict_officer:"rolehome",hr_admin:"rolehome",procurement_officer:"rolehome",board_chair:"rolehome",board_secretary:"rolehome",board_treasurer:"rolehome",board_member:"rolehome",supervisory_committee:"rolehome"};
 var ROLE_TAB_ALLOWLIST={admin:["rolehome","ov","staff","activity","mem","con","loa","accounts","notifications","tools"],ceo:["rolehome","activity","mem","loa","accounts","notifications"],credit_officer:["rolehome","mem","loa","tools","notifications"],loans_officer:["rolehome","mem","loa","notifications"],board_credit:["rolehome","mem","loa","notifications"],teller:["rolehome","mem","con","loa","tools","notifications"],accountant:["rolehome","loa","accounts","notifications"],member_services:["rolehome","mem","notifications"],recovery_officer:["rolehome","mem","loa","notifications"],compliance_officer:["rolehome","mem","loa","notifications"],internal_auditor:["rolehome","activity","mem","loa","accounts","notifications"],ict_officer:["rolehome","notifications"],hr_admin:["rolehome","notifications"],procurement_officer:["rolehome","notifications"],board_chair:["rolehome","loa","accounts","notifications"],board_secretary:["rolehome","notifications"],board_treasurer:["rolehome","accounts","notifications"],board_member:["rolehome","notifications"],supervisory_committee:["rolehome","notifications"]};
-function applyRoleWorkspaceNavigation(){var allowed=ROLE_TAB_ALLOWLIST[role]||[];document.querySelectorAll("#tabs button").forEach(function(b){b.style.display=allowed.indexOf(b.dataset.t)>-1?"":"none";});}
+function applyRoleWorkspaceNavigation(){
+var allowed=ROLE_TAB_ALLOWLIST[role]||[];
+var navIcons={
+rolehome:'<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
+ov:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>',
+staff:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg>',
+activity:'<svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+mem:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8a4 4 0 0 1 0 8m2 5v-2a4 4 0 0 0-3-3.87"/></svg>',
+con:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+loa:'<svg viewBox="0 0 24 24"><path d="M4 3h12l4 4v14H4z"/><path d="M16 3v5h4M8 13h8m-8 4h8"/></svg>',
+accounts:'<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM7 16v-4m5 4V8m5 8v-6"/></svg>',
+notifications:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg>',
+tools:'<svg viewBox="0 0 24 24"><path d="m14 7 3-3 3 3-3 3M4 20l10-10m-7-6 3 3-5 5-3-3z"/></svg>'
+};
+document.querySelectorAll("#tabs button").forEach(function(b){
+var label=b.getAttribute("data-nav-label")||b.textContent.trim();
+b.setAttribute("data-nav-label",label);
+b.setAttribute("aria-label",label);
+b.setAttribute("title",label);
+b.style.display=allowed.indexOf(b.dataset.t)>-1?"":"none";
+if(!b.querySelector(".nav-icon")){
+var icon=document.createElement("span");icon.className="nav-icon";icon.setAttribute("aria-hidden","true");icon.innerHTML=navIcons[b.dataset.t]||navIcons.rolehome;
+var text=document.createElement("span");text.className="nav-label";text.textContent=label;
+b.textContent="";b.appendChild(icon);b.appendChild(text);
+}
+});
+}
 var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoverySchedule:[],complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
