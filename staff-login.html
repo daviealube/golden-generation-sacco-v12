@@ -362,6 +362,11 @@ body.member-on .app{display:none}
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
+  <div class="card" data-roles="recovery_officer,admin" id="recoveryDesk" style="margin-top:18px"><div class="section-head"><div><div class="eyebrow">CREDIT CONTROL</div><h2 style="margin:5px 0">Recovery case desk</h2><p class="note">Track overdue instalments, contact attempts and repayment promises. This desk cannot post or reverse repayments.</p></div><button class="btn gold" type="button" id="recRefresh">Refresh recovery</button></div>
+  <h3>Open a recovery case</h3><div class="form"><div><label for="recLoan">Disbursed loan</label><select id="recLoan"><option value="">Choose an outstanding loan</option></select></div><div><label for="recRisk">Risk level</label><select id="recRisk"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div><div><label for="recNext">Next follow-up date</label><input id="recNext" type="date"></div><div><label for="recNote">Opening notes</label><input id="recNote" placeholder="Reason for recovery follow-up"></div><div><button class="btn" type="button" id="recOpen">Open case</button></div></div>
+  <h3>Record a member contact</h3><div class="form"><div><label for="recCase">Assigned recovery case</label><select id="recCase"><option value="">Choose case</option></select></div><div><label for="recChannel">Contact channel</label><select id="recChannel"><option value="phone">Phone</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="visit">Physical visit</option><option value="email">Email</option><option value="other">Other</option></select></div><div><label for="recOutcome">Outcome</label><select id="recOutcome"><option value="contacted">Contacted</option><option value="no_answer">No answer</option><option value="promise_to_pay">Promise to pay</option><option value="dispute">Dispute</option><option value="hardship">Financial hardship</option><option value="refused">Refused to pay</option><option value="wrong_contact">Wrong contact</option><option value="other">Other</option></select></div><div><label for="recSummary">Contact notes</label><input id="recSummary" placeholder="Record what was discussed (at least 5 characters)"></div><div><label for="recPromiseAmount">Promised amount (KES)</label><input id="recPromiseAmount" type="number" min="1"></div><div><label for="recPromiseDate">Promise date</label><input id="recPromiseDate" type="date"></div><div><button class="btn" type="button" id="recLog">Save contact record</button></div></div>
+  <h3>My recovery cases</h3><div class="card scroll" id="recCases">Loading recovery cases…</div><h3>Recent contact history</h3><div class="card scroll" id="recHistory">Loading contact history…</div>
+  </div>
 </section>
 <section id="accounts" class="view" data-roles="admin,accountant,ceo,internal_auditor,board_chair,board_treasurer">
   <div class="section-head"><div><div class="eyebrow">FINANCE & CONTROL</div><h2 style="margin:5px 0 0;font-size:22px">Accountant workspace</h2><p class="note">Financial oversight, member balances and transaction reporting. This workspace is read-only; posting permissions remain with authorised tellers and administrators.</p></div><button class="btn gold" type="button" id="accRefresh">Refresh reports</button></div>
@@ -544,7 +549,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
 var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_credit:"Board Credit Committee",teller:"Teller",accountant:"Accountant",member_services:"Member Services Officer",recovery_officer:"Credit Recovery Officer",compliance_officer:"Compliance & Risk Officer",internal_auditor:"Internal Auditor",ict_officer:"ICT Officer",hr_admin:"HR & Administration Officer",procurement_officer:"Procurement Officer",ceo:"Chief Executive Officer",board_chair:"Board Chairperson",board_secretary:"Board Secretary",board_treasurer:"Board Treasurer",board_member:"Board Member",supervisory_committee:"Supervisory Committee",admin:"System Administrator"};
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoverySchedule:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -585,8 +590,11 @@ async function load(){
     api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"),
     canAssess?api("loan_assessments?select=*"):Promise.resolve([]),
     canAssess?api("loan_documents?select=*&order=uploaded_at.desc"):Promise.resolve([]),
-    ["admin","member_services","ceo","internal_auditor"].indexOf(role)>-1?api("member_service_requests?select=id,member_id,request_type,subject,details,status,created_at,created_by,resolution_note,members(full_name,member_no)&order=created_at.desc&limit=100"):Promise.resolve([])]);
-  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];render();
+    ["admin","member_services","ceo","internal_auditor"].indexOf(role)>-1?api("member_service_requests?select=id,member_id,request_type,subject,details,status,created_at,created_by,resolution_note,members(full_name,member_no)&order=created_at.desc&limit=100"):Promise.resolve([]),
+    ["recovery_officer","admin","ceo","credit_officer","compliance_officer","internal_auditor"].indexOf(role)>-1?api("recovery_cases?select=*&order=updated_at.desc&limit=300"):Promise.resolve([]),
+    ["recovery_officer","admin","ceo","credit_officer","compliance_officer","internal_auditor"].indexOf(role)>-1?api("recovery_interactions?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
+    ["recovery_officer","admin","ceo","credit_officer","compliance_officer","internal_auditor"].indexOf(role)>-1?api("loan_repayment_schedule?select=loan_id,due_date,installment_amount,principal_due,interest_due,principal_paid,interest_paid,status&status=neq.paid&order=due_date.asc&limit=2000"):Promise.resolve([])]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];render();
 }
 function ledTable(){
   return '<table><tr><th>Date</th><th>Member</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+(D.led.map(function(t){
@@ -644,13 +652,26 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  renderRoleWorkspace();renderMemberServices();
+  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
  $("msMember").innerHTML='<option value="">Choose member</option>'+D.mem.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
  var rows=D.serviceRequests||[];
  $("msRequests").innerHTML='<table><tr><th>Created</th><th>Member</th><th>Request</th><th>Status</th><th>Details</th><th>Actions</th></tr>'+(rows.map(function(r){var m=r.members||{},details=r.details&&Object.keys(r.details).length?JSON.stringify(r.details):"—";var actions=(r.status==="open"?'<button class="btn sm" data-ms-id="'+esc(r.id)+'" data-ms-status="in_progress">Start</button> ':"")+(r.status!=="resolved"&&r.status!=="rejected"?'<button class="btn sm gold" data-ms-id="'+esc(r.id)+'" data-ms-status="resolved">Resolve</button> <button class="btn sm red" data-ms-id="'+esc(r.id)+'" data-ms-status="rejected">Reject</button>':"");return '<tr><td>'+new Date(r.created_at).toLocaleString("en-KE")+'</td><td>'+esc(m.full_name)+'<br><small>'+esc(m.member_no)+'</small></td><td>'+esc(r.subject)+'<br><small>'+esc(r.request_type.replace(/_/g," "))+'</small></td><td><span class="tag '+(r.status==="resolved"?"ok":r.status==="rejected"?"no":"wait")+'">'+esc(r.status)+'</span></td><td>'+esc(details)+'</td><td>'+actions+'</td></tr>'}).join("")||'<tr><td colspan="6" class="note">No member service requests yet.</td></tr>')+'</table>';
+}
+function renderRecoveryDesk(){
+ var panel=$("recoveryDesk");if(!panel)return;
+ var today=new Date().toISOString().slice(0,10);
+ var outstanding=D.loans.filter(function(l){return l.status==="disbursed"&&Number(l.outstanding)>0;});
+ var activeCases=(D.recoveryCases||[]).filter(function(c){return ["resolved","closed"].indexOf(c.status)<0;});
+ var loanOptions=outstanding.filter(function(l){return !(D.recoveryCases||[]).some(function(c){return c.loan_id===l.id;})}).map(function(l){return '<option value="'+esc(l.id)+'">'+esc(l.members&&l.members.full_name)+' · '+esc(l.members&&l.members.member_no)+' · '+esc(l.loan_products&&l.loan_products.name)+' · '+kes(l.outstanding)+'</option>'}).join("");
+ $("recLoan").innerHTML='<option value="">Choose an outstanding loan</option>'+loanOptions;
+ $("recCase").innerHTML='<option value="">Choose case</option>'+activeCases.map(function(c){var l=D.loans.find(function(x){return x.id===c.loan_id})||{};return '<option value="'+esc(c.id)+'">'+esc(l.members&&l.members.full_name)+' · '+esc(l.members&&l.members.member_no)+' · '+esc(c.status)+'</option>'}).join("");
+ var rows=activeCases.map(function(c){var l=D.loans.find(function(x){return x.id===c.loan_id})||{},m=l.members||{},p=l.loan_products||{};var overdue=D.recoverySchedule.filter(function(s){return s.loan_id===c.loan_id&&s.due_date<today});var due=overdue.reduce(function(a,s){return a+Math.max(0,Number(s.installment_amount)-Number(s.principal_paid||0)-Number(s.interest_paid||0));},0);return '<tr><td>'+esc(m.full_name)+'<br><small>'+esc(m.member_no)+' · '+esc(m.phone)+'</small></td><td>'+esc(p.name)+'</td><td>'+kes(l.outstanding)+'</td><td>'+kes(due)+'</td><td>'+overdue.length+' overdue instalments</td><td><span class="tag '+(c.risk_level==="critical"||c.risk_level==="high"?"no":"wait")+'">'+esc(c.risk_level)+'</span><br>'+esc(c.status)+'</td><td>'+esc(c.next_follow_up||"Not set")+'</td><td><button class="btn sm" data-rec-status="contacted" data-rec-id="'+esc(c.id)+'">Contacted</button> <button class="btn sm gold" data-rec-status="escalated" data-rec-id="'+esc(c.id)+'">Escalate</button> <button class="btn sm" data-rec-status="resolved" data-rec-id="'+esc(c.id)+'">Resolve</button></td></tr>'}).join("");
+ $("recCases").innerHTML='<table><tr><th>Member</th><th>Loan</th><th>Balance</th><th>Overdue due</th><th>Arrears</th><th>Risk / status</th><th>Next follow-up</th><th>Actions</th></tr>'+(rows||'<tr><td colspan="8" class="note">No open recovery cases assigned.</td></tr>')+'</table>';
+ var history=(D.recoveryInteractions||[]).map(function(x){var cs=D.recoveryCases.find(function(c){return c.id===x.case_id})||{},l=D.loans.find(function(z){return z.id===cs.loan_id})||{};return '<tr><td>'+new Date(x.created_at).toLocaleString("en-KE")+'</td><td>'+esc(l.members&&l.members.full_name)+'</td><td>'+esc(x.channel)+'</td><td>'+esc(x.outcome.replace(/_/g," "))+'</td><td>'+esc(x.summary)+'</td><td>'+(x.promise_amount?kes(x.promise_amount)+' · '+esc(x.promise_date):"—")+'</td></tr>'}).join("");
+ $("recHistory").innerHTML='<table><tr><th>Date</th><th>Case</th><th>Channel</th><th>Outcome</th><th>Notes</th><th>Promise</th></tr>'+(history||'<tr><td colspan="6" class="note">No contact history recorded.</td></tr>')+'</table>';
 }
 function renderRoleWorkspace(){
   if(!$("roleHomeStats"))return;
@@ -684,8 +705,9 @@ function renderRoleWorkspace(){
   }else if(role==="recovery_officer"){
     title="Credit Recovery workspace";intro="Portfolio follow-up, arrears monitoring and repayment recovery coordination.";
     var overdue=D.loans.filter(function(l){return l.status==="disbursed"&&Number(l.outstanding)>0;});
-    stats=[["Loans requiring follow-up",overdue.length],["Outstanding portfolio",kes(overdue.reduce(function(a,l){return a+(Number(l.outstanding)||0);},0))],["Repayments recorded",D.led.length],["Active members",active]];
-    actions=[["Recovery loan queue","Review disbursed loans and repayment positions","loa"],["Member contact directory","Find members for repayment follow-up","mem"],["Recent collections","Review recent ledger postings","activity"]];
+    var arrears=D.recoverySchedule.filter(function(s){return s.due_date<new Date().toISOString().slice(0,10)});
+    stats=[["Loans requiring follow-up",overdue.length],["Outstanding portfolio",kes(overdue.reduce(function(a,l){return a+(Number(l.outstanding)||0);},0))],["Overdue instalments",arrears.length],["Open recovery cases",(D.recoveryCases||[]).filter(function(x){return ["resolved","closed"].indexOf(x.status)<0;}).length]];
+    actions=[["Recovery case desk","Manage overdue loans, contacts and promises to pay","rolehome"],["Loan repayment records","Review loan balances and repayment history","loa"],["Member contact directory","Find member contact details for follow-up","mem"]];
   }else if(role==="compliance_officer"){
     title="Compliance & Risk workspace";intro="Compliance monitoring, control exceptions and risk oversight. Actions remain subject to authorised approvals.";
     stats=[["Members in scope",D.mem.length],["Loans in portfolio",D.loans.length],["Applications under review",pending.length],["Recent ledger records",D.led.length]];
@@ -906,12 +928,16 @@ function loanCard(l){
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.recStatus)act(b,function(){return api("recovery_cases?id=eq."+encodeURIComponent(b.dataset.recId),{method:"PATCH",body:{status:b.dataset.recStatus,updated_at:new Date().toISOString(),closed_at:b.dataset.recStatus==="resolved"?new Date().toISOString():null}}).then(load)},"Recovery case updated.");
   if(b.dataset.fee)act(b,function(){return rpc("confirm_registration",{p_member:b.dataset.fee})},"Member is now active.");
   if(b.dataset.rej&&confirm("Remove this application and its login? The person can apply again."))act(b,function(){return rpc("reject_application",{p_member:b.dataset.rej})},"Application removed.");
   if(b.dataset.ap)act(b,function(){return rpc("decide_loan",{p_loan:b.dataset.ap,p_approve:true})},"Loan approved.");
   if(b.dataset.rj)act(b,function(){return rpc("decide_loan",{p_loan:b.dataset.rj,p_approve:false})},"Loan rejected.");
   if(b.dataset.ds)act(b,function(){return rpc("disburse_loan",{p_loan:b.dataset.ds})},"Loan marked as disbursed.");
 });
+$("recRefresh").addEventListener("click",load);
+$("recOpen").addEventListener("click",function(){var loan=$("recLoan").value,note=$("recNote").value.trim(),next=$("recNext").value;if(!loan){toast("Choose a disbursed loan.");return}act($("recOpen"),function(){return api("recovery_cases",{method:"POST",body:{loan_id:loan,assigned_to:S.uid,opened_by:S.uid,status:"open",risk_level:$("recRisk").value,next_follow_up:next||null,case_notes:note||null}}).then(function(){$("recNote").value="";load()})},"Recovery case opened and assigned.");});
+$("recLog").addEventListener("click",function(){var id=$("recCase").value,outcome=$("recOutcome").value,summary=$("recSummary").value.trim(),amount=$("recPromiseAmount").value,date=$("recPromiseDate").value;if(!id||summary.length<5){toast("Choose a case and enter contact notes of at least 5 characters.");return}if(outcome==="promise_to_pay"&&(!amount||Number(amount)<=0||!date)){toast("A payment promise requires an amount and date.");return}act($("recLog"),function(){return api("recovery_interactions",{method:"POST",body:{case_id:id,channel:$("recChannel").value,outcome:outcome,summary:summary,promise_amount:outcome==="promise_to_pay"?Number(amount):null,promise_date:outcome==="promise_to_pay"?date:null,created_by:S.uid}}).then(function(){return api("recovery_cases?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:outcome==="promise_to_pay"?"promise_to_pay":"contacted",next_follow_up:date||null,updated_at:new Date().toISOString()}})}).then(function(){$("recSummary").value=$("recPromiseAmount").value=$("recPromiseDate").value="";load()})},"Contact history saved.");});
 $("q").addEventListener("input",render);
 $("nAdd").addEventListener("click",function(){
   var n=$("nName").value.trim(),p=$("nPh").value.trim(),i=$("nId").value.trim();
