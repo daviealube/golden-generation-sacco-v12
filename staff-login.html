@@ -226,7 +226,7 @@ body.member-on .app{display:none}
 <div class="app">
 <div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
-<div class="tabs" id="tabs"><button data-t="ov" data-roles="admin" aria-current="page">Overview</button><button data-t="activity" data-roles="admin,credit_officer,board_credit,teller,accountant">Activity</button><button data-t="mem" data-roles="admin,teller,credit_officer,board_credit,accountant">Members</button><button data-t="con" data-roles="admin,teller,accountant">Transactions</button><button data-t="loa" data-roles="admin,teller,credit_officer,board_credit,accountant">Loans</button><button data-t="accounts" data-roles="admin,accountant">Accounts & Reports</button><button data-t="notifications" data-roles="admin,credit_officer,board_credit,teller,accountant">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
+<div class="tabs" id="tabs"><button data-t="rolehome" data-roles="credit_officer,board_credit,teller">My workspace</button><button data-t="ov" data-roles="admin" aria-current="page">Overview</button><button data-t="activity" data-roles="admin,credit_officer,board_credit,teller,accountant">Activity</button><button data-t="mem" data-roles="admin,teller,credit_officer,board_credit,accountant">Members</button><button data-t="con" data-roles="admin,teller,accountant">Transactions</button><button data-t="loa" data-roles="admin,teller,credit_officer,board_credit,accountant">Loans</button><button data-t="accounts" data-roles="admin,accountant">Accounts & Reports</button><button data-t="notifications" data-roles="admin,credit_officer,board_credit,teller,accountant">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
 <section id="ov" class="view on">
   <div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">Your Golden Generation SACCO operations workspace.</p></div></div>
@@ -304,6 +304,12 @@ body.member-on .app{display:none}
   </div></div></div>
   <h2>Needs a decision</h2><div id="pend"></div>
   <h2>All other loans</h2><div id="rest"></div>
+</section>
+<section id="rolehome" class="view">
+  <div class="section-head"><div><div class="eyebrow">PERSONAL STAFF DESK</div><h2 style="margin:5px 0 0;font-size:22px" id="roleHomeTitle">Staff workspace</h2><p class="note" id="roleHomeIntro">Your role-specific SACCO work area.</p></div><button class="btn gold" type="button" onclick="load()">Refresh workspace</button></div>
+  <div class="stats" id="roleHomeStats"></div>
+  <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
+  <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
 </section>
 <section id="accounts" class="view" data-roles="admin,accountant">
   <div class="section-head"><div><div class="eyebrow">FINANCE & CONTROL</div><h2 style="margin:5px 0 0;font-size:22px">Accountant workspace</h2><p class="note">Financial oversight, member balances and transaction reporting. This workspace is read-only; posting permissions remain with authorised tellers and administrators.</p></div><button class="btn gold" type="button" id="accRefresh">Refresh reports</button></div>
@@ -576,6 +582,33 @@ function render(){
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
 }
+function renderRoleWorkspace(){
+  if(!$("roleHomeStats"))return;
+  var pending=D.loans.filter(function(l){return ["pending","submitted","under_review"].indexOf(l.status)>-1;});
+  var board=D.loans.filter(function(l){return l.status==="board_review";});
+  var approved=D.loans.filter(function(l){return l.status==="approved";});
+  var active=D.mem.filter(function(m){return m.status==="active";}).length;
+  var today=new Date().toLocaleDateString("en-CA");
+  var todayRows=D.led.filter(function(x){return x.posted_at&&new Date(x.posted_at).toLocaleDateString("en-CA")===today;});
+  var title="",intro="",stats=[],actions=[];
+  if(role==="teller"){
+    title="Teller workspace";intro="Member service, verified contributions, repayments and daily cash-desk activity.";
+    stats=[["Active members",active],["Recent transactions",D.led.length],["Today's visible postings",todayRows.length],["Members awaiting activation",D.mem.filter(function(m){return m.status==="pending";}).length]];
+    actions=[["Open member records","Search members and assist with member registration","mem"],["Record contributions","Post verified deposits and share capital","con"],["Record loan repayments","Record repayments against disbursed loans","loa"]];
+  }else if(role==="credit_officer"){
+    title="Credit Officer workspace";intro="Loan assessment, member eligibility checks, guarantor review and credit follow-up.";
+    stats=[["Applications needing review",pending.length],["Approved for disbursement",approved.length],["Loans outstanding",D.loans.filter(function(l){return l.status==="disbursed";}).length],["Active members",active]];
+    actions=[["Review loan applications","Assess applications and record credit decisions","loa"],["Member and guarantor lookup","Review member balances and loan history","tools"],["Overdue loan monitoring","Check loans approaching or past their term","tools"]];
+  }else{
+    title="Board Credit Committee workspace";intro="Independent review of credit recommendations and board-level loan decisions.";
+    stats=[["Loans awaiting board review",board.length],["Other applications under review",pending.length],["Approved loans",approved.length],["Active members",active]];
+    actions=[["Open board review queue","Review applications referred to the committee","loa"],["Review member and guarantor details","Check the supporting member and guarantee records","mem"],["View loan portfolio","Review approved, disbursed and outstanding loans","loa"]];
+  }
+  $("roleHomeTitle").textContent=title;$("roleHomeIntro").textContent=intro;
+  $("roleHomeStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
+  $("roleHomeActions").innerHTML=actions.map(function(x){return '<button type="button" class="dash-action" onclick="tab(\''+x[2]+'\')"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></button>';}).join("");
+  $("roleHomeRecent").innerHTML=ledTable();
+}
 var ACC_LEDGER=[];
 function accountantStats(){
   var deposits=0,shares=0,outstanding=0,disbursed=0;
@@ -599,6 +632,7 @@ async function loadAccountantWorkspace(){
 function exportAccountantLedger(){
   if(!ACC_LEDGER.length){toast("There are no ledger records to export.");return;}
   dlCsv([["Date","Member","Member number","Account","Transaction","M-Pesa receipt","Amount KES"]].concat(ACC_LEDGER.map(function(x){return [x.posted_at,x.members&&x.members.full_name,x.members&&x.members.member_no,acctName(x.account),x.kind,x.mpesa_receipt,x.amount];})),"ggs-accountant-ledger.csv");
+  renderRoleWorkspace();
 }
 $("accRefresh").addEventListener("click",loadAccountantWorkspace);
 $("accCsv").addEventListener("click",exportAccountantLedger);
@@ -1035,7 +1069,7 @@ async function start(){
     document.body.classList.remove("member-on");
     role=s[0].role;$("who").textContent=s[0].full_name+" · "+(ROLES[role]||"Staff");
     document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
-    document.body.classList.add("app-on");var landingTab=role==="accountant"?"accounts":role==="credit_officer"||role==="board_credit"?"loa":role==="teller"?"con":"ov";tab(landingTab);await load();if(role==="accountant")await loadAccountantWorkspace();return;
+    document.body.classList.add("app-on");var landingTab=role==="accountant"?"accounts":role==="credit_officer"||role==="board_credit"||role==="teller"?"rolehome":"ov";tab(landingTab);await load();if(role==="accountant")await loadAccountantWorkspace();return;
   }
 
   // If no staff profile exists, look for a member profile linked to this Auth user.
