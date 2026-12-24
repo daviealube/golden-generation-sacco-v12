@@ -288,7 +288,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 </div></div>
 
 <div class="app">
-<div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
+<div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button type="button" class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out" style="margin-left:auto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
 <div class="ui-controlbar" id="ui-controlbar" aria-label="Workspace display controls"><div class="ui-find"><span aria-hidden="true">⌕</span><input id="uiQuickFind" type="search" placeholder="Find a section or item…" aria-label="Find a section or item"><button type="button" id="uiFindNext" title="Find next match">Find</button></div><div class="ui-tools"><button type="button" id="uiTheme" aria-label="Change colour theme" title="Cycle colour theme">◐ <span>Theme: System</span></button><button type="button" id="uiDensity" aria-pressed="false" title="Switch between comfortable and compact spacing">↕ <span>Compact view</span></button><button type="button" id="uiTextSize" aria-pressed="false" title="Increase reading text size">A+ <span>Text size</span></button></div></div>
 <button id="staffNavToggle" type="button" aria-label="Open navigation" aria-expanded="false" title="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="staffNavOverlay" aria-hidden="true"></div>
@@ -862,7 +862,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 <div id="memberPortal">
   <div class="member-top"><div class="in">
     <div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small>Member self-service</small></div></div>
-    <button class="btn gold sm iconbtn" id="memberOut" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+    <button type="button" class="btn gold sm iconbtn" id="memberOut" aria-label="Sign out" title="Sign out" style="margin-left:auto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
   </div></div>
   <main class="member-wrap">
     <div class="member-hero">
@@ -2276,7 +2276,19 @@ function memberExtras(){
   renderGuarReq();loadProducts();renderActivity();renderNotifications();
 }
 
-function logout(){S=null;try{sessionStorage.removeItem("ggs")}catch(e){}document.body.classList.remove("app-on","member-on")}
+function logout(){
+  var accessToken=S&&S.a?S.a:null;
+  S=null;
+  try{sessionStorage.removeItem("ggs")}catch(e){}
+  document.body.classList.remove("app-on","member-on","staff-nav-open");
+  var loginBox=$("login");if(loginBox)loginBox.style.display="";
+  var pass=$("uP");if(pass)pass.value="";
+  var err=$("uErr");if(err)err.textContent="";
+  if(accessToken){
+    fetch(URL_+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+accessToken}})
+      .catch(function(){});
+  }
+}
 async function loadStaffAdmin(){
   var box=$("staffAdminList"),auditBox=$("staffAuditList");
   if(!box||!auditBox)return;
