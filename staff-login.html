@@ -386,7 +386,7 @@ body.member-on .app{display:none}
     <div><button class="btn gold" type="button" id="myLeaveSubmit">Submit leave request</button></div>
    </div>
    <h3>My leave history</h3><div class="card scroll" id="myLeaveList"></div>
-   <h3>My attendance records</h3><div class="card scroll" id="myAttendanceList"></div>
+   <h3>My attendance records</h3><p class="note">Attendance entries are recorded by HR. This is a read-only view and does not clock staff in or out.</p><div class="card scroll" id="myAttendanceList"></div>
    <h3>Published performance reviews</h3><div class="card scroll" id="myPerformanceList"></div>
    </div>
    <h3>Report a technical issue</h3>
@@ -436,7 +436,7 @@ body.member-on .app{display:none}
    <h3 data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee">Inspection findings and corrective action status</h3><div class="card scroll" id="supFindingList" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
    <div data-roles="supervisory_committee,admin,internal_auditor"><h3>Supervisory audit trail</h3><div class="card scroll" id="supAuditList"></div></div>
   </div>
-  <div class="card" <div class="card" id="supManagementResponseDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px"><div class="eyebrow">MANAGEMENT FOLLOW-UP</div><h2 style="margin:5px 0">Responses to Supervisory Findings</h2><p class="note">Submit explanations and corrective action plans for findings assigned to your department. Only the Supervisory Committee can independently verify or close findings.</p><div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
+  <div class="card" <div class="card" id="supManagementResponseDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px"><div class="eyebrow">MANAGEMENT FOLLOW-UP</div><h2 style="margin:5px 0">Responses to Supervisory Findings</h2><p class="note">Submit management explanations and corrective action plans for findings relevant to your area. Only the Supervisory Committee can independently verify or close findings.</p><div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
     <h3>Management response to committee finding</h3><p class="note">Department officers submit explanations and corrective action plans. The Supervisory Committee independently verifies closure.</p>
     <div class="form">
      <div><label for="supResponseFinding">Finding</label><select id="supResponseFinding"></select></div>
@@ -670,7 +670,7 @@ body.member-on .app{display:none}
    </div>
    <h3>Support ticket register</h3><div class="card scroll" id="ictTickets"></div>
    <h3>ICT asset register</h3><div class="card scroll" id="ictAssets"></div>
-   <h3>System events and backup log</h3><div class="card scroll" id="ictEvents"></div>
+   <h3>System events and backup log</h3><p class="note">This register records backup and restore activity; it does not execute, schedule or verify actual backups.</p><div class="card scroll" id="ictEvents"></div>
    <h3>ICT activity audit trail</h3><div class="card scroll" id="ictAudit"></div>
   </div>
   <div class="card" id="internalAuditDesk" data-roles="internal_auditor,admin,ceo,compliance_officer" style="margin-top:18px">
