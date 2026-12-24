@@ -1287,7 +1287,7 @@ function renderRoleWorkspace(){
     actions=[["Audit engagement desk","Plan audits and record findings","rolehome"],["Financial records","Review account reports and ledger exports","accounts"],["Loan and control review","Inspect loan status and approval stages","loa"],["Operational activity","Review recent SACCO activity","activity"]];
   }else if(role==="accountant"){
     title="Accountant workspace";intro="Financial reporting and ledger review. Posting and approval controls remain segregated.";
-    stats=[["Members in scope",D.mem.length],["Ledger entries",D.led.length],["Loans in portfolio",D.loans.length],["Active members",active]];
+    stats=[["Recent ledger entries",D.led.length],["Loans in portfolio",D.loans.length],["Active loans",D.loans.filter(function(l){return ["pending","submitted","under_review","board_review","approved"].includes(l.status)}).length],["Disbursed loans",D.loans.filter(function(l){return l.status==="disbursed"}).length]];
     actions=[["Financial reports","Open the accounting reports workspace","accounts"],["Review ledger activity","Inspect recent postings","activity"]];
   }else if(role==="ict_officer"){
     title="ICT & Systems workspace";intro="Manage support tickets, equipment inventory, user-access requests, security incidents, maintenance and backup records.";
@@ -1318,7 +1318,7 @@ function renderRoleWorkspace(){
   $("roleHomeTitle").textContent=title;$("roleHomeIntro").textContent=intro;
   $("roleHomeStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
   $("roleHomeActions").innerHTML=actions.map(function(x){return '<button type="button" class="dash-action" onclick="tab(\''+x[2]+'\')"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></button>';}).join("");
-  $("roleHomeRecent").innerHTML=ledTable();
+  $("roleHomeRecent").innerHTML=["admin","ceo","teller","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"].includes(role)?ledTable():'<p class="note">Your role-specific work records are shown in the authorised modules above. Financial transaction details are not loaded into this workspace.</p>';
   renderLoansOfficer();
   renderCEOExecutiveDesk();
 }
