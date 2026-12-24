@@ -372,7 +372,7 @@ body.member-on .app{display:none}
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
-  <div class="card" id="supervisoryDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px">
+  <div class="card" id="supervisoryDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee" style="margin-top:18px">
    <div class="section-head" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"><div><div class="eyebrow">INDEPENDENT GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Supervisory Committee Oversight & Inspection</h2><p class="note">Independent reviews, factual findings, management responses and verification of corrective action. Operational management cannot edit or close committee findings.</p></div><button class="btn gold" id="supRefresh" type="button">Refresh oversight</button></div>
    <div class="stats" id="supStats" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
    <div data-roles="supervisory_committee">
@@ -407,7 +407,9 @@ body.member-on .app{display:none}
    </div>
    <h3 data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee">Supervisory reviews register</h3><div class="card scroll" id="supReviewList" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
    <h3 data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee">Inspection findings and corrective action status</h3><div class="card scroll" id="supFindingList" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
-   <div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
+   <div data-roles="supervisory_committee,admin,internal_auditor"><h3>Supervisory audit trail</h3><div class="card scroll" id="supAuditList"></div></div>
+  </div>
+  <div class="card" <div class="card" id="supManagementResponseDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px"><div class="eyebrow">MANAGEMENT FOLLOW-UP</div><h2 style="margin:5px 0">Responses to Supervisory Findings</h2><p class="note">Submit explanations and corrective action plans for findings assigned to your department. Only the Supervisory Committee can independently verify or close findings.</p><div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
     <h3>Management response to committee finding</h3><p class="note">Department officers submit explanations and corrective action plans. The Supervisory Committee independently verifies closure.</p>
     <div class="form">
      <div><label for="supResponseFinding">Finding</label><select id="supResponseFinding"></select></div>
@@ -419,9 +421,8 @@ body.member-on .app{display:none}
     </div>
    </div>
    <h3>Management responses register</h3><div class="card scroll" id="supResponseList"></div>
-   <div data-roles="supervisory_committee,admin,internal_auditor"><h3>Supervisory audit trail</h3><div class="card scroll" id="supAuditList"></div></div>
-  </div>
-  <div class="card" id="governanceDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit" style="margin-top:18px">
+   </div>
+  id="governanceDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">BOARD & COMMITTEE SECRETARIAT</div><h2 style="margin:5px 0">Board Governance Workspace</h2><p class="note">Meetings, attendance, resolutions, follow-up and governance audit trail. Board decisions are recorded here; this desk does not authorise loan disbursements or financial postings.</p></div><button class="btn gold" id="govRefresh" type="button">Refresh governance</button></div>
    <div class="stats" id="govStats"></div>
    <div data-roles="admin,board_chair,board_secretary">
