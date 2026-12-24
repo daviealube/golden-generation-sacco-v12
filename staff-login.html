@@ -196,6 +196,16 @@ body.member-on .app{display:none}
 @media(max-width:760px){.tabs{overflow-x:auto;justify-content:flex-start}.tabs button{min-width:76px;flex:0 0 auto}.activity-task,.notice-item{flex-direction:column}}
 
 </style>
+
+<style>
+#treasurerPanel .stats{margin-top:12px}
+#treasurerPanel .stat b{font-size:20px}
+#treasurerPanel .eyebrow{margin-bottom:5px}
+#btBudgetList table{min-width:760px}
+#btReviewList table{min-width:620px}
+#btBudgetList .budget-actions{display:flex;gap:6px;flex-wrap:wrap}
+#treasurerPanel .note{line-height:1.5}
+</style>
 </head>
 <body>
 <div id="login"><div class="box">
@@ -591,10 +601,19 @@ body.member-on .app{display:none}
 <div data-roles="admin,procurement_officer"><h3>Goods received</h3><div class="form"><div><label>Approved purchase order</label><select id="grPO"></select></div><div><label>Items / quantities received</label><input id="grItems"></div><div><label>Condition / variance notes</label><input id="grNotes"></div><div><label>Receipt status</label><select id="grStatus"><option>accepted</option><option>partial</option><option>rejected</option><option>quarantined</option></select></div><div><button class="btn" id="grSave">Record delivery</button></div></div></div><div class="card scroll" id="grList"></div><h3>Procurement audit trail</h3><div class="card scroll" id="procAudit"></div></div>
 </section>
 <section id="accounts" class="view" data-roles="admin,accountant,ceo,internal_auditor,board_chair,board_treasurer">
-  <div class="section-head"><div><div class="eyebrow">FINANCE & CONTROL</div><h2 style="margin:5px 0 0;font-size:22px">Accountant workspace</h2><p class="note">Financial oversight, member balances and transaction reporting. This workspace is read-only; posting permissions remain with authorised tellers and administrators.</p></div><button class="btn gold" type="button" id="accRefresh">Refresh reports</button></div>
+  <div class="section-head"><div><div class="eyebrow">FINANCE & CONTROL</div><h2 id="accTitle" style="margin:5px 0 0;font-size:22px">Accountant workspace</h2><p class="note" id="accDescription">Financial oversight, member balances and transaction reporting. This workspace is read-only; posting permissions remain with authorised tellers and administrators.</p></div><button class="btn gold" type="button" id="accRefresh">Refresh reports</button></div>
+  <div id="treasurerPanel" data-roles="board_treasurer,board_chair,admin" style="display:none">
+   <div class="card"><div class="eyebrow">BOARD FINANCIAL OVERSIGHT</div><h3 style="margin:6px 0">Financial position indicators</h3><p class="note">Read-only figures drawn from member balances and loan records. These are portfolio indicators, not audited financial statements or a bank cash balance.</p><div class="stats" id="treasuryStats"></div><p class="note">Cash and bank liquidity is not reported because the current database does not contain a reconciled cash/bank balance source.</p></div>
+   <div class="card" data-roles="board_treasurer,admin"><h3>Budget planning register</h3><p class="note">Create a draft budget period, then add budget lines. Enter the exact ledger account name used by the SACCO. Actuals are calculated from matching ledger.account entries within the budget dates; no actual figures are manually entered here.</p>
+    <div class="form"><div><label for="btPeriodName">Budget period name</label><input id="btPeriodName" maxlength="120" placeholder="FY 2027/2028"></div><div><label for="btStart">Start date</label><input id="btStart" type="date"></div><div><label for="btEnd">End date</label><input id="btEnd" type="date"></div><div><label for="btPeriodNotes">Notes</label><input id="btPeriodNotes" placeholder="Board-approved planning assumptions"></div><div><button class="btn" id="btCreatePeriod" type="button">Create draft budget</button></div></div>
+    <div class="form" style="margin-top:12px"><div><label for="btPeriodSelect">Selected budget period</label><select id="btPeriodSelect"><option value="">Select a draft period</option></select></div><div><label for="btCategory">Budget category</label><input id="btCategory" maxlength="100" placeholder="Administration / Operations"></div><div><label for="btAccount">Exact ledger account</label><input id="btAccount" maxlength="120" placeholder="Must match ledger.account"></div><div><label for="btDescription">Purpose / description</label><input id="btDescription"></div><div><label for="btAmount">Budget amount (KES)</label><input id="btAmount" type="number" min="0" step="0.01"></div><div><button class="btn gold" id="btAddLine" type="button">Add budget line</button></div></div>
+   </div>
+   <div class="card"><div class="loan"><div><h3>Budget vs recorded ledger activity</h3><p>Actuals use the selected ledger account and period dates.</p></div><button class="btn sm" id="btExport" type="button">Export budget report</button></div><div class="scroll" id="btBudgetList"><p class="note">Loading budget register…</p></div></div>
+   <div class="card" data-roles="board_treasurer,admin"><h3>Financial oversight review note</h3><div class="form"><div><label for="btReviewPeriod">Budget period</label><select id="btReviewPeriod"><option value="">Select a period</option></select></div><div><label for="btReviewType">Review cycle</label><select id="btReviewType"><option value="monthly">Monthly</option><option value="quarterly" selected>Quarterly</option><option value="annual">Annual</option><option value="exception">Exception review</option></select></div><div style="grid-column:1/-1"><label for="btObservations">Observations</label><input id="btObservations" maxlength="2000" placeholder="Explain variances, risks or financial matters requiring board attention"></div><div style="grid-column:1/-1"><label for="btRecommendations">Recommendations / action required</label><input id="btRecommendations" maxlength="2000"></div><div><button class="btn" id="btSaveReview" type="button">Record oversight review</button></div></div><div id="btReviewList" style="margin-top:14px"></div></div>
+  </div>
   <div class="stats" id="accStats"></div>
-  <div class="card"><div class="loan"><div><h3>Transaction ledger</h3><p>Latest transactions available to your account.</p></div><button class="btn sm" type="button" id="accCsv">Export CSV</button></div><div class="scroll" id="accLedger"><p class="note">Loading financial records…</p></div></div>
-  <p class="note">Figures are calculated from SACCO records returned by the database. Final financial statements, reconciliations and period closing controls will be connected as their accounting tables and approval rules are completed.</p>
+  <div class="card" id="accLedgerCard"><div class="loan"><div><h3>Transaction ledger</h3><p>Latest transactions available to your account.</p></div><button class="btn sm" type="button" id="accCsv">Export CSV</button></div><div class="scroll" id="accLedger"><p class="note">Loading financial records…</p></div></div>
+  <p class="note" id="accFootnote">Figures are calculated from SACCO records returned by the database. Final financial statements, reconciliations and period closing controls will be connected as their accounting tables and approval rules are completed.</p>
 </section>
 <section id="notifications" class="view">
   <div class="section-head"><div><div class="eyebrow">STAFF MESSAGES</div><h2 style="margin:5px 0 0;font-size:22px">Notifications & Reminders</h2><p class="note">Operational reminders and items that may need staff attention.</p></div><button class="btn gold" type="button" onclick="renderNotifications()">Refresh</button></div>
@@ -799,7 +818,7 @@ function tab(id){
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});
   document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
-document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin()})});
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin();if(b.dataset.t==="accounts"&&["accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)loadAccountantWorkspace()})});
 
 async function load(){
   var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
@@ -1370,10 +1389,12 @@ function accountantLedgerDraw(){
   accountantStats();
 }
 async function loadAccountantWorkspace(){
+  btRoleControls();
   $("accLedger").innerHTML='<p class="note">Loading financial records…</p>';
   try{
     ACC_LEDGER=await api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name,member_no)&order=posted_at.desc&limit=1000");
     accountantLedgerDraw();
+    if(["board_treasurer","board_chair","admin"].indexOf(role)>-1)await loadTreasurerWorkspace();
   }catch(e){$("accLedger").innerHTML='<p class="note">Financial records could not be loaded: '+esc(e.message)+'</p>';accountantStats();}
 }
 function exportAccountantLedger(){
@@ -1382,6 +1403,100 @@ function exportAccountantLedger(){
 }
 $("accRefresh").addEventListener("click",loadAccountantWorkspace);
 $("accCsv").addEventListener("click",exportAccountantLedger);
+
+var BT_PERIODS=[],BT_LINES=[],BT_REVIEWS=[],BT_LEDGER=[];
+function btMoney(n){return "KES "+(Number(n)||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function btDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-KE"):"—";}
+function btRoleControls(){
+  $("accTitle").textContent=role==="board_treasurer"?"Board Treasurer — Financial Oversight":role==="board_chair"?"Board Financial Oversight":role==="admin"?"Financial Oversight & Accounts":"Accountant workspace";
+  $("accDescription").textContent=role==="board_treasurer"?"Independent board-level monitoring of budgets, financial performance indicators and management follow-up. Transaction posting and ledger alteration are not available here.": "Financial reporting is read-only; posting permissions remain with authorised operational staff.";
+  $("treasurerPanel").style.display=["board_treasurer","board_chair","admin"].indexOf(role)>-1?"":"none";
+  $("accStats").style.display=role==="board_treasurer"?"none":"";
+  $("accLedgerCard").style.display=role==="board_treasurer"?"none":"";
+  $("accFootnote").style.display=role==="board_treasurer"?"none":"";
+}
+function btPeriodOptions(){
+ var opts='<option value="">Select a period</option>'+BT_PERIODS.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.period_name)+' · '+esc(p.status)+'</option>';}).join("");
+ $("btPeriodSelect").innerHTML=opts;$("btReviewPeriod").innerHTML=opts;
+}
+function btActual(line,period){
+ return BT_LEDGER.filter(function(x){var d=String(x.posted_at||"").slice(0,10);return x.account===line.ledger_account&&d>=period.period_start&&d<=period.period_end;}).reduce(function(a,x){return a+(Number(x.amount)||0);},0);
+}
+function btRenderBudgets(){
+ var html='<table><tr><th>Period / status</th><th>Budget line</th><th>Ledger account</th><th class="n">Budget (KES)</th><th class="n">Recorded ledger amount (KES)</th><th class="n">Variance (KES)</th><th>Action</th></tr>';
+ BT_PERIODS.forEach(function(p){
+  var lines=BT_LINES.filter(function(x){return x.budget_period_id===p.id;});
+  if(!lines.length)html+='<tr><td><b>'+esc(p.period_name)+'</b><br><span class="tag">'+esc(p.status)+'</span><br>'+btDate(p.period_start)+' – '+btDate(p.period_end)+'</td><td colspan="5" class="note">No budget lines added yet.</td><td></td></tr>';
+  lines.forEach(function(x,i){var actual=btActual(x,p),variance=Number(x.budget_amount)-actual;
+   html+='<tr><td>'+(i===0?'<b>'+esc(p.period_name)+'</b><br><span class="tag '+(p.status==="approved"?"ok":p.status==="returned"?"no":"wait")+'">'+esc(p.status)+'</span><br>'+btDate(p.period_start)+' – '+btDate(p.period_end):'')+'</td><td>'+esc(x.category)+'<br><span class="note">'+esc(x.description||"")+'</span></td><td>'+esc(x.ledger_account)+'</td><td class="n">'+btMoney(x.budget_amount)+'</td><td class="n">'+btMoney(actual)+'</td><td class="n">'+btMoney(variance)+'</td><td>'+(role==="board_treasurer"&&p.status==="draft"&&p.created_by===S.uid&&i===0?'<button class="btn sm gold" data-bt-submit="'+p.id+'">Submit for Board review</button>':role==="board_chair"||role==="admin"?(p.status==="submitted"?'<div class="budget-actions"><button class="btn sm" data-bt-approve="'+p.id+'">Approve</button><button class="btn sm red" data-bt-return="'+p.id+'">Return</button></div>':"—"):"—")+'</td></tr>';
+  });
+ });
+ $("btBudgetList").innerHTML=html+'</table>';
+}
+function btRenderReviews(){
+ $("btReviewList").innerHTML='<h3>Recorded oversight reviews</h3><table><tr><th>Period</th><th>Review cycle</th><th>Observations</th><th>Recommendations</th><th>Date</th></tr>'+
+ BT_REVIEWS.map(function(x){var p=BT_PERIODS.find(function(y){return y.id===x.budget_period_id;});return '<tr><td>'+esc(p?p.period_name:"Budget period")+'</td><td>'+esc(x.review_type)+'</td><td>'+esc(x.observations)+'</td><td>'+esc(x.recommendations||"—")+'</td><td>'+new Date(x.created_at).toLocaleDateString("en-KE")+'</td></tr>';}).join("")+
+ (BT_REVIEWS.length?"":'<tr><td colspan="5" class="note">No oversight review notes recorded.</td></tr>')+'</table>';
+}
+function btRenderStats(){
+ var deposits=0,shares=0,outstanding=0,disbursed=0,activeMembers=D.mem.filter(function(m){return m.status==="active"}).length;
+ Object.keys(D.bal).forEach(function(id){deposits+=Number(D.bal[id].deposits)||0;shares+=Number(D.bal[id].share_capital)||0;});
+ D.loans.forEach(function(l){if(l.status==="disbursed"){disbursed+=Number(l.principal)||0;outstanding+=Number(l.outstanding)||0;}});
+ $("treasuryStats").innerHTML=[["Active members",activeMembers],["Member deposits",btMoney(deposits)],["Share capital",btMoney(shares)],["Loans disbursed (principal)",btMoney(disbursed)],["Loan balance outstanding",btMoney(outstanding)],["Ledger records in source",BT_LEDGER.length]].map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
+}
+async function loadTreasurerWorkspace(){
+ try{
+  var r=await Promise.all([
+   api("board_budget_periods?select=*&order=period_start.desc"),
+   api("board_budget_lines?select=*&order=created_at.asc"),
+   api("board_budget_reviews?select=*&order=created_at.desc"),
+   api("ledger?select=amount,account,kind,posted_at&order=posted_at.desc&limit=5000")
+  ]);
+  BT_PERIODS=r[0]||[];BT_LINES=r[1]||[];BT_REVIEWS=r[2]||[];BT_LEDGER=r[3]||[];
+  btPeriodOptions();btRenderBudgets();btRenderReviews();btRenderStats();
+ }catch(e){$("btBudgetList").innerHTML='<p class="note">Treasury records could not be loaded: '+esc(e.message)+'</p>';toast("Treasury reports: "+e.message);}
+}
+async function btCreatePeriod(){
+ var name=$("btPeriodName").value.trim(),start=$("btStart").value,end=$("btEnd").value;
+ if(!name||!start||!end||end<start){toast("Enter a budget name and a valid start/end date.");return;}
+ await api("board_budget_periods",{method:"POST",body:{period_name:name,period_start:start,period_end:end,notes:$("btPeriodNotes").value.trim()||null,created_by:S.uid}});
+ $("btPeriodName").value="";$("btPeriodNotes").value="";toast("Draft budget period created.");await loadTreasurerWorkspace();
+}
+async function btAddLine(){
+ var pid=$("btPeriodSelect").value,category=$("btCategory").value.trim(),account=$("btAccount").value.trim(),amount=Number($("btAmount").value);
+ if(!pid||!category||!account||!Number.isFinite(amount)||amount<0){toast("Select a draft period and complete the category, exact ledger account and budget amount.");return;}
+ await api("board_budget_lines",{method:"POST",body:{budget_period_id:pid,category:category,ledger_account:account,description:$("btDescription").value.trim()||null,budget_amount:amount,created_by:S.uid}});
+ $("btCategory").value="";$("btAccount").value="";$("btDescription").value="";$("btAmount").value="";toast("Budget line added.");await loadTreasurerWorkspace();
+}
+async function btSaveReview(){
+ var pid=$("btReviewPeriod").value,obs=$("btObservations").value.trim();
+ if(!pid||obs.length<5){toast("Select a budget period and enter meaningful review observations.");return;}
+ await api("board_budget_reviews",{method:"POST",body:{budget_period_id:pid,review_type:$("btReviewType").value,observations:obs,recommendations:$("btRecommendations").value.trim()||null,created_by:S.uid}});
+ $("btObservations").value="";$("btRecommendations").value="";toast("Financial oversight review recorded.");await loadTreasurerWorkspace();
+}
+async function btPeriodDecision(id,status){
+ var note=status==="returned"?prompt("Reason for returning this budget to the Treasurer:"):null;
+ if(status==="returned"&&!String(note||"").trim()){toast("A return reason is required.");return;}
+ var patch={status:status,approved_by:S.uid,approved_at:new Date().toISOString()};
+ if(note)patch.notes=note;
+ await api("board_budget_periods?id=eq."+encodeURIComponent(id),{method:"PATCH",body:patch});
+ toast(status==="approved"?"Budget approved by Board Chair.":"Budget returned to the Treasurer.");await loadTreasurerWorkspace();
+}
+function btExport(){
+ var rows=[["Budget period","Status","Start","End","Category","Ledger account","Budget KES","Recorded ledger amount KES","Variance KES"]];
+ BT_PERIODS.forEach(function(p){BT_LINES.filter(function(x){return x.budget_period_id===p.id;}).forEach(function(x){var a=btActual(x,p);rows.push([p.period_name,p.status,p.period_start,p.period_end,x.category,x.ledger_account,x.budget_amount,a,Number(x.budget_amount)-a]);});});
+ if(rows.length===1){toast("There are no budget lines to export.");return;}dlCsv(rows,"ggs-board-budget-oversight.csv");
+}
+$("btCreatePeriod").addEventListener("click",function(){btCreatePeriod().catch(function(e){toast(e.message);});});
+$("btAddLine").addEventListener("click",function(){btAddLine().catch(function(e){toast(e.message);});});
+$("btSaveReview").addEventListener("click",function(){btSaveReview().catch(function(e){toast(e.message);});});
+$("btExport").addEventListener("click",btExport);
+document.addEventListener("click",function(e){var b=e.target.closest("[data-bt-submit],[data-bt-approve],[data-bt-return]");if(!b)return;
+ if(b.dataset.btSubmit){if(confirm("Submit this budget to the Board Chair for approval? Draft lines will become locked."))api("board_budget_periods?id=eq."+encodeURIComponent(b.dataset.btSubmit),{method:"PATCH",body:{status:"submitted"}}).then(function(){toast("Budget submitted for Board review.");loadTreasurerWorkspace();}).catch(function(x){toast(x.message);});}
+ if(b.dataset.btApprove)btPeriodDecision(b.dataset.btApprove,"approved").catch(function(x){toast(x.message);});
+ if(b.dataset.btReturn)btPeriodDecision(b.dataset.btReturn,"returned").catch(function(x){toast(x.message);});
+});
+
 function can(list){return list.split(",").indexOf(role)>-1}
 function loanCard(l){
   var g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}),cov=g.reduce(function(a,x){return a+(+x.pledged_amount)},0);
