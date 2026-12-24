@@ -181,6 +181,32 @@ body.member-on .app{display:none}
   #tabs.tabs button .nav-icon{display:none}
 }
 
+
+/* On-demand staff navigation drawer */
+#staffNavToggle{display:none;position:fixed;z-index:121;left:14px;top:76px;width:44px;height:44px;border:1px solid #ffffff30;border-radius:12px;background:var(--nav);color:#fff;box-shadow:0 5px 18px #001a1640;cursor:pointer;align-items:center;justify-content:center}
+#staffNavToggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#staffNavOverlay{display:none;position:fixed;inset:64px 0 0;background:#061b18a8;z-index:109}
+body.app-on #staffNavToggle{display:flex}
+body.staff-nav-open #staffNavOverlay{display:block}
+#tabs.tabs{position:fixed!important;left:0!important;top:64px!important;bottom:0!important;width:248px!important;height:auto!important;margin:0!important;padding:22px 14px!important;z-index:110!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;overflow-y:auto!important;overflow-x:visible!important;background:var(--nav)!important;border-top:1px solid #ffffff18!important;transform:translateX(-105%);transition:transform .2s ease;box-shadow:12px 0 30px #001a1630}
+body.staff-nav-open #tabs.tabs{transform:translateX(0)}
+#tabs.tabs:before{content:"WORKSPACE"!important;width:auto!important;text-align:left!important;font-size:10px!important;letter-spacing:.16em!important;color:#8eaaa0!important;font-weight:800!important;padding:5px 12px 9px!important}
+#tabs.tabs button{position:relative!important;width:100%!important;height:auto!important;min-height:44px!important;flex:none!important;margin:0!important;padding:11px 13px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;text-align:left!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#d5e3dd!important;font-size:13px!important;font-weight:600!important;overflow:visible!important}
+#tabs.tabs button .nav-icon{width:20px!important;height:20px!important;flex:none!important;display:grid!important;place-items:center!important}
+#tabs.tabs button .nav-icon svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#tabs.tabs button .nav-label{position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit!important;font-size:13px!important;font-weight:600!important;white-space:normal!important}
+#tabs.tabs button[aria-current="page"]{background:#ffffff17!important;color:#fff!important;border-color:#ffffff1a!important;box-shadow:inset 3px 0 var(--accent)!important}
+.wrap{padding-left:28px!important}
+@media(max-width:760px){
+ #staffNavToggle{top:72px;left:10px}
+ #staffNavOverlay{inset:0}
+ #tabs.tabs{top:0!important;bottom:0!important;width:min(290px,84vw)!important;padding:18px 13px!important;padding-top:calc(18px + env(safe-area-inset-top))!important}
+ .wrap{padding:16px 14px 88px!important}
+ #tabs.tabs button{font-size:14px!important}
+ #tabs.tabs button .nav-label{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){#tabs.tabs{transition:none}}
+
 </style>
 <style>
 .tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
@@ -253,6 +279,7 @@ body.member-on .app{display:none}
 <div class="app">
 <div class="top"><div class="in"><div class="brandlock"><div class="brandmark">G</div><div><b>GOLDEN GENERATION SACCO</b><small id="who"></small></div></div><button class="btn gold sm iconbtn" id="out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
 <div class="wrap">
+<button id="staffNavToggle" type="button" aria-label="Open navigation" aria-expanded="false" title="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="staffNavOverlay" aria-hidden="true"></div>
 <div class="tabs" id="tabs"><button data-t="rolehome" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">My workspace</button><button data-t="ov" data-roles="admin" aria-current="page">Overview</button><button data-t="staff" data-roles="admin">Staff administration</button><button data-t="activity" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Activity</button><button data-t="mem" data-roles="admin,ceo,member_services,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Members</button><button data-t="con" data-roles="admin,teller,accountant">Transactions</button><button data-t="loa" data-roles="admin,ceo,loans_officer,recovery_officer,compliance_officer,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,teller,credit_officer,board_credit,accountant">Loans</button><button data-t="accounts" data-roles="admin,ceo,accountant,internal_auditor,board_treasurer,board_chair">Accounts & Reports</button><button data-t="notifications" data-roles="admin,ceo,loans_officer,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,credit_officer,board_credit,teller,accountant">Notifications</button><button data-t="tools" data-roles="teller,credit_officer">Staff tools</button></div>
 
 <section id="ov" class="view on">
@@ -2680,6 +2707,20 @@ function renderComplaintDesk(){
   var appealSave=ev.target.closest("[data-appeal-save]");if(appealSave){var aid=appealSave.dataset.appealSave,ass=document.querySelector('[data-appeal-assignee="'+aid+'"]'),st=document.querySelector('[data-appeal-status="'+aid+'"]'),nt=document.querySelector('[data-appeal-note="'+aid+'"]'),a=complaintDeskData.appeals.find(x=>x.id===aid),c=complaintDeskData.cases.find(x=>x.id===a.complaint_id);if(ass&&ass.value&&c&&(ass.value===c.assigned_to||ass.value===c.accused_user_id)){toast("Appeals must be assigned to an independent officer.");return;}if(st&&["upheld","varied","dismissed"].includes(st.value)&&(!nt||nt.value.trim().length<10)){toast("Enter a decision note of at least 10 characters.");return;}try{await api("complaint_appeals?id=eq."+encodeURIComponent(aid),{method:"PATCH",body:{assigned_to:ass?ass.value||null:a.assigned_to,status:st?st.value:a.status,decision_note:nt?nt.value.trim()||null:a.decision_note}});toast("Appeal review saved.");await loadComplaintDesk();}catch(e){toast(e.message);}return;}
   var escBtn=ev.target.closest("[data-complaint-escalate]");if(escBtn){var id=escBtn.dataset.complaintEscalate;try{await api("complaint_cases?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:"escalated",escalated_at:new Date().toISOString(),updated_at:new Date().toISOString()}});toast("Complaint escalated for oversight.");await loadComplaintDesk();}catch(e){toast(e.message);}return;}
  });
+})();
+</script>
+
+
+<script>
+(function(){
+ var toggle=document.getElementById("staffNavToggle"),overlay=document.getElementById("staffNavOverlay"),nav=document.getElementById("tabs");
+ if(!toggle||!overlay||!nav)return;
+ function closeNav(){document.body.classList.remove("staff-nav-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation");}
+ function openNav(){document.body.classList.add("staff-nav-open");toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","Close navigation");}
+ toggle.addEventListener("click",function(){document.body.classList.contains("staff-nav-open")?closeNav():openNav();});
+ overlay.addEventListener("click",closeNav);
+ nav.addEventListener("click",function(e){if(e.target.closest("button"))closeNav();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNav();});
 })();
 </script>
 
