@@ -205,7 +205,7 @@ body.member-on .app{display:none}
     <button type="button" class="login-choice active" id="staffMode" aria-pressed="true">Staff Login</button>
     <button type="button" class="login-choice" id="memberMode" aria-pressed="false">Member Login</button>
   </div>
-  <p class="login-sub" id="loginDescription">Access the SACCO staff management workspace.</p>
+  <p class="login-sub" id="loginDescription">Sign in with your assigned staff number to open your authorised workspace.</p>
   <label for="uE">Login ID / National ID</label><input id="uE" autocomplete="username" autocapitalize="none" placeholder="Enter your login ID">
   <label for="uP">Password</label><input id="uP" type="password" autocomplete="current-password" placeholder="Enter your password">
   <p class="note" id="uErr" role="alert" style="color:var(--bad);min-height:18px"></p>
@@ -1052,7 +1052,7 @@ $("out").addEventListener("click",logout);
 $("memberOut").addEventListener("click",logout);
 (function(){try{S=JSON.parse(sessionStorage.getItem("ggs"))}catch(e){S=null}if(S){loginMode=PORTAL==="member"?"member":"staff";start().catch(function(){})}})();
 chooseLoginMode("staff");
-$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For tellers, credit officers and board credit members.";$("uE").placeholder="GGS-C001";
+$("loginHeading").textContent="Staff sign in";$("loginDescription").textContent="For administrators, accountants, tellers, credit officers and all SACCO staff.";$("uE").placeholder="GGS-C001";
 
 
 /* ===== Staff quotations: verified attribution, rotate every 60 seconds ===== */
