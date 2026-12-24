@@ -362,6 +362,50 @@ body.member-on .app{display:none}
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
+  <div class="card" id="governanceDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">BOARD & COMMITTEE SECRETARIAT</div><h2 style="margin:5px 0">Board Governance Workspace</h2><p class="note">Meetings, attendance, resolutions, follow-up and governance audit trail. Board decisions are recorded here; this desk does not authorise loan disbursements or financial postings.</p></div><button class="btn gold" id="govRefresh" type="button">Refresh governance</button></div>
+   <div class="stats" id="govStats"></div>
+   <div data-roles="admin,board_chair,board_secretary">
+    <h3>Schedule a board or committee meeting</h3><div class="form">
+     <div><label for="govMeetingType">Meeting / committee</label><select id="govMeetingType"><option value="board">Board meeting</option><option value="supervisory_committee">Supervisory Committee</option><option value="board_credit">Board Credit Committee</option><option value="audit_committee">Audit Committee</option><option value="finance_committee">Finance Committee</option><option value="other_committee">Other Committee</option></select></div>
+     <div><label for="govMeetingTitle">Meeting title</label><input id="govMeetingTitle" maxlength="180" placeholder="e.g. Quarterly Board Meeting"></div>
+     <div><label for="govMeetingDate">Date and time</label><input id="govMeetingDate" type="datetime-local"></div>
+     <div><label for="govMeetingVenue">Venue / link</label><input id="govMeetingVenue"></div>
+     <div><label for="govMeetingChair">Chairperson</label><input id="govMeetingChair"></div>
+     <div><label for="govMeetingConf">Confidentiality</label><select id="govMeetingConf"><option value="standard">Standard</option><option value="restricted">Restricted</option></select></div>
+     <div style="grid-column:1/-1"><label for="govMeetingAgenda">Agenda</label><textarea id="govMeetingAgenda" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" id="govMeetingSave" type="button">Schedule meeting</button></div>
+    </div>
+   </div>
+   <h3>Meetings and minutes</h3><div class="card scroll" id="govMeetingList"></div>
+   <div data-roles="admin,board_chair,board_secretary">
+    <h3>Record minutes / meeting outcome</h3><div class="form">
+     <div><label for="govMinutesMeeting">Meeting</label><select id="govMinutesMeeting"></select></div>
+     <div><label for="govMinutesStatus">Meeting status</label><select id="govMinutesStatus"><option value="held">Held</option><option value="scheduled">Scheduled</option><option value="cancelled">Cancelled</option></select></div>
+     <div style="grid-column:1/-1"><label for="govMinutesText">Minutes / proceedings / action notes</label><textarea id="govMinutesText" rows="4" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+     <div><button class="btn" id="govMinutesSave" type="button">Save minutes</button></div>
+    </div>
+    <h3>Record attendance</h3><div class="form">
+     <div><label for="govAttendMeeting">Meeting</label><select id="govAttendMeeting"></select></div>
+     <div><label for="govAttendStaff">Board / committee member</label><select id="govAttendStaff"></select></div>
+     <div><label for="govAttendStatus">Attendance</label><select id="govAttendStatus"><option value="present">Present</option><option value="virtual">Virtual</option><option value="absent">Absent</option><option value="apology">Apology received</option></select></div>
+     <div><label for="govAttendNote">Notes</label><input id="govAttendNote"></div>
+     <div><button class="btn" id="govAttendSave" type="button">Record attendance</button></div>
+    </div>
+   </div>
+   <h3>Attendance register</h3><div class="card scroll" id="govAttendanceList"></div>
+   <h3>Propose a board / committee resolution</h3><div class="form">
+    <div><label for="govResolutionMeeting">Meeting</label><select id="govResolutionMeeting"></select></div>
+    <div><label for="govResolutionTitle">Resolution title</label><input id="govResolutionTitle" maxlength="180"></div>
+    <div><label for="govResolutionOwner">Responsible officer / department</label><input id="govResolutionOwner"></div>
+    <div><label for="govResolutionDue">Target completion date</label><input id="govResolutionDue" type="date"></div>
+    <div style="grid-column:1/-1"><label for="govResolutionBackground">Background / rationale</label><textarea id="govResolutionBackground" rows="2" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+    <div style="grid-column:1/-1"><label for="govResolutionDecision">Proposed decision / resolution wording</label><textarea id="govResolutionDecision" rows="3" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></textarea></div>
+    <div><button class="btn" id="govResolutionSave" type="button">Submit resolution proposal</button></div>
+   </div>
+   <h3>Resolution register and implementation tracking</h3><div class="card scroll" id="govResolutionList"></div>
+   <h3>Governance audit trail</h3><div class="card scroll" id="govAuditList"></div>
+  </div>
   <div class="card" id="ceoExecutiveDesk" data-roles="ceo" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">EXECUTIVE MANAGEMENT</div><h2 style="margin:5px 0">CEO performance & management report</h2><p class="note">Live operational indicators from the SACCO records available to management. Credit decisions remain with the authorised credit chain.</p></div><button class="btn gold" type="button" onclick="renderCEOExecutiveDesk()">Refresh report</button></div>
    <div class="stats" id="ceoExecStats"></div>
@@ -741,6 +785,20 @@ async function load(){
  D.procSuppliers=[];D.procReqs=[];D.procPOs=[];D.procReceipts=[];D.procAudit=[];D.execStaff=[];
  if(["admin","procurement_officer","ceo","internal_auditor"].includes(role)){var p=await Promise.all([api("procurement_suppliers?select=*&order=supplier_name"),api("procurement_requisitions?select=*&order=created_at.desc&limit=300"),api("procurement_purchase_orders?select=*&order=created_at.desc&limit=300"),api("procurement_goods_receipts?select=*&order=received_date.desc&limit=300"),api("procurement_audit_events?select=*&order=changed_at.desc&limit=300")]);D.procSuppliers=p[0]||[];D.procReqs=p[1]||[];D.procPOs=p[2]||[];D.procReceipts=p[3]||[];D.procAudit=p[4]||[];}
  if(role==="ceo"){try{D.execStaff=await api("staff?select=staff_no,full_name,role,employment_status&order=role");}catch(e){D.execStaff=[];}}
+ D.govMeetings=[];D.govResolutions=[];D.govAttendance=[];D.govAudit=[];D.govStaff=[];
+ var govRoles=["admin","ceo","internal_auditor","board_chair","board_secretary","board_treasurer","board_member","supervisory_committee","board_credit"];
+ if(govRoles.includes(role)){
+  var g=await Promise.all([
+   api("governance_meetings?select=*&order=meeting_date.desc&limit=300"),
+   api("governance_resolutions?select=*&order=created_at.desc&limit=500"),
+   api("governance_attendance?select=*&order=created_at.desc&limit=1000"),
+   ["admin","board_chair","board_secretary","internal_auditor"].includes(role)?api("governance_audit_events?select=*&order=changed_at.desc&limit=300"):Promise.resolve([])
+  ]);
+  D.govMeetings=g[0]||[];D.govResolutions=g[1]||[];D.govAttendance=g[2]||[];D.govAudit=g[3]||[];
+ }
+ if(["admin","board_chair","board_secretary"].includes(role)){
+  try{D.govStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&role=in.(board_chair,board_secretary,board_treasurer,board_member,supervisory_committee,board_credit,ceo)&order=role");}catch(e){D.govStaff=[];}
+ }
  render();
 }
 function ledTable(){
@@ -799,7 +857,7 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();
+  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
@@ -888,6 +946,33 @@ $("poSave").addEventListener("click",function(){var sid=$("poSupplier").value,it
 $("grSave").addEventListener("click",function(){var po=$("grPO").value,items=$("grItems").value.trim();if(!po||!items){toast("Choose PO and describe delivery.");return;}var no="GGS-GRN-"+Date.now();act(this,function(){return api("procurement_goods_receipts",{method:"POST",body:{receipt_no:no,purchase_order_id:po,received_by:S.uid,items_received:[{description:items}],condition_notes:$("grNotes").value.trim()||null,status:$("grStatus").value}}).then(load);},"Goods receipt recorded.");});
 document.addEventListener("click",function(e){var s=e.target.closest("[data-ps]");if(s){act(s,()=>api("procurement_suppliers?id=eq."+s.dataset.ps,{method:"PATCH",body:{status:s.dataset.status,updated_by:S.uid,updated_at:new Date().toISOString()}}).then(load),"Supplier updated.");return;}var r=e.target.closest("[data-pr]");if(r){var status=r.dataset.decision,note=prompt("Decision note:")||"";act(r,()=>api("procurement_requisitions?id=eq."+r.dataset.pr,{method:"PATCH",body:{status:status,reviewed_by:S.uid,reviewed_at:new Date().toISOString(),review_note:note,updated_at:new Date().toISOString()}}).then(load),"Requisition "+status+".");return;}var p=e.target.closest("[data-po]");if(p){var note=prompt("Approval note:")||"";act(p,()=>api("procurement_purchase_orders?id=eq."+p.dataset.po,{method:"PATCH",body:{status:"approved",approved_by:S.uid,approved_at:new Date().toISOString(),approval_note:note,updated_at:new Date().toISOString()}}).then(load),"Purchase order approved.");}});}
 bindProcurementActions();
+
+function renderGovernanceDesk(){
+ if(!$("governanceDesk"))return;
+ var meetings=D.govMeetings||[],res=D.govResolutions||[],att=D.govAttendance||[],staff=D.govStaff||[];
+ var canManage=["admin","board_chair","board_secretary"].includes(role);
+ var fmt=function(x){return x?new Date(x).toLocaleString("en-KE"):"—"};
+ var stats=[["Meetings",meetings.length],["Upcoming",meetings.filter(function(x){return x.status==="scheduled"&&new Date(x.meeting_date)>=new Date()}).length],["Resolutions proposed",res.filter(function(x){return ["proposed","tabled","deferred"].includes(x.status)}).length],["Implementation pending",res.filter(function(x){return ["approved","in_progress"].includes(x.status)}).length]];
+ $("govStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ function fill(id,rows,label){var el=$(id);if(!el)return;var old=el.value;el.innerHTML='<option value="">Choose</option>'+rows.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>';}).join("");if(rows.some(function(x){return x.id===old}))el.value=old;}
+ fill("govMinutesMeeting",meetings,function(x){return x.meeting_no+" · "+x.title;});
+ fill("govAttendMeeting",meetings,function(x){return x.meeting_no+" · "+x.title;});
+ fill("govResolutionMeeting",meetings,function(x){return x.meeting_no+" · "+x.title;});
+ fill("govAttendStaff",staff,function(x){return x.staff_no+" · "+x.full_name+" ("+x.role.replace(/_/g," ")+")";});
+ $("govMeetingList").innerHTML=meetings.length?'<table><tr><th>Reference</th><th>Meeting</th><th>Date</th><th>Venue</th><th>Status</th><th>Minutes</th></tr>'+meetings.map(function(x){return '<tr><td>'+esc(x.meeting_no)+'</td><td>'+esc(x.title)+'<br><small>'+esc(x.meeting_type.replace(/_/g," "))+'</small></td><td>'+fmt(x.meeting_date)+'</td><td>'+esc(x.venue||"—")+'</td><td>'+esc(x.status)+'</td><td>'+esc((x.minutes||"").slice(0,180)||"Not recorded")+'</td></tr>';}).join("")+'</table>':'<p class="note">No meetings have been scheduled.</p>';
+ $("govAttendanceList").innerHTML=att.length?'<table><tr><th>Meeting</th><th>Member</th><th>Attendance</th><th>Notes</th><th>Recorded</th></tr>'+att.map(function(x){var m=meetings.find(function(y){return y.id===x.meeting_id})||{},p=staff.find(function(y){return y.user_id===x.staff_user_id})||{};return '<tr><td>'+esc(m.meeting_no||"Meeting")+'</td><td>'+esc(p.full_name||x.staff_user_id)+'</td><td>'+esc(x.attendance_status)+'</td><td>'+esc(x.notes||"—")+'</td><td>'+fmt(x.created_at)+'</td></tr>';}).join("")+'</table>':'<p class="note">No attendance records yet.</p>';
+ $("govResolutionList").innerHTML=res.length?'<table><tr><th>Reference</th><th>Resolution</th><th>Meeting</th><th>Responsible</th><th>Due</th><th>Status</th><th>Decision action</th></tr>'+res.map(function(x){var m=meetings.find(function(y){return y.id===x.meeting_id})||{},own=x.proposed_by===S.uid;var actions=canManage&&["proposed","tabled","deferred"].includes(x.status)?(["tabled","approved","deferred","rejected"].filter(function(st){return st!==x.status&&!(st==="approved"&&own)}).map(function(st){return '<button class="btn sm '+(st==="rejected"?"red":"")+'" data-gov-res="'+esc(x.id)+'" data-gov-status="'+st+'">'+st.replace(/_/g," ")+'</button>';}).join(" ")):'<span class="note">'+(own?"Submitted by you":"Read only")+'</span>';if(canManage&&["approved","in_progress"].includes(x.status))actions+='<button class="btn sm" data-gov-res="'+esc(x.id)+'" data-gov-status="'+(x.status==="approved"?"in_progress":"implemented")+'">'+(x.status==="approved"?"Start":"Mark implemented")+'</button>';return '<tr><td>'+esc(x.resolution_no)+'</td><td><b>'+esc(x.title)+'</b><br><small>'+esc(x.decision_text||x.background||"")+'</small></td><td>'+esc(m.meeting_no||"—")+'</td><td>'+esc(x.responsible_officer||"—")+'</td><td>'+esc(x.due_date||"—")+'</td><td>'+esc(x.status)+'</td><td>'+actions+'</td></tr>';}).join("")+'</table>':'<p class="note">No resolutions proposed.</p>';
+ $("govAuditList").innerHTML=(D.govAudit||[]).length?'<table><tr><th>When</th><th>Register</th><th>Action</th><th>Summary</th><th>By</th></tr>'+D.govAudit.map(function(x){return '<tr><td>'+fmt(x.changed_at)+'</td><td>'+esc(x.entity_type)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.summary||x.entity_id)+'</td><td>'+esc(x.changed_by||"—")+'</td></tr>';}).join("")+'</table>':'<p class="note">No governance audit entries are available.</p>';
+}
+function bindGovernanceActions(){
+ if($("govRefresh"))$("govRefresh").addEventListener("click",load);
+ if($("govMeetingSave"))$("govMeetingSave").addEventListener("click",function(){var title=$("govMeetingTitle").value.trim(),date=$("govMeetingDate").value;if(!title||!date){toast("Enter a meeting title and date.");return;}var no="GGS-GOV-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-5);act($("govMeetingSave"),function(){return api("governance_meetings",{method:"POST",body:{meeting_no:no,meeting_type:$("govMeetingType").value,title:title,meeting_date:new Date(date).toISOString(),venue:$("govMeetingVenue").value.trim()||null,agenda:$("govMeetingAgenda").value.trim()||null,chaired_by:$("govMeetingChair").value.trim()||null,confidentiality:$("govMeetingConf").value,created_by:S.uid,status:"scheduled"}}).then(load);},"Meeting scheduled.");});
+ if($("govMinutesSave"))$("govMinutesSave").addEventListener("click",function(){var id=$("govMinutesMeeting").value;if(!id){toast("Choose a meeting.");return;}act($("govMinutesSave"),function(){return api("governance_meetings?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{minutes:$("govMinutesText").value.trim()||null,status:$("govMinutesStatus").value,approved_minutes_by:S.uid,updated_at:new Date().toISOString()}}).then(load);},"Minutes updated.");});
+ if($("govAttendSave"))$("govAttendSave").addEventListener("click",function(){var mid=$("govAttendMeeting").value,uid=$("govAttendStaff").value;if(!mid||!uid){toast("Choose a meeting and member.");return;}act($("govAttendSave"),function(){return api("governance_attendance",{method:"POST",body:{meeting_id:mid,staff_user_id:uid,attendance_status:$("govAttendStatus").value,notes:$("govAttendNote").value.trim()||null,recorded_by:S.uid}}).then(load);},"Attendance recorded.");});
+ if($("govResolutionSave"))$("govResolutionSave").addEventListener("click",function(){var title=$("govResolutionTitle").value.trim(),decision=$("govResolutionDecision").value.trim(),mid=$("govResolutionMeeting").value;if(title.length<4||decision.length<10){toast("Enter a clear resolution title and proposed decision.");return;}var no="GGS-RES-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Date.now()).slice(-5);act($("govResolutionSave"),function(){return api("governance_resolutions",{method:"POST",body:{resolution_no:no,meeting_id:mid||null,title:title,background:$("govResolutionBackground").value.trim()||null,decision_text:decision,responsible_officer:$("govResolutionOwner").value.trim()||null,due_date:$("govResolutionDue").value||null,status:"proposed",proposed_by:S.uid}}).then(load);},"Resolution proposal submitted.");});
+ document.addEventListener("click",function(e){var b=e.target.closest("[data-gov-res]");if(!b)return;if(!["admin","board_chair","board_secretary"].includes(role))return;var status=b.dataset.govStatus,id=b.dataset.govRes;if(status==="approved"&&!(D.govResolutions||[]).some(function(x){return x.id===id&&x.proposed_by!==S.uid})){toast("A proposer cannot approve their own resolution.");return;}var note=prompt("Enter the formal board / committee decision or minute reference:")||"";if(note.trim().length<5){toast("A formal decision note is required.");return;}act(b,function(){return api("governance_resolutions?id=eq."+encodeURIComponent(id),{method:"PATCH",body:{status:status,recorded_by:S.uid,decision_text:note,updated_at:new Date().toISOString()}}).then(load);},"Resolution status updated.");});
+}
+bindGovernanceActions();
 
 function renderHRDesk(){
  if(!$("hrDesk"))return;var st=D.hrStaff||[],pr=D.hrEmployees||[],lv=D.hrLeaves||[],at=D.hrAttendance||[],rv=D.hrReviews||[],cs=D.hrCases||[],dc=D.hrDocuments||[],au=D.hrAudit||[];
