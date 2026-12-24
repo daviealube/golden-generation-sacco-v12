@@ -1003,7 +1003,7 @@ async function start(){
     document.body.classList.remove("member-on");
     role=s[0].role;$("who").textContent=s[0].full_name+" · "+(ROLES[role]||"Staff");
     document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
-    document.body.classList.add("app-on");tab("ov");await load();return;
+    document.body.classList.add("app-on");var landingTab=role==="credit_officer"||role==="board_credit"?"loa":role==="teller"?"con":"ov";tab(landingTab);await load();return;
   }
 
   // If no staff profile exists, look for a member profile linked to this Auth user.
