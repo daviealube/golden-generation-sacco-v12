@@ -372,6 +372,22 @@ body.member-on .app{display:none}
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
+  <div class="card" id="myEmploymentDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_credit,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">STAFF SELF-SERVICE</div><h2 style="margin:5px 0">My Employment & Leave</h2><p class="note">Submit your own leave request and review your published employment information, attendance and performance records.</p></div><button class="btn gold" type="button" onclick="load()">Refresh my records</button></div>
+   <div class="stats" id="myEmploymentProfile"></div>
+   <h3>Submit a leave request</h3>
+   <div class="form">
+    <div><label for="myLeaveType">Leave type</label><select id="myLeaveType"><option value="annual">Annual</option><option value="sick">Sick</option><option value="maternity">Maternity</option><option value="paternity">Paternity</option><option value="compassionate">Compassionate</option><option value="study">Study</option><option value="unpaid">Unpaid</option><option value="other">Other</option></select></div>
+    <div><label for="myLeaveStart">Start date</label><input id="myLeaveStart" type="date"></div>
+    <div><label for="myLeaveEnd">End date</label><input id="myLeaveEnd" type="date"></div>
+    <div><label for="myLeaveDays">Working days requested</label><input id="myLeaveDays" type="number" min="0.5" max="366" step="0.5"></div>
+    <div style="grid-column:1/-1"><label for="myLeaveReason">Reason / handover note</label><input id="myLeaveReason" maxlength="1000"></div>
+    <div><button class="btn gold" type="button" id="myLeaveSubmit">Submit leave request</button></div>
+   </div>
+   <h3>My leave history</h3><div class="card scroll" id="myLeaveList"></div>
+   <h3>My attendance records</h3><div class="card scroll" id="myAttendanceList"></div>
+   <h3>Published performance reviews</h3><div class="card scroll" id="myPerformanceList"></div>
+  </div>
   <div class="card" id="supervisoryDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee" style="margin-top:18px">
    <div class="section-head" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"><div><div class="eyebrow">INDEPENDENT GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Supervisory Committee Oversight & Inspection</h2><p class="note">Independent reviews, factual findings, management responses and verification of corrective action. Operational management cannot edit or close committee findings.</p></div><button class="btn gold" id="supRefresh" type="button">Refresh oversight</button></div>
    <div class="stats" id="supStats" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
@@ -887,7 +903,7 @@ var ROLES={credit_officer:"Credit Officer",loans_officer:"Loans Officer",board_c
 var ROLE_WORKSPACE_ROUTES={admin:"ov",ceo:"rolehome",credit_officer:"rolehome",loans_officer:"rolehome",board_credit:"rolehome",teller:"rolehome",accountant:"rolehome",member_services:"rolehome",recovery_officer:"rolehome",compliance_officer:"rolehome",internal_auditor:"rolehome",ict_officer:"rolehome",hr_admin:"rolehome",procurement_officer:"rolehome",board_chair:"rolehome",board_secretary:"rolehome",board_treasurer:"rolehome",board_member:"rolehome",supervisory_committee:"rolehome"};
 var ROLE_TAB_ALLOWLIST={admin:["rolehome","ov","staff","activity","mem","con","loa","accounts","notifications","tools"],ceo:["rolehome","activity","mem","loa","accounts","notifications"],credit_officer:["rolehome","mem","loa","tools","notifications"],loans_officer:["rolehome","mem","loa","notifications"],board_credit:["rolehome","mem","loa","notifications"],teller:["rolehome","mem","con","loa","notifications"],accountant:["rolehome","loa","accounts","notifications"],member_services:["rolehome","mem","notifications"],recovery_officer:["rolehome","mem","loa","notifications"],compliance_officer:["rolehome","mem","loa","notifications"],internal_auditor:["rolehome","activity","mem","loa","accounts","notifications"],ict_officer:["rolehome","notifications"],hr_admin:["rolehome","notifications"],procurement_officer:["rolehome","notifications"],board_chair:["rolehome","loa","accounts","notifications"],board_secretary:["rolehome","notifications"],board_treasurer:["rolehome","accounts","notifications"],board_member:["rolehome","notifications"],supervisory_committee:["rolehome","notifications"]};
 function applyRoleWorkspaceNavigation(){var allowed=ROLE_TAB_ALLOWLIST[role]||[];document.querySelectorAll("#tabs button").forEach(function(b){b.style.display=allowed.indexOf(b.dataset.t)>-1?"":"none";});}
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoverySchedule:[],complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoverySchedule:[],complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -953,8 +969,12 @@ async function load(){
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_support_tickets?select=*&order=updated_at.desc&limit=300"):Promise.resolve([]),
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_asset_register?select=*&order=asset_tag&limit=500"):Promise.resolve([]),
     ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_system_events?select=*&order=event_at.desc&limit=300"):Promise.resolve([]),
-    ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_activity_log?select=*&order=changed_at.desc&limit=200"):Promise.resolve([])]);
-  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];D.hrStaff=[];D.hrEmployees=[];D.hrLeaves=[];D.hrAttendance=[];D.hrReviews=[];D.hrCases=[];D.hrDocuments=[];D.hrAudit=[];
+    ["admin","ict_officer","ceo","internal_auditor"].indexOf(role)>-1?api("ict_activity_log?select=*&order=changed_at.desc&limit=200"):Promise.resolve([]),
+    api("hr_employee_records?select=department,job_title,employment_type,work_location,start_date,probation_end_date,contract_end_date&user_id=eq."+encodeURIComponent(S.uid)+"&limit=1"),
+    api("hr_leave_requests?select=id,leave_type,start_date,end_date,days_requested,status,created_at,review_note&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),
+    api("hr_attendance_records?select=id,work_date,clock_in,clock_out,break_minutes,attendance_status&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),
+    api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50")]);
+  D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];D.myHrProfile=(r[25]||[])[0]||null;D.myHrLeaves=r[26]||[];D.myHrAttendance=r[27]||[];D.myHrReviews=r[28]||[];D.hrStaff=[];D.hrEmployees=[];D.hrLeaves=[];D.hrAttendance=[];D.hrReviews=[];D.hrCases=[];D.hrDocuments=[];D.hrAudit=[];
  if(["admin","hr_admin"].includes(role)){var h=await Promise.all([api("staff?select=user_id,staff_no,full_name,role,employment_status,hired_at&order=staff_no"),api("hr_employee_records?select=*&order=department"),api("hr_leave_requests?select=*&order=created_at.desc&limit=300"),api("hr_attendance_records?select=*&order=work_date.desc&limit=500"),api("hr_performance_reviews?select=*&order=review_date.desc&limit=300"),api("hr_disciplinary_cases?select=*&order=incident_date.desc&limit=200"),api("hr_staff_documents?select=*&order=created_at.desc&limit=300"),api("hr_audit_events?select=*&order=changed_at.desc&limit=200")]);D.hrStaff=h[0]||[];D.hrEmployees=h[1]||[];D.hrLeaves=h[2]||[];D.hrAttendance=h[3]||[];D.hrReviews=h[4]||[];D.hrCases=h[5]||[];D.hrDocuments=h[6]||[];D.hrAudit=h[7]||[];}
  D.procSuppliers=[];D.procReqs=[];D.procPOs=[];D.procReceipts=[];D.procAudit=[];D.execStaff=[];
  if(["admin","procurement_officer","ceo","internal_auditor"].includes(role)){var p=await Promise.all([api("procurement_suppliers?select=*&order=supplier_name"),api("procurement_requisitions?select=*&order=created_at.desc&limit=300"),api("procurement_purchase_orders?select=*&order=created_at.desc&limit=300"),api("procurement_goods_receipts?select=*&order=received_date.desc&limit=300"),api("procurement_audit_events?select=*&order=changed_at.desc&limit=300")]);D.procSuppliers=p[0]||[];D.procReqs=p[1]||[];D.procPOs=p[2]||[];D.procReceipts=p[3]||[];D.procAudit=p[4]||[];}
@@ -1058,7 +1078,7 @@ function render(){
   $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
-  renderRoleWorkspace();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
+  renderRoleWorkspace();renderMyEmploymentDesk();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
@@ -1066,6 +1086,32 @@ function renderMemberServices(){
  var rows=D.serviceRequests||[];
  $("msRequests").innerHTML='<table><tr><th>Created</th><th>Member</th><th>Request</th><th>Status</th><th>Details</th><th>Actions</th></tr>'+(rows.map(function(r){var m=r.members||{},details=r.details&&Object.keys(r.details).length?JSON.stringify(r.details):"—";var actions=(r.status==="open"?'<button class="btn sm" data-ms-id="'+esc(r.id)+'" data-ms-status="in_progress">Start</button> ':"")+(r.status!=="resolved"&&r.status!=="rejected"?'<button class="btn sm gold" data-ms-id="'+esc(r.id)+'" data-ms-status="resolved">Resolve</button> <button class="btn sm red" data-ms-id="'+esc(r.id)+'" data-ms-status="rejected">Reject</button>':"");return '<tr><td>'+new Date(r.created_at).toLocaleString("en-KE")+'</td><td>'+esc(m.full_name)+'<br><small>'+esc(m.member_no)+'</small></td><td>'+esc(r.subject)+'<br><small>'+esc(r.request_type.replace(/_/g," "))+'</small></td><td><span class="tag '+(r.status==="resolved"?"ok":r.status==="rejected"?"no":"wait")+'">'+esc(r.status)+'</span></td><td>'+esc(details)+'</td><td>'+actions+'</td></tr>'}).join("")||'<tr><td colspan="6" class="note">No member service requests yet.</td></tr>')+'</table>';
 }
+function renderMyEmploymentDesk(){
+ var box=$("myEmploymentDesk");if(!box||!S)return;
+ var p=D.myHrProfile||{};
+ $("myEmploymentProfile").innerHTML=[
+  ["Department",p.department||"Not yet assigned"],
+  ["Job title",p.job_title||ROLES[role]||role.replace(/_/g," ")],
+  ["Employment type",p.employment_type||"Not yet recorded"],
+  ["Work location",p.work_location||"Not yet recorded"]
+ ].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b style="font-size:16px">'+esc(x[1])+'</b></div>';}).join("");
+ var leaves=D.myHrLeaves||[];
+ $("myLeaveList").innerHTML=leaves.length?'<table><tr><th>Type</th><th>Period</th><th>Days</th><th>Status</th><th>Decision note</th></tr>'+leaves.map(function(x){return '<tr><td>'+esc(x.leave_type.replace(/_/g," "))+'</td><td>'+esc(x.start_date)+' to '+esc(x.end_date)+'</td><td>'+esc(x.days_requested)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.review_note||"—")+'</td></tr>';}).join("")+'</table>':'<p class="note">You have not submitted a leave request yet.</p>';
+ var attendance=D.myHrAttendance||[];
+ $("myAttendanceList").innerHTML=attendance.length?'<table><tr><th>Date</th><th>Clock in</th><th>Clock out</th><th>Break (minutes)</th><th>Status</th></tr>'+attendance.map(function(x){return '<tr><td>'+esc(x.work_date)+'</td><td>'+esc(x.clock_in?new Date(x.clock_in).toLocaleTimeString("en-KE"):"—")+'</td><td>'+esc(x.clock_out?new Date(x.clock_out).toLocaleTimeString("en-KE"):"—")+'</td><td>'+esc(x.break_minutes)+'</td><td>'+esc(x.attendance_status.replace(/_/g," "))+'</td></tr>';}).join("")+'</table>':'<p class="note">No attendance records have been entered for you yet.</p>';
+ var reviews=D.myHrReviews||[];
+ $("myPerformanceList").innerHTML=reviews.length?'<table><tr><th>Review period</th><th>Rating</th><th>Strengths</th><th>Improvement areas</th><th>Goals</th><th>Published</th></tr>'+reviews.map(function(x){return '<tr><td>'+esc(x.review_period)+'</td><td>'+esc(x.overall_rating)+'/5</td><td>'+esc(x.strengths||"—")+'</td><td>'+esc(x.improvement_areas||"—")+'</td><td>'+esc(x.goals||"—")+'</td><td>'+esc(x.published_at?new Date(x.published_at).toLocaleDateString("en-KE"):"—")+'</td></tr>';}).join("")+'</table>':'<p class="note">No published performance reviews are available yet.</p>';
+}
+function bindMyEmploymentActions(){
+ var b=$("myLeaveSubmit");if(!b)return;
+ b.addEventListener("click",function(){
+  var start=$("myLeaveStart").value,end=$("myLeaveEnd").value,days=Number($("myLeaveDays").value);
+  if(!start||!end||end<start||!Number.isFinite(days)||days<=0||days>366){toast("Enter valid leave dates and working days.");return;}
+  act(b,function(){return api("hr_leave_requests",{method:"POST",body:{employee_user_id:S.uid,leave_type:$("myLeaveType").value,start_date:start,end_date:end,days_requested:days,reason:$("myLeaveReason").value.trim()||null}}).then(function(){$("myLeaveStart").value=$("myLeaveEnd").value=$("myLeaveDays").value=$("myLeaveReason").value="";});},"Your leave request has been submitted to HR.");
+ });
+}
+bindMyEmploymentActions();
+
 function renderInternalAuditDesk(){
  if(!$("internalAuditDesk"))return;
  var eng=D.auditEngagements||[],find=D.auditFindings||[],resp=D.auditResponses||[];
