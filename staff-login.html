@@ -663,7 +663,9 @@ function renderMemberServices(){
 function renderRecoveryDesk(){
  var panel=$("recoveryDesk");if(!panel)return;
  var today=new Date().toISOString().slice(0,10);
- var outstanding=D.loans.filter(function(l){return l.status==="disbursed"&&Number(l.outstanding)>0;});
+ var arrearsRows=D.recoverySchedule.filter(function(s){return s.due_date<today&&Math.max(0,Number(s.installment_amount)-Number(s.principal_paid||0)-Number(s.interest_paid||0))>0;});
+ var overdueLoanIds=arrearsRows.map(function(s){return s.loan_id;}).filter(function(id,i,arr){return arr.indexOf(id)===i;});
+ var outstanding=D.loans.filter(function(l){return l.status==="disbursed"&&Number(l.outstanding)>0&&overdueLoanIds.indexOf(l.id)>-1;});
  var activeCases=(D.recoveryCases||[]).filter(function(c){return ["resolved","closed"].indexOf(c.status)<0;});
  var loanOptions=outstanding.filter(function(l){return !(D.recoveryCases||[]).some(function(c){return c.loan_id===l.id;})}).map(function(l){return '<option value="'+esc(l.id)+'">'+esc(l.members&&l.members.full_name)+' · '+esc(l.members&&l.members.member_no)+' · '+esc(l.loan_products&&l.loan_products.name)+' · '+kes(l.outstanding)+'</option>'}).join("");
  $("recLoan").innerHTML='<option value="">Choose an outstanding loan</option>'+loanOptions;
@@ -704,8 +706,10 @@ function renderRoleWorkspace(){
     actions=[["Member directory","Assist members and maintain service records","mem"],["Member activity","Review recent member account activity","activity"],["Notifications","Follow up member service reminders","notifications"]];
   }else if(role==="recovery_officer"){
     title="Credit Recovery workspace";intro="Portfolio follow-up, arrears monitoring and repayment recovery coordination.";
-    var overdue=D.loans.filter(function(l){return l.status==="disbursed"&&Number(l.outstanding)>0;});
-    var arrears=D.recoverySchedule.filter(function(s){return s.due_date<new Date().toISOString().slice(0,10)});
+    var todayDate=new Date().toISOString().slice(0,10);
+    var arrears=D.recoverySchedule.filter(function(s){return s.due_date<todayDate&&Math.max(0,Number(s.installment_amount)-Number(s.principal_paid||0)-Number(s.interest_paid||0))>0;});
+    var overdueIds=arrears.map(function(s){return s.loan_id;}).filter(function(id,i,arr){return arr.indexOf(id)===i;});
+    var overdue=D.loans.filter(function(l){return l.status==="disbursed"&&Number(l.outstanding)>0&&overdueIds.indexOf(l.id)>-1;});
     stats=[["Loans requiring follow-up",overdue.length],["Outstanding portfolio",kes(overdue.reduce(function(a,l){return a+(Number(l.outstanding)||0);},0))],["Overdue instalments",arrears.length],["Open recovery cases",(D.recoveryCases||[]).filter(function(x){return ["resolved","closed"].indexOf(x.status)<0;}).length]];
     actions=[["Recovery case desk","Manage overdue loans, contacts and promises to pay","rolehome"],["Loan repayment records","Review loan balances and repayment history","loa"],["Member contact directory","Find member contact details for follow-up","mem"]];
   }else if(role==="compliance_officer"){
