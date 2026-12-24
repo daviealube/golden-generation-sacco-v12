@@ -409,7 +409,7 @@ body.member-on .app{display:none}
    <h3>Investigation register</h3><div class="card scroll" id="ciList"></div>
    <h3>Compliance audit trail</h3><div class="card scroll" id="caList"></div>
   </div>
-  <div class="card" id="internalAuditDesk" data-roles="internal_auditor,admin,ceo" style="margin-top:18px">
+  <div class="card" id="internalAuditDesk" data-roles="internal_auditor,admin,ceo,compliance_officer" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">INDEPENDENT ASSURANCE</div><h2 style="margin:5px 0">Internal Audit Desk</h2><p class="note">Plan audits, document findings, track management responses and verify corrective action. Audit records remain separate from operational registers.</p></div><button class="btn gold" type="button" id="iaRefresh">Refresh audit desk</button></div>
    <div class="stats" id="iaStats"></div>
    <div data-roles="internal_auditor">
@@ -670,8 +670,8 @@ async function load(){
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("compliance_exceptions?select=*&order=created_at.desc&limit=500"):Promise.resolve([]),
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("compliance_investigations?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("compliance_audit_events?select=*&order=changed_at.desc&limit=100"):Promise.resolve([]),
-    ["admin","ceo","internal_auditor"].indexOf(role)>-1?api("audit_engagements?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
-    ["admin","ceo","internal_auditor"].indexOf(role)>-1?api("audit_findings?select=*&order=created_at.desc&limit=500"):Promise.resolve([]),
+    ["admin","ceo","internal_auditor","compliance_officer"].indexOf(role)>-1?api("audit_engagements?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
+    ["admin","ceo","internal_auditor","compliance_officer"].indexOf(role)>-1?api("audit_findings?select=*&order=created_at.desc&limit=500"):Promise.resolve([]),
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("audit_management_responses?select=*&order=submitted_at.desc&limit=300"):Promise.resolve([]),
     ["admin","ceo","internal_auditor"].indexOf(role)>-1?api("audit_event_log?select=*&order=changed_at.desc&limit=150"):Promise.resolve([])]);
   D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];render();
