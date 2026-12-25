@@ -483,6 +483,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
       </section>
       <h2>Quick services</h2>
       <div class="svc-grid" id="svcGrid"></div>
+      <div class="member-note" id="svcPlanned" style="margin-top:12px"></div>
       <div id="svcPanel"></div>
       <h2>My financial summary</h2>
       <div class="member-grid">
@@ -808,9 +809,14 @@ $("cpGo").addEventListener("click",async function(){
 
 function memberTab(id){
   document.querySelectorAll(".member-view").forEach(function(v){v.classList.toggle("on",v.id===id)});
+  var active=null;
   document.querySelectorAll("#memberNav button").forEach(function(b){
-    if(b.dataset.mt===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+    if(b.dataset.mt===id){b.setAttribute("aria-current","page");active=b;}
+    else b.removeAttribute("aria-current");
   });
+  if(active&&window.matchMedia("(max-width: 680px)").matches){
+    active.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"nearest"});
+  }
 }
 document.querySelectorAll("#memberNav button").forEach(function(b){
   b.addEventListener("click",function(){memberTab(b.dataset.mt)});
@@ -910,7 +916,10 @@ var SERVICES=[
  ["internal","Internal transfer","Coming soon","M4 8h14l-3-3M20 16H6l3 3",0],
  ["shares","Shares trading","Coming soon","M3 17l6-6 4 4 8-8M15 7h6v6",0]
 ];
-$("svcGrid").innerHTML=SERVICES.map(function(v){return '<button class="svc'+(v[4]?'':' soon')+'" data-svc="'+v[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+v[3]+'"/></svg><span class="t">'+v[1]+'</span><span class="s">'+v[2]+'</span></button>'}).join("");
+var activeServices=SERVICES.filter(function(v){return !!v[4]});
+var plannedServices=SERVICES.filter(function(v){return !v[4]});
+$("svcGrid").innerHTML=activeServices.map(function(v){return '<button class="svc" data-svc="'+v[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+v[3]+'"/></svg><span class="t">'+v[1]+'</span><span class="s">'+v[2]+'</span></button>'}).join("");
+$("svcPlanned").innerHTML='<b>More digital services are being prepared</b><p style="margin:5px 0 0;font-size:12px;color:var(--muted)">'+plannedServices.map(function(v){return esc(v[1])}).join(" · ")+'</p><p style="margin:5px 0 0;font-size:12px;color:var(--muted)">These services are not active yet. The SACCO will announce them when they are ready.</p>';
 function setGreeting(){var h=new Date().getHours();$("greet").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function svcPanel(html){$("svcPanel").innerHTML=html}
 function svcClose(){return '<button class="btn sm" data-svc="close">Close</button>'}
