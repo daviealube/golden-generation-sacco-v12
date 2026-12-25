@@ -619,7 +619,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var kes=function(n){return "KES "+Math.round(+n||0).toLocaleString("en-KE")};
 var ROLES={credit_officer:"Credit Manager / Operations Officer",board_credit:"Board Credit Committee",teller:"Teller",admin:"Administrator"};
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[]};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[],loadStatus:null},D={mem:[],bal:{},loans:[],gs:[],led:[]};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -822,7 +822,8 @@ document.querySelectorAll("#memberNav button").forEach(function(b){
   b.addEventListener("click",function(){memberTab(b.dataset.mt)});
 });
 function moneyCell(v){return kes(v==null?0:v)}
-function memberLedgerTable(rows){
+function memberLedgerTable(rows,unavailable){
+  if(unavailable)return '<div class="member-note">Your transaction history is temporarily unavailable. No balance or transaction amount is being assumed. Please try again later.</div>';
   return '<table><tr><th>Date</th><th>Type</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr>'+
     (rows.map(function(t){
       var label=t.kind||"Posting";
@@ -860,7 +861,8 @@ async function loadMemberPortal(m){
   var balance=results[0].status==="fulfilled"?(results[0].value[0]||null):null;
   var loans=results[1].status==="fulfilled"?results[1].value:[];
   var ledger=results[2].status==="fulfilled"?results[2].value:[];
-  memberData={balance:balance,loans:loans,ledger:ledger};
+  var loadStatus={balance:results[0].status==="fulfilled",loans:results[1].status==="fulfilled",ledger:results[2].status==="fulfilled"};
+  memberData={balance:balance,loans:loans,ledger:ledger,loadStatus:loadStatus};
   try{
     var publications=await api("member_publications?select=id,publication_no,title,publication_type,summary,body,publish_at,expires_at,member_publication_documents(id,document_title,document_reference,external_url,document_date,visibility)&status=eq.published&order=publish_at.desc");
     renderMemberPublications(publications||[]);
@@ -872,13 +874,16 @@ async function loadMemberPortal(m){
 
   var dep=balance?balance.deposits:0,shares=balance?balance.share_capital:0;
   var outstanding=loans.reduce(function(sum,l){return sum+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
-  $("mDeposits").textContent=moneyCell(dep);$("mDeposits2").textContent=moneyCell(dep);
-  $("mShares").textContent=moneyCell(shares);$("mShares2").textContent=moneyCell(shares);
-  $("mOutstanding").textContent=moneyCell(outstanding);
-  $("hDep").textContent=moneyCell(dep);$("hShr").textContent=moneyCell(shares);$("hOut").textContent=moneyCell(outstanding);
-  $("mRecent").innerHTML=memberLedgerTable(ledger.slice(0,8));
-  $("mStatementTable").innerHTML=memberLedgerTable(ledger);
-  $("mLoanList").innerHTML=memberLoanCards(loans);
+  var depText=loadStatus.balance?moneyCell(dep):"Unavailable";
+  var sharesText=loadStatus.balance?moneyCell(shares):"Unavailable";
+  var loanText=loadStatus.loans?moneyCell(outstanding):"Unavailable";
+  $("mDeposits").textContent=depText;$("mDeposits2").textContent=depText;
+  $("mShares").textContent=sharesText;$("mShares2").textContent=sharesText;
+  $("mOutstanding").textContent=loanText;
+  $("hDep").textContent=depText;$("hShr").textContent=sharesText;$("hOut").textContent=loanText;
+  $("mRecent").innerHTML=memberLedgerTable(ledger.slice(0,8),!loadStatus.ledger);
+  $("mStatementTable").innerHTML=memberLedgerTable(ledger,!loadStatus.ledger);
+  $("mLoanList").innerHTML=memberLoanCards(loans,!loadStatus.loans);
 
   var problems=[];
   results.forEach(function(r,i){if(r.status==="rejected")problems.push(["savings","loans","transactions"][i]+": "+r.reason.message)});
@@ -1002,7 +1007,8 @@ function toggleSchedule(id){
     '<tr><th colspan="2">Total</th><th class="n">'+kes(tp)+'</th><th></th><th class="n">'+kes(ti)+'</th><th></th></tr></table></div>'+
     '<p class="note">This is an estimate from the loan terms. Your actual balance is the one shown in the SACCO records.</p>';
 }
-function memberLoanCards(rows){
+function memberLoanCards(rows,unavailable){
+  if(unavailable)return '<div class="member-note">Your loan records are temporarily unavailable. Please try again later or contact the SACCO office.</div>';
   return rows.map(function(l){
     var p=l.loan_products||{},st=l.status||"unknown",btns="";
     if(st==="disbursed")btns+='<button class="btn sm" data-sch="'+esc(l.id)+'">Repayment schedule</button>';
@@ -1176,6 +1182,11 @@ var LIMITS={};
 function dvRate(y){return DIV_CFG.years[y]||DIV_CFG.def}
 async function renderLimits(){
   await loadProducts();
+  if(memberData.loadStatus&&(!memberData.loadStatus.balance||!memberData.loadStatus.loans)){
+    $("limSummary").innerHTML='<div class="member-note">Loan limits cannot be displayed until your savings and loan records are available. Please try again later.</div>';
+    $("limList").innerHTML="";
+    return;
+  }
   var b=memberData.balance||{},out=(memberData.loans||[]).reduce(function(a,l){return a+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
   $("limSummary").innerHTML=[["Total deposits",b.deposits],["Share capital",b.share_capital],["Outstanding loans",out]].map(function(x){return '<div class="member-stat"><small>'+x[0]+'</small><b>'+moneyCell(x[1])+'</b></div>'}).join("");
   if(!PRODUCTS){$("limList").innerHTML='<div class="card note">Could not load loan types. Try again shortly.</div>';return}
@@ -1231,6 +1242,12 @@ function divCalc(){
   return res;
 }
 function renderDiv(){
+  if(memberData.loadStatus&&!memberData.loadStatus.ledger){
+    $("dSum").innerHTML="";
+    $("dTab").innerHTML='<div class="member-note">Dividend and interest estimates cannot be calculated because your transaction history is unavailable.</div>';
+    $("dYear").innerHTML="";
+    return;
+  }
   var rows=divCalc(),sel=$("dYear");
   if(!rows.length){$("dSum").innerHTML="";$("dTab").innerHTML='<p class="note">No transactions yet, so there is nothing to calculate.</p>';sel.innerHTML="";return}
   if(!sel.options.length||sel.options.length!==rows.length){sel.innerHTML=rows.slice().reverse().map(function(r){return '<option value="'+r.y+'">'+r.y+(r.proj?' (projected)':'')+'</option>'}).join("")}
