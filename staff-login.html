@@ -839,6 +839,10 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
   <div class="stats" id="accStats"></div>
   <div class="card" id="accLedgerCard"><div class="loan"><div><h3>Transaction ledger</h3><p>Latest transactions available to your account.</p></div><button class="btn sm" type="button" id="accCsv">Export CSV</button></div><div class="scroll" id="accLedger"><p class="note">Loading financial records…</p></div></div>
   <p class="note" id="accFootnote">Figures are calculated from SACCO records returned by the database. Final financial statements, reconciliations and period closing controls will be connected as their accounting tables and approval rules are completed.</p>
+  <div class="card" id="accountantBudgetMonitor" data-roles="accountant,admin,ceo,internal_auditor,board_chair,board_treasurer,board_secretary,board_member,supervisory_committee" style="margin-top:18px">
+   <div class="section-head"><div><div class="eyebrow">BUDGET PERFORMANCE</div><h3 style="margin:5px 0">Approved budget utilisation</h3><p class="note">Read-only monitoring of approved board budgets against posted ledger activity. Draft and returned budgets are excluded.</p></div><div><button class="btn" id="abRefresh" type="button">Refresh</button> <button class="btn gold" id="abExport" type="button">Export CSV</button></div></div>
+   <div class="stats" id="abStats"></div><div class="scroll" id="abList"><p class="note">Loading approved budgets…</p></div>
+  </div>
   <div class="card" id="accountingFoundation" style="margin-top:18px">
    <div class="section-head"><div><div class="eyebrow">DOUBLE-ENTRY ACCOUNTING</div><h3 style="margin:5px 0">Accounting foundation</h3><p class="note">Controlled journals, approved accounting periods and the SACCO chart of accounts.</p></div><button class="btn gold" id="afRefresh" type="button">Refresh accounting</button></div>
    <div class="stats" id="afStats"></div>
@@ -2103,6 +2107,7 @@ async function loadAccountingFoundation(){
   await afRefreshCashbookAndBank();
   await pcLoadFinance();
   await afLoadAuditTrail();
+  await loadAccountantBudgetMonitor();
   $("afStats").innerHTML=[["Accounts",AF_ACCOUNTS.length],["Open periods",periods.filter(function(p){return p.status==="open";}).length],["Journal drafts",journals.filter(function(j){return j.status==="draft";}).length],["Awaiting approval",journals.filter(function(j){return j.status==="submitted";}).length],["Posted journals",journals.filter(function(j){return j.status==="posted";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
   $("afJournalList").innerHTML='<table><tr><th>Entry</th><th>Date</th><th>Description</th><th>Status</th><th>Reference</th></tr>'+(journals.map(function(j){return '<tr><td>JRN-'+esc(j.entry_number)+'</td><td>'+esc(j.entry_date)+'</td><td>'+esc(j.description)+'</td><td>'+esc(j.status)+'</td><td>'+esc(j.reference||"—")+(j.status==="draft"&&j.created_by===S.uid?' <button class="btn sm" data-af-submit="'+esc(j.id)+'">Submit for approval</button>':"")+'</td></tr>';}).join("")||'<tr><td colspan="5">No journal entries yet.</td></tr>')+'</table>';
   var queue=journals.filter(function(j){return j.status==="submitted";});
@@ -2343,6 +2348,42 @@ async function loadTreasurerWorkspace(){
   btPeriodOptions();btRenderBudgets();btRenderReviews();btRenderStats();
  }catch(e){$("btBudgetList").innerHTML='<p class="note">Treasury records could not be loaded: '+esc(e.message)+'</p>';toast("Treasury reports: "+e.message);}
 }
+var AB_PERIODS=[],AB_LINES=[],AB_ACTUALS={};
+async function loadAccountantBudgetMonitor(){
+ var box=$("abList");if(!box)return;
+ try{
+  var r=await Promise.all([
+   api("board_budget_periods?select=id,period_name,period_start,period_end,status&status=eq.approved&order=period_start.desc"),
+   api("board_budget_lines?select=id,budget_period_id,category,ledger_account,description,budget_amount&order=created_at.asc")
+  ]);
+  AB_PERIODS=r[0]||[];AB_LINES=r[1]||[];AB_ACTUALS={};
+  await Promise.all(AB_PERIODS.map(async function(p){AB_ACTUALS[p.id]=await rpc("board_budget_actuals",{p_start:p.period_start,p_end:p.period_end});}));
+  var rows=[],totalBudget=0,totalActual=0,over=0,near=0;
+  AB_PERIODS.forEach(function(p){
+   AB_LINES.filter(function(x){return x.budget_period_id===p.id;}).forEach(function(x){
+    var actualRows=AB_ACTUALS[p.id]||[],match=actualRows.find(function(a){return a.ledger_account===x.ledger_account;});
+    var budget=Number(x.budget_amount)||0,actual=match?Number(match.total_amount)||0:0,variance=budget-actual,pct=budget>0?actual/budget*100:(actual>0?Infinity:0);
+    var health=actual>budget?"Over budget":pct>=80?"Near limit":"Within budget",cls=actual>budget?"no":pct>=80?"wait":"ok";
+    totalBudget+=budget;totalActual+=actual;if(actual>budget)over++;else if(pct>=80)near++;
+    rows.push('<tr><td><b>'+esc(p.period_name)+'</b><br><span class="note">'+esc(p.period_start)+' – '+esc(p.period_end)+'</span></td><td>'+esc(x.category)+'</td><td>'+esc(x.ledger_account)+'</td><td class="n">'+btMoney(budget)+'</td><td class="n">'+btMoney(actual)+'</td><td class="n">'+btMoney(variance)+'</td><td class="n">'+(Number.isFinite(pct)?pct.toFixed(1)+"%":"—")+'</td><td><span class="tag '+cls+'">'+health+'</span></td></tr>');
+   });
+  });
+  $("abStats").innerHTML=[["Approved budget",btMoney(totalBudget)],["Posted actuals",btMoney(totalActual)],["Remaining budget",btMoney(totalBudget-totalActual)],["Over-budget lines",over],["Near-limit lines",near]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+  box.innerHTML='<table><tr><th>Budget period</th><th>Category</th><th>Ledger account</th><th class="n">Approved budget</th><th class="n">Posted actual</th><th class="n">Variance</th><th class="n">Utilisation</th><th>Budget health</th></tr>'+(rows.join("")||'<tr><td colspan="8">No approved budget lines are available for monitoring.</td></tr>')+'</table>';
+ }catch(e){box.innerHTML='<p class="note">Budget performance could not be loaded: '+esc(e.message)+'</p>';}
+}
+function exportAccountantBudgetMonitor(){
+ var rows=[["Budget period","Category","Ledger account","Approved budget KES","Posted actual KES","Variance KES","Utilisation","Budget health"]];
+ AB_PERIODS.forEach(function(p){AB_LINES.filter(function(x){return x.budget_period_id===p.id;}).forEach(function(x){
+  var match=(AB_ACTUALS[p.id]||[]).find(function(a){return a.ledger_account===x.ledger_account;}),budget=Number(x.budget_amount)||0,actual=match?Number(match.total_amount)||0:0,pct=budget>0?actual/budget*100:0;
+  rows.push([p.period_name,x.category,x.ledger_account,budget,actual,budget-actual,pct.toFixed(1)+"%",actual>budget?"Over budget":pct>=80?"Near limit":"Within budget"]);
+ });});
+ if(rows.length===1){toast("There are no approved budget lines to export.");return;}
+ dlCsv(rows,"ggs-approved-budget-performance.csv");
+}
+$("abRefresh")?.addEventListener("click",loadAccountantBudgetMonitor);
+$("abExport")?.addEventListener("click",exportAccountantBudgetMonitor);
+
 async function btCreatePeriod(){
  var name=$("btPeriodName").value.trim(),start=$("btStart").value,end=$("btEnd").value;
  if(!name||!start||!end||end<start){toast("Enter a budget name and a valid start/end date.");return;}
