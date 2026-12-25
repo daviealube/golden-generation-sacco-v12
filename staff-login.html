@@ -824,6 +824,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
    <h3>Chart of Accounts</h3><div class="card scroll" id="afAccounts">Loading accounts…</div>
    <div id="afPeriodAdmin" data-roles="admin,ceo" style="margin-top:16px"><h3>Open accounting period</h3><div class="form"><div><label for="afPeriodName">Period name</label><input id="afPeriodName" placeholder="FY 2026/2027" maxlength="100"></div><div><label for="afPeriodStart">Start date</label><input id="afPeriodStart" type="date"></div><div><label for="afPeriodEnd">End date</label><input id="afPeriodEnd" type="date"></div><div><button class="btn" id="afPeriodCreate" type="button">Create open period</button></div></div></div>
    <h3 style="margin-top:18px">Accounting periods</h3><div class="card scroll" id="afPeriods">Loading periods…</div>
+   <div class="card" data-roles="admin,ceo" style="margin-top:14px"><h3>Controlled period closing</h3><p class="note">Closing is permanent in this workflow. The system blocks closure while draft or submitted journals remain and checks that posted journals balance.</p><div class="form"><div><label for="afClosePeriodSelect">Open period</label><select id="afClosePeriodSelect"></select></div><div><label for="afCloseNote">Closing note</label><input id="afCloseNote" minlength="10" placeholder="Confirm review and period close checks"></div><div><button class="btn gold" id="afClosePeriodBtn" type="button">Close accounting period</button></div></div></div>
    <div id="afJournalPrepare" data-roles="accountant,admin" style="margin-top:18px"><h3>Prepare journal entry</h3><p class="note">Enter at least two lines. Debits must equal credits. Saving creates a draft; submission sends it for independent approval.</p>
     <div class="form"><div><label for="afEntryDate">Entry date</label><input id="afEntryDate" type="date"></div><div><label for="afEntryReference">Reference</label><input id="afEntryReference" maxlength="100" placeholder="Voucher / supporting reference"></div><div style="grid-column:1/-1"><label for="afEntryDescription">Description</label><input id="afEntryDescription" maxlength="500" placeholder="Reason for this journal entry"></div></div>
     <div class="card scroll" style="margin-top:10px"><table><thead><tr><th>Account</th><th>Description</th><th>Debit (KES)</th><th>Credit (KES)</th></tr></thead><tbody id="afJournalLines"></tbody></table></div>
@@ -842,7 +843,41 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
     <div class="stats" id="afReportStats" style="margin-top:14px"></div>
     <div class="scroll" id="afReportOutput"><p class="note">Choose a report and generate it. Financial statements use posted journal data.</p></div>
    </div>
-   <p class="note">Posting is append-only by workflow: journal lines are not directly editable through the client. Cashbook, bank reconciliation and financial statements will build on approved posted journals in the next accounting stages.</p>
+   <div class="card" id="afCashbook" style="margin-top:20px">
+    <div class="eyebrow">CASH MANAGEMENT</div><h3 style="margin:5px 0">Cashbook receipts & payments</h3>
+    <p class="note">Each cashbook item creates a balanced draft journal. It must still be submitted and independently approved before it affects financial reports.</p>
+    <div class="form">
+     <div><label for="afCashDate">Transaction date</label><input id="afCashDate" type="date"></div>
+     <div><label for="afCashType">Transaction type</label><select id="afCashType"><option value="receipt">Receipt</option><option value="payment">Payment</option></select></div>
+     <div><label for="afCashAccount">Cash / bank account</label><select id="afCashAccount"></select></div>
+     <div><label for="afContraAccount">Counter account</label><select id="afContraAccount"></select></div>
+     <div><label for="afCashAmount">Amount (KES)</label><input id="afCashAmount" type="number" min="0.01" step="0.01"></div>
+     <div><label for="afCashReference">Receipt / voucher reference</label><input id="afCashReference" maxlength="100"></div>
+     <div><label for="afCashNarration">Narration</label><input id="afCashNarration" minlength="5" maxlength="500"></div>
+     <div><button class="btn gold" id="afCashSave" type="button">Save cashbook draft</button></div>
+    </div>
+    <div class="scroll" id="afCashbookList">Loading cashbook…</div>
+   </div>
+   <div class="card" id="afBankRecon" style="margin-top:20px">
+    <div class="eyebrow">BANK CONTROL</div><h3 style="margin:5px 0">Bank reconciliation register</h3>
+    <p class="note">Create a reconciliation from the bank statement, then match posted bank-ledger lines within the statement dates. The final difference is retained for review; a non-zero difference is flagged and is not treated as a clean reconciliation.</p>
+    <div class="form">
+     <div><label for="afBankAccount">Bank ledger account</label><select id="afBankAccount"></select></div>
+     <div><label for="afBankStart">Statement start</label><input id="afBankStart" type="date"></div>
+     <div><label for="afBankEnd">Statement end</label><input id="afBankEnd" type="date"></div>
+     <div><label for="afBankOpening">Opening balance (KES)</label><input id="afBankOpening" type="number" step="0.01"></div>
+     <div><label for="afBankClosing">Closing balance (KES)</label><input id="afBankClosing" type="number" step="0.01"></div>
+     <div><button class="btn gold" id="afBankCreate" type="button">Create reconciliation</button></div>
+    </div>
+    <div class="form" style="margin-top:12px">
+     <div><label for="afReconSelect">Open reconciliation</label><select id="afReconSelect"></select></div>
+     <div><button class="btn" id="afReconLoadLines" type="button">Load bank ledger lines</button></div>
+     <div><button class="btn gold" id="afReconComplete" type="button">Complete & calculate difference</button></div>
+    </div>
+    <div class="scroll" id="afReconLines">Select an open reconciliation to view its ledger lines.</div>
+    <div class="scroll" id="afReconList">Loading reconciliations…</div>
+   </div>
+   <p class="note">Journal posting remains controlled by independent approval. Period closure, cashbook entries and bank reconciliations are permission-checked by the database.</p>
   </div>
 </section>
 <section id="notifications" class="view">
@@ -1796,6 +1831,7 @@ async function loadAccountingFoundation(){
   $("afAccounts").innerHTML='<table><tr><th>Code</th><th>Account</th><th>Type</th><th>Normal balance</th><th>Status</th></tr>'+AF_ACCOUNTS.map(function(a){return '<tr><td>'+esc(a.account_code)+'</td><td>'+esc(a.account_name)+'</td><td>'+esc(a.account_type)+'</td><td>'+esc(a.normal_balance)+'</td><td>'+ (a.is_active?"Active":"Inactive")+'</td></tr>';}).join("")+'</table>';
   $("afPeriods").innerHTML='<table><tr><th>Period</th><th>Start</th><th>End</th><th>Status</th></tr>'+(periods.map(function(p){return '<tr><td>'+esc(p.period_name)+'</td><td>'+esc(p.start_date)+'</td><td>'+esc(p.end_date)+'</td><td>'+esc(p.status)+'</td></tr>';}).join("")||'<tr><td colspan="4">No accounting periods have been created.</td></tr>')+'</table>';
   var periodSelect=$("afPeriodName");if(periodSelect && periods.some(function(p){return p.status==="open";})){}
+  await afRefreshCashbookAndBank();
   $("afStats").innerHTML=[["Accounts",AF_ACCOUNTS.length],["Open periods",periods.filter(function(p){return p.status==="open";}).length],["Journal drafts",journals.filter(function(j){return j.status==="draft";}).length],["Awaiting approval",journals.filter(function(j){return j.status==="submitted";}).length],["Posted journals",journals.filter(function(j){return j.status==="posted";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
   $("afJournalList").innerHTML='<table><tr><th>Entry</th><th>Date</th><th>Description</th><th>Status</th><th>Reference</th></tr>'+(journals.map(function(j){return '<tr><td>JRN-'+esc(j.entry_number)+'</td><td>'+esc(j.entry_date)+'</td><td>'+esc(j.description)+'</td><td>'+esc(j.status)+'</td><td>'+esc(j.reference||"—")+(j.status==="draft"&&j.created_by===S.uid?' <button class="btn sm" data-af-submit="'+esc(j.id)+'">Submit for approval</button>':"")+'</td></tr>';}).join("")||'<tr><td colspan="5">No journal entries yet.</td></tr>')+'</table>';
   var queue=journals.filter(function(j){return j.status==="submitted";});
@@ -1890,6 +1926,75 @@ function afExportFinancialReport(){
 }
 $("afRunReport").addEventListener("click",function(){afRunFinancialReport().catch(function(e){toast("Report could not be generated: "+e.message);});});
 $("afExportReport").addEventListener("click",afExportFinancialReport);
+async function afRefreshCashbookAndBank(){
+ var assets=AF_ACCOUNTS.filter(function(a){return a.is_active&&a.account_type==="asset";});
+ var active=AF_ACCOUNTS.filter(function(a){return a.is_active;});
+ function fill(id,items,placeholder){var el=$(id);if(!el)return;el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.account_code)+' · '+esc(a.account_name)+'</option>';}).join("");}
+ fill("afCashAccount",assets,"Select cash / bank account");fill("afBankAccount",assets,"Select bank ledger account");fill("afContraAccount",active,"Select counter account");
+ var [cash,recons,periods]=await Promise.all([
+  api("cashbook_transactions?select=id,transaction_date,transaction_type,cash_account_id,contra_account_id,amount,reference,narration,journal_entry_id,journal_entries(status,entry_number)&order=transaction_date.desc&limit=100"),
+  api("bank_reconciliations?select=id,bank_account_id,statement_start,statement_end,opening_balance,closing_balance,status,reconciliation_difference&order=statement_end.desc&limit=100"),
+  api("accounting_periods?select=id,period_name,start_date,end_date,status&status=eq.open&order=start_date.desc")
+ ]);
+ $("afCashbookList").innerHTML='<table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Reference</th><th>Journal</th><th>Posting status</th></tr>'+(cash||[]).map(function(x){var j=x.journal_entries||{};return '<tr><td>'+esc(x.transaction_date)+'</td><td>'+esc(x.transaction_type)+'</td><td>'+afReportMoney(x.amount)+'</td><td>'+esc(x.reference||"—")+'</td><td>JRN-'+esc(j.entry_number||"—")+'</td><td>'+esc(j.status||"unknown")+'</td></tr>';}).join("")||'<tr><td colspan="6">No cashbook transactions yet.</td></tr>'+'</table>';
+ $("afClosePeriodSelect").innerHTML='<option value="">Select an open period</option>'+(periods||[]).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.period_name)+' ('+esc(p.start_date)+' – '+esc(p.end_date)+')</option>';}).join("");
+ $("afReconSelect").innerHTML='<option value="">Select an open reconciliation</option>'+(recons||[]).filter(function(r){return r.status==="open";}).map(function(r){var a=AF_ACCOUNTS.find(function(x){return x.id===r.bank_account_id;});return '<option value="'+esc(r.id)+'">'+esc(a?a.account_name:"Bank account")+' · '+esc(r.statement_start)+' to '+esc(r.statement_end)+'</option>';}).join("");
+ $("afReconList").innerHTML='<table><tr><th>Bank account</th><th>Statement period</th><th>Opening</th><th>Closing</th><th>Status</th><th>Difference (KES)</th></tr>'+(recons||[]).map(function(r){var a=AF_ACCOUNTS.find(function(x){return x.id===r.bank_account_id;});return '<tr><td>'+esc(a?a.account_name:"Unknown")+'</td><td>'+esc(r.statement_start)+' – '+esc(r.statement_end)+'</td><td>'+afReportMoney(r.opening_balance)+'</td><td>'+afReportMoney(r.closing_balance)+'</td><td>'+esc(r.status)+'</td><td>'+ (r.reconciliation_difference==null?"—":afReportMoney(r.reconciliation_difference))+'</td></tr>';}).join("")+'</table>';
+}
+async function afSaveCashbook(){
+ if(!afRoleIn(["accountant","admin"]))throw new Error("Only accounting staff can prepare cashbook entries.");
+ var date=$("afCashDate").value,type=$("afCashType").value,cash=$("afCashAccount").value,contra=$("afContraAccount").value,amount=Number($("afCashAmount").value),narration=$("afCashNarration").value.trim();
+ if(!date||!cash||!contra||!Number.isFinite(amount)||amount<=0||narration.length<5)throw new Error("Complete all required cashbook fields with a valid amount.");
+ var id=await rpc("accounting_create_cashbook_transaction",{p_date:date,p_type:type,p_cash_account:cash,p_contra_account:contra,p_amount:amount,p_reference:$("afCashReference").value.trim()||null,p_narration:narration});
+ $("afCashAmount").value="";$("afCashReference").value="";$("afCashNarration").value="";
+ toast("Cashbook transaction saved as journal draft "+id+". Submit it for approval in the journal register.");
+ await loadAccountingFoundation();
+}
+async function afCreateBankRecon(){
+ if(!afRoleIn(["accountant","admin"]))throw new Error("Only accounting staff can create reconciliations.");
+ var id=await rpc("accounting_create_bank_reconciliation",{p_account_id:$("afBankAccount").value,p_start:$("afBankStart").value,p_end:$("afBankEnd").value,p_opening:Number($("afBankOpening").value),p_closing:Number($("afBankClosing").value)});
+ toast("Bank reconciliation created.");await afRefreshCashbookAndBank();$("afReconSelect").value=id;
+}
+async function afLoadBankLines(){
+ var id=$("afReconSelect").value;if(!id)throw new Error("Select an open reconciliation.");
+ var rs=await api("bank_reconciliations?select=id,bank_account_id,statement_start,statement_end& id=eq."+encodeURIComponent(id));
+ var r=(rs||[])[0];if(!r)throw new Error("Reconciliation not found.");
+ var rows=await api("accounting_posted_ledger?select=journal_entry_id,entry_number,entry_date,journal_description,reference,line_number,line_description,account_id,debit,credit&account_id=eq."+encodeURIComponent(r.bank_account_id)+"&entry_date=gte."+encodeURIComponent(r.statement_start)+"&entry_date=lte."+encodeURIComponent(r.statement_end)+"&order=entry_date.asc,entry_number.asc");
+ var matches=await api("bank_reconciliation_matches?select=journal_line_id&reconciliation_id=eq."+encodeURIComponent(id));
+ var matched=(matches||[]).map(function(x){return x.journal_line_id;});
+ $("afReconLines").innerHTML='<table><tr><th>Date</th><th>Journal</th><th>Narration</th><th>Debit</th><th>Credit</th><th>Match</th></tr>'+(rows||[]).map(function(x){var key=x.journal_entry_id+":"+x.line_number;return '<tr><td>'+esc(x.entry_date)+'</td><td>JRN-'+esc(x.entry_number)+'</td><td>'+esc(x.line_description||x.journal_description)+'</td><td>'+afReportMoney(x.debit)+'</td><td>'+afReportMoney(x.credit)+'</td><td>'+(matched.includes(key)?'<span>Matched</span>':'<button class="btn sm" data-af-bank-match="'+esc(key)+'" data-af-bank-recon="'+esc(id)+'">Mark matched</button>')+'</td></tr>';}).join("")+'</table>';
+ window.AF_BANK_LINES=rows||[];
+}
+async function afMatchBankLine(key,id){
+ var parts=key.split(":");var row=(window.AF_BANK_LINES||[]).find(function(x){return x.journal_entry_id===parts[0]&&String(x.line_number)===parts[1];});
+ if(!row)throw new Error("Ledger line not found. Reload the reconciliation lines.");
+ var lines=await api("journal_entry_lines?select=id,journal_entry_id,line_number&journal_entry_id=eq."+encodeURIComponent(row.journal_entry_id)+"&line_number=eq."+encodeURIComponent(row.line_number));
+ if(!lines||!lines[0])throw new Error("Journal line could not be identified.");
+ await rpc("accounting_match_bank_line",{p_reconciliation_id:id,p_journal_line_id:lines[0].id,p_statement_reference:null});
+ toast("Ledger line marked as matched.");await afLoadBankLines();
+}
+async function afCompleteBankRecon(){
+ var id=$("afReconSelect").value;if(!id)throw new Error("Select an open reconciliation.");
+ var note=prompt("Add a note about the reconciliation review (optional):")||null;
+ var diff=await rpc("accounting_complete_bank_reconciliation",{p_reconciliation_id:id,p_note:note});
+ toast("Reconciliation completed. Difference: KES "+afReportMoney(diff)+(Number(diff)===0?" — matched.":" — flagged for further review."));
+ await afRefreshCashbookAndBank();
+}
+async function afCloseAccountingPeriod(){
+ if(!afRoleIn(["admin","ceo"]))throw new Error("Only the CEO or administrator can close an accounting period.");
+ var id=$("afClosePeriodSelect").value,note=$("afCloseNote").value.trim();if(!id||note.length<10)throw new Error("Select an open period and enter a closing note of at least 10 characters.");
+ if(!confirm("Close this accounting period permanently? New journals will be blocked for its dates."))return;
+ await rpc("accounting_close_period",{p_period_id:id,p_note:note});
+ $("afCloseNote").value="";toast("Accounting period closed successfully.");await loadAccountingFoundation();
+}
+document.addEventListener("click",function(e){
+ var m=e.target.closest("[data-af-bank-match]");if(m)afMatchBankLine(m.dataset.afBankMatch,m.dataset.afBankRecon).catch(function(x){toast(x.message);});
+});
+$("afCashSave").addEventListener("click",function(){afSaveCashbook().catch(function(e){toast(e.message);});});
+$("afBankCreate").addEventListener("click",function(){afCreateBankRecon().catch(function(e){toast(e.message);});});
+$("afReconLoadLines").addEventListener("click",function(){afLoadBankLines().catch(function(e){toast(e.message);});});
+$("afReconComplete").addEventListener("click",function(){afCompleteBankRecon().catch(function(e){toast(e.message);});});
+$("afClosePeriodBtn").addEventListener("click",function(){afCloseAccountingPeriod().catch(function(e){toast(e.message);});});
 async function loadAccountantWorkspace(){
   btRoleControls();
   try{await loadAccountingFoundation();}catch(e){console.warn("Accounting foundation:",e.message);}
