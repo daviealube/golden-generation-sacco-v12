@@ -937,7 +937,7 @@ function svcAction(k){
   }
   if(k==="mini"){
     var rows=(d.ledger||[]).slice(0,5);
-    svcPanel('<div class="card"><div class="loan"><h3>Mini-statement</h3>'+svcClose()+'</div><div class="member-table">'+(rows.length?memberLedgerTable(rows):'<p class="note">No transactions yet.</p>')+'</div><p style="margin:10px 0 0"><button class="btn sm gold" data-svc="fullstmt">View full statement</button></p></div>');return;
+    svcPanel('<div class="card"><div class="loan"><h3>Mini-statement</h3>'+svcClose()+'</div><div class="member-table">'+(d.loadStatus&&!d.loadStatus.ledger?memberLedgerTable([],true):(rows.length?memberLedgerTable(rows):'<p class="note">No transactions yet.</p>'))+'</div><p style="margin:10px 0 0"><button class="btn sm gold" data-svc="fullstmt">View full statement</button></p></div>');return;
   }
   if(k==="fullstmt"){svcPanel("");memberTab("mstatement");return}
   if(k==="apply"){svcPanel("");memberTab("mapply");return}
