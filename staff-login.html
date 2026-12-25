@@ -261,6 +261,95 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 #btBudgetList .budget-actions{display:flex;gap:6px;flex-wrap:wrap}
 #treasurerPanel .note{line-height:1.5}
 </style>
+
+<style id="ggs-2026-system-ui">
+/* ===== Golden Generation SACCO — unified staff workspace refresh ===== */
+:root{--ggs-shadow:0 8px 26px rgba(16,53,42,.055);--ggs-radius:17px}
+body{background:#f2f6f2;color:#172b25}
+.top{background:rgba(10,48,43,.97);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff18}
+.top .in{max-width:none;min-height:48px}
+.top .brandlock b{letter-spacing:.045em}
+.top .brandmark{box-shadow:0 5px 14px #001b1740}
+.wrap{padding-top:28px!important}
+.view{max-width:1600px;margin:0 auto}
+.view.on{animation:ggsPageIn .2s ease both}
+@keyframes ggsPageIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view h2{color:#18352c}
+.section-head{padding-bottom:14px;border-bottom:1px solid #e2eae3}
+.eyebrow{color:#72877b}
+.card,.dash-work-item,.dash-action,.activity-task,.notice-item{
+  border-color:#e0e9e1;border-radius:var(--ggs-radius);
+  box-shadow:var(--ggs-shadow);background:#fff
+}
+.card{padding:19px}
+.stats{gap:13px}
+.stat{min-height:112px}
+.stat small{color:#6e8176}
+.stat b{color:#174d3e;font-variant-numeric:tabular-nums}
+.dash-welcome{
+  position:relative;overflow:hidden;padding:27px 29px;border-radius:22px;
+  background:radial-gradient(circle at 92% -15%,rgba(231,190,92,.25),transparent 32%),
+    linear-gradient(115deg,#0b332e,#145347 65%,#1d6a57);
+  box-shadow:0 16px 38px rgba(12,57,47,.16)
+}
+.dash-welcome:after{content:"";position:absolute;right:-65px;bottom:-145px;width:300px;height:300px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff06;pointer-events:none}
+.dash-welcome>*{position:relative;z-index:1}
+.dash-welcome h2{font-size:clamp(22px,2.4vw,29px);letter-spacing:-.035em}
+.dash-actions{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:13px}
+.dash-action{min-height:102px;padding:18px;text-align:left}
+.dash-action:hover{border-color:#a8cbb6;box-shadow:0 12px 24px rgba(16,70,52,.09)}
+.dash-action strong{font-size:14px;color:#174d3e}
+.dash-workload{gap:13px}
+.dash-work-item{padding:18px}
+.dash-work-item b{color:#174d3e;font-variant-numeric:tabular-nums}
+.activity-task,.notice-item{padding:16px 18px}
+.notice-item.unread{border-left:4px solid #d8a83e}
+input,select,textarea{
+  border:1px solid #dce6de!important;border-radius:11px!important;
+  background:#fbfdfb!important;color:#1b3028!important;min-height:43px
+}
+textarea{padding:11px;font:inherit;max-width:100%}
+input:focus,select:focus,textarea:focus{
+  border-color:#2b8065!important;box-shadow:0 0 0 3px rgba(43,128,101,.12);outline:0
+}
+label{color:#5f7569;font-weight:700}
+.btn{min-height:41px;border-radius:11px;font-weight:750;box-shadow:none}
+.btn.gold{background:linear-gradient(110deg,#ebc96f,#dca83d);color:#20352b}
+.btn:not(.gold):not(.red){background:#12483e}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.scroll{border-radius:14px}
+table{font-variant-numeric:tabular-nums}
+th{background:#f3f7f3;color:#687c70;letter-spacing:.07em}
+td{color:#30483d}
+tr:last-child td{border-bottom:0}
+.tag{font-weight:700}
+.ui-controlbar{border-radius:15px;padding:11px 13px;box-shadow:var(--ggs-shadow)}
+.ui-find input{background:#f7faf7!important}
+.ui-find .ui-search-button{border-radius:0 11px 11px 0}
+#staffNavToggle{border:1px solid #ffffff2b;box-shadow:0 8px 22px #001b1745}
+#staffNavOverlay{backdrop-filter:blur(2px)}
+#tabs.tabs{background:#0c332e!important}
+#tabs.tabs button{border-radius:12px!important}
+#tabs.tabs button[aria-current="page"]{background:#ffffff19!important;border-color:#ffffff22!important;box-shadow:inset 3px 0 #e6b84e!important}
+#tabs.tabs button:hover{background:#ffffff10!important}
+.toast{border:1px solid #ffffff20;border-radius:14px;box-shadow:0 12px 35px #001b1740}
+@media(max-width:760px){
+ .wrap{padding:16px 14px 92px!important}
+ .dash-welcome{border-radius:18px;padding:20px}
+ .dash-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .dash-action{padding:14px;min-height:92px}
+ .card{padding:14px;border-radius:14px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #staffNavToggle{top:74px}
+}
+@media(max-width:420px){
+ .dash-actions{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr 1fr}
+ .stat b{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}.dash-action,.btn{transition:none}}
+</style>
+
 </head>
 <body>
 <div id="login"><div class="box">
@@ -280,8 +369,8 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
   <label for="fI">National ID</label><input id="fI" inputmode="numeric" autocapitalize="none" autocomplete="off">
   <button class="btn" id="fRequest" type="button" style="width:100%">Send reset code</button>
   <label for="fC">One-time code</label><input id="fC" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
-  <label for="fP">New password (at least 8 characters)</label><input id="fP" type="password" autocomplete="new-password">
-  <label for="fP2">Confirm new password</label><input id="fP2" type="password" autocomplete="new-password">
+  <label for="fP">New password (at least 8 characters)</label><input id="fP" type="password" minlength="8" autocomplete="new-password">
+  <label for="fP2">Confirm new password</label><input id="fP2" type="password" minlength="8" autocomplete="new-password">
   <p class="note" id="fErr" role="alert" style="color:var(--bad);min-height:18px"></p><button class="btn gold" id="fGo" style="width:100%">Verify code and reset password</button></div></div>
   <p class="note" id="memberJoinNote" style="text-align:center;margin:18px 0 0;display:none">New member? Your member record and phone number must first be verified and linked by the SACCO registration process.</p>
   <p style="text-align:center;margin:14px 0 0"><a href="/" style="color:var(--brand)">&larr; All portals</a></p>
@@ -314,7 +403,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
   <h2>Loan workload</h2><div class="dash-workload" id="dashWorkload"></div>
   <h2>Latest postings</h2><div class="card scroll" id="latest"></div>
   <div class="dash-shortcuts"><button class="btn" type="button" onclick="tab('activity')">Open Staff Activity Centre</button><button class="btn gold" type="button" onclick="tab('notifications')">View notifications</button></div>
-  <h2>Change my password</h2><div class="card"><div class="form"><div><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"></div><div><label for="cp2">Repeat it</label><input id="cp2" type="password" autocomplete="new-password"></div><div><button class="btn" id="cpGo">Change</button></div></div></div>
+  <h2>Change my password</h2><div class="card"><div class="form"><div><label for="cp1">New password</label><input id="cp1" type="password" minlength="8" autocomplete="new-password"></div><div><label for="cp2">Repeat it</label><input id="cp2" type="password" minlength="8" autocomplete="new-password"></div><div><button class="btn" id="cpGo">Change</button></div></div></div>
 </section>
 
 <section id="activity" class="view">
@@ -976,8 +1065,8 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
         <p class="note">To change your name or phone number, please visit the SACCO office. Your phone receives your password reset codes.</p></div>
       <h2>Change password</h2>
       <div class="card"><div class="form">
-        <div><label for="mPass1">New password</label><input id="mPass1" type="password" autocomplete="new-password"></div>
-        <div><label for="mPass2">Repeat new password</label><input id="mPass2" type="password" autocomplete="new-password"></div>
+        <div><label for="mPass1">New password</label><input id="mPass1" type="password" minlength="8" autocomplete="new-password"></div>
+        <div><label for="mPass2">Repeat new password</label><input id="mPass2" type="password" minlength="8" autocomplete="new-password"></div>
         <div><button class="btn" id="mPassGo">Update password</button></div>
       </div></div>
     </section>
@@ -1979,7 +2068,7 @@ $("pGo").addEventListener("click",async function(){
 });
 $("cpGo").addEventListener("click",async function(){
   var a=$("cp1").value,b=$("cp2").value;
-  if(a.length<6){toast("Use at least 6 characters.");return}
+  if(a.length<8){toast("Use a password with at least 8 characters.");return}
   if(a!==b){toast("The two passwords do not match.");return}
   $("cpGo").disabled=true;
   try{
@@ -2052,7 +2141,7 @@ async function loadMemberPortal(m){
 }
 $("mPassGo").addEventListener("click",async function(){
   var a=$("mPass1").value,b=$("mPass2").value;
-  if(a.length<6){toast("Use at least 6 characters.");return}
+  if(a.length<8){toast("Use a password with at least 8 characters.");return}
   if(a!==b){toast("The passwords do not match.");return}
   $("mPassGo").disabled=true;
   try{
@@ -2376,7 +2465,7 @@ async function start(){
     document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
      applyRoleWorkspaceNavigation();
     var workspaceButton=document.querySelector('#tabs button[data-t="rolehome"]');
-    if(workspaceButton)workspaceButton.textContent=ROLES[role]+" Workspace";
+    if(workspaceButton){var workspaceLabel=workspaceButton.querySelector(".nav-label");if(workspaceLabel)workspaceLabel.textContent=ROLES[role]+" Workspace";else workspaceButton.textContent=ROLES[role]+" Workspace";workspaceButton.setAttribute("aria-label",ROLES[role]+" Workspace");workspaceButton.setAttribute("title",ROLES[role]+" Workspace");}
     document.body.classList.add("app-on");
     tab(ROLE_WORKSPACE_ROUTES[role]);
     await load();
