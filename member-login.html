@@ -359,8 +359,8 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
   <label for="fI">National ID</label><input id="fI" inputmode="numeric" autocapitalize="none" autocomplete="off">
   <button class="btn" id="fRequest" type="button" style="width:100%">Send reset code</button>
   <label for="fC">One-time code</label><input id="fC" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
-  <label for="fP">New password (at least 8 characters)</label><input id="fP" type="password" autocomplete="new-password">
-  <label for="fP2">Confirm new password</label><input id="fP2" type="password" autocomplete="new-password">
+  <label for="fP">New password (at least 8 characters)</label><input id="fP" type="password" minlength="8" autocomplete="new-password">
+  <label for="fP2">Confirm new password</label><input id="fP2" type="password" minlength="8" autocomplete="new-password">
   <p class="note" id="fErr" role="alert" style="color:var(--bad);min-height:18px"></p><button class="btn gold" id="fGo" style="width:100%">Verify code and reset password</button></div></div>
   <p class="note" id="memberJoinNote" style="text-align:center;margin:18px 0 0;display:none">New member? Your member record and phone number must first be verified and linked by the SACCO registration process.</p>
   <p style="text-align:center;margin:14px 0 0"><a href="/" style="color:var(--brand)">&larr; All portals</a></p>
@@ -375,8 +375,8 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 
 <section id="ov" class="view on"><div class="section-head"><div><div class="eyebrow">SACCO OPERATIONS</div><h2 style="margin:5px 0 0;font-size:22px">Dashboard overview</h2><p class="note" style="margin:5px 0 0">A live snapshot of Golden Generation SACCO activity.</p></div></div><div class="stats" id="stats"></div><h2>Latest postings</h2><div class="card scroll" id="latest"></div>
   <h2>Change my password</h2><div class="card"><div class="form">
-    <div><label for="cp1">New password</label><input id="cp1" type="password" autocomplete="new-password"></div>
-    <div><label for="cp2">Repeat it</label><input id="cp2" type="password" autocomplete="new-password"></div>
+    <div><label for="cp1">New password</label><input id="cp1" type="password" minlength="8" autocomplete="new-password"></div>
+    <div><label for="cp2">Repeat it</label><input id="cp2" type="password" minlength="8" autocomplete="new-password"></div>
     <div><button class="btn" id="cpGo">Change</button></div></div></div></section>
 
 <section id="mem" class="view">
@@ -600,8 +600,8 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
         <p class="note">To change your name or phone number, please visit the SACCO office. Your phone receives your password reset codes.</p></div>
       <h2>Change password</h2>
       <div class="card"><div class="form">
-        <div><label for="mPass1">New password</label><input id="mPass1" type="password" autocomplete="new-password"></div>
-        <div><label for="mPass2">Repeat new password</label><input id="mPass2" type="password" autocomplete="new-password"></div>
+        <div><label for="mPass1">New password</label><input id="mPass1" type="password" minlength="8" autocomplete="new-password"></div>
+        <div><label for="mPass2">Repeat new password</label><input id="mPass2" type="password" minlength="8" autocomplete="new-password"></div>
         <div><button class="btn" id="mPassGo">Update password</button></div>
       </div></div>
     </section>
@@ -795,7 +795,7 @@ $("pGo").addEventListener("click",async function(){
 });
 $("cpGo").addEventListener("click",async function(){
   var a=$("cp1").value,b=$("cp2").value;
-  if(a.length<6){toast("Use at least 6 characters.");return}
+  if(a.length<8){toast("Use a password with at least 8 characters.");return}
   if(a!==b){toast("The two passwords do not match.");return}
   $("cpGo").disabled=true;
   try{
@@ -884,7 +884,7 @@ async function loadMemberPortal(m){
 }
 $("mPassGo").addEventListener("click",async function(){
   var a=$("mPass1").value,b=$("mPass2").value;
-  if(a.length<6){toast("Use at least 6 characters.");return}
+  if(a.length<8){toast("Use a password with at least 8 characters.");return}
   if(a!==b){toast("The passwords do not match.");return}
   $("mPassGo").disabled=true;
   try{
