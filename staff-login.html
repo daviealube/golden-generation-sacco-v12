@@ -831,6 +831,17 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
    </div>
    <h3 style="margin-top:18px">Journal register</h3><div class="card scroll" id="afJournalList">Loading journals…</div>
    <div id="afReviewQueue" data-roles="admin,ceo" style="margin-top:18px"><h3>Journal approval queue</h3><p class="note">Only the CEO or an administrator may approve or reject a submitted journal. The preparer cannot approve their own entry.</p><div class="card scroll" id="afReviewList">Loading approvals…</div></div>
+   <div class="card" id="afFinancialReports" style="margin-top:20px">
+    <div class="section-head"><div><div class="eyebrow">FINANCIAL REPORTING</div><h3 style="margin:5px 0">Management financial statements</h3><p class="note">Reports include approved and posted journals only. Draft, submitted and rejected journals are excluded.</p></div></div>
+    <div class="form">
+     <div><label for="afReportType">Report</label><select id="afReportType"><option value="trial">Trial balance</option><option value="ledger">General ledger</option><option value="income">Income statement</option><option value="balance">Balance sheet</option></select></div>
+     <div><label for="afReportFrom">From date</label><input id="afReportFrom" type="date"></div>
+     <div><label for="afReportTo">To / as at date</label><input id="afReportTo" type="date"></div>
+     <div><button class="btn gold" id="afRunReport" type="button">Generate report</button> <button class="btn" id="afExportReport" type="button">Export CSV</button></div>
+    </div>
+    <div class="stats" id="afReportStats" style="margin-top:14px"></div>
+    <div class="scroll" id="afReportOutput"><p class="note">Choose a report and generate it. Financial statements use posted journal data.</p></div>
+   </div>
    <p class="note">Posting is append-only by workflow: journal lines are not directly editable through the client. Cashbook, bank reconciliation and financial statements will build on approved posted journals in the next accounting stages.</p>
   </div>
 </section>
@@ -1829,6 +1840,56 @@ $("afRefresh").addEventListener("click",function(){loadAccountingFoundation().ca
 $("afPeriodCreate").addEventListener("click",function(){afCreatePeriod().catch(function(e){toast(e.message);});});
 $("afJournalAddLine").addEventListener("click",afAddLine);
 $("afJournalSave").addEventListener("click",function(){afSaveJournal().catch(function(e){toast(e.message);});});
+var AF_LAST_REPORT=[];
+function afReportMoney(v){return afMoney(Number(v)||0);}
+async function afRunFinancialReport(){
+ var type=$("afReportType").value,from=$("afReportFrom").value,to=$("afReportTo").value;
+ if(type==="ledger"||type==="income"||type==="trial"){
+  if(from&&to&&from>to)throw new Error("The start date cannot be after the end date.");
+ }
+ if(type==="balance"&&!to)throw new Error("Select an as-at date for the balance sheet.");
+ var filters="select=journal_entry_id,entry_number,entry_date,journal_description,reference,line_number,line_description,account_id,account_code,account_name,account_type,normal_balance,debit,credit&order=entry_date.asc,entry_number.asc,line_number.asc";
+ if(type==="balance"){filters+="&entry_date=lte."+encodeURIComponent(to);}
+ else {if(from)filters+="&entry_date=gte."+encodeURIComponent(from);if(to)filters+="&entry_date=lte."+encodeURIComponent(to);}
+ var rows=await api("accounting_posted_ledger?"+filters);
+ rows=rows||[];
+ var groups={};rows.forEach(function(r){var g=groups[r.account_id]||(groups[r.account_id]={account_id:r.account_id,account_code:r.account_code,account_name:r.account_name,account_type:r.account_type,normal_balance:r.normal_balance,debit:0,credit:0});g.debit+=Number(r.debit)||0;g.credit+=Number(r.credit)||0;});
+ var data=Object.values(groups).sort(function(a,b){return a.account_code.localeCompare(b.account_code);});
+ var stats=[],html="",totalD=0,totalC=0;
+ if(type==="ledger"){
+  AF_LAST_REPORT=rows.map(function(r){return {"Entry": "JRN-"+r.entry_number,"Date":r.entry_date,"Account code":r.account_code,"Account":r.account_name,"Description":r.line_description||r.journal_description,"Reference":r.reference||"","Debit":Number(r.debit)||0,"Credit":Number(r.credit)||0};});
+  totalD=rows.reduce(function(n,r){return n+(Number(r.debit)||0);},0);totalC=rows.reduce(function(n,r){return n+(Number(r.credit)||0);},0);
+  html='<table><tr><th>Date</th><th>Journal</th><th>Account</th><th>Description</th><th class="n">Debit (KES)</th><th class="n">Credit (KES)</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.entry_date)+'</td><td>JRN-'+esc(r.entry_number)+'</td><td>'+esc(r.account_code)+' · '+esc(r.account_name)+'</td><td>'+esc(r.line_description||r.journal_description)+'</td><td class="n">'+afReportMoney(r.debit)+'</td><td class="n">'+afReportMoney(r.credit)+'</td></tr>';}).join("")+'</table>';
+ }else if(type==="trial"){
+  AF_LAST_REPORT=data.map(function(g){var net=g.debit-g.credit;return {"Account code":g.account_code,"Account":g.account_name,"Type":g.account_type,"Total debits":g.debit,"Total credits":g.credit,"Closing debit":Math.max(net,0),"Closing credit":Math.max(-net,0)};});
+  totalD=data.reduce(function(n,g){return n+g.debit;},0);totalC=data.reduce(function(n,g){return n+g.credit;},0);
+  html='<table><tr><th>Code</th><th>Account</th><th>Type</th><th class="n">Debits</th><th class="n">Credits</th><th class="n">Debit balance</th><th class="n">Credit balance</th></tr>'+data.map(function(g){var net=g.debit-g.credit;return '<tr><td>'+esc(g.account_code)+'</td><td>'+esc(g.account_name)+'</td><td>'+esc(g.account_type)+'</td><td class="n">'+afReportMoney(g.debit)+'</td><td class="n">'+afReportMoney(g.credit)+'</td><td class="n">'+afReportMoney(Math.max(net,0))+'</td><td class="n">'+afReportMoney(Math.max(-net,0))+'</td></tr>';}).join("")+'<tr><th colspan="3">Totals</th><th class="n">'+afReportMoney(totalD)+'</th><th class="n">'+afReportMoney(totalC)+'</th><th class="n">'+afReportMoney(data.reduce(function(n,g){return n+Math.max(g.debit-g.credit,0);},0))+'</th><th class="n">'+afReportMoney(data.reduce(function(n,g){return n+Math.max(g.credit-g.debit,0);},0))+'</th></tr></table>';
+ }else if(type==="income"){
+  var inc=data.filter(function(g){return g.account_type==="income";}),exp=data.filter(function(g){return g.account_type==="expense";});
+  var income=inc.reduce(function(n,g){return n+g.credit-g.debit;},0),expenses=exp.reduce(function(n,g){return n+g.debit-g.credit;},0),surplus=income-expenses;
+  AF_LAST_REPORT=data.filter(function(g){return ["income","expense"].includes(g.account_type);}).map(function(g){return {"Account code":g.account_code,"Account":g.account_name,"Category":g.account_type,"Amount":g.account_type==="income"?g.credit-g.debit:g.debit-g.credit};});
+  html='<h3>Income</h3><table><tr><th>Code</th><th>Account</th><th class="n">Amount (KES)</th></tr>'+inc.map(function(g){return '<tr><td>'+esc(g.account_code)+'</td><td>'+esc(g.account_name)+'</td><td class="n">'+afReportMoney(g.credit-g.debit)+'</td></tr>';}).join("")+'<tr><th colspan="2">Total income</th><th class="n">'+afReportMoney(income)+'</th></tr></table><h3>Expenses</h3><table><tr><th>Code</th><th>Account</th><th class="n">Amount (KES)</th></tr>'+exp.map(function(g){return '<tr><td>'+esc(g.account_code)+'</td><td>'+esc(g.account_name)+'</td><td class="n">'+afReportMoney(g.debit-g.credit)+'</td></tr>';}).join("")+'<tr><th colspan="2">Total expenses</th><th class="n">'+afReportMoney(expenses)+'</th></tr></table><h3>Net '+(surplus>=0?"surplus":"deficit")+'</h3><b>'+afReportMoney(Math.abs(surplus))+' KES</b>';
+  stats=[["Income",afReportMoney(income)],["Expenses",afReportMoney(expenses)],["Net surplus / (deficit)",afReportMoney(surplus)]];
+ }else{
+  var assets=data.filter(function(g){return g.account_type==="asset";}),liabs=data.filter(function(g){return g.account_type==="liability";}),equity=data.filter(function(g){return g.account_type==="equity";}),income=data.filter(function(g){return g.account_type==="income";}).reduce(function(n,g){return n+g.credit-g.debit;},0),expenses=data.filter(function(g){return g.account_type==="expense";}).reduce(function(n,g){return n+g.debit-g.credit;},0);
+  var aTotal=assets.reduce(function(n,g){return n+g.debit-g.credit;},0),lTotal=liabs.reduce(function(n,g){return n+g.credit-g.debit;},0),eTotal=equity.reduce(function(n,g){return n+g.credit-g.debit;},0),earnings=income-expenses,leTotal=lTotal+eTotal+earnings;
+  var bsRows=[];function addBS(label,arr,sign){arr.forEach(function(g){bsRows.push({"Section":label,"Account code":g.account_code,"Account":g.account_name,"Balance":sign==="D"?g.debit-g.credit:g.credit-g.debit});});}
+  addBS("Assets",assets,"D");addBS("Liabilities",liabs,"C");addBS("Equity",equity,"C");bsRows.push({"Section":"Current period earnings","Account code":"","Account":"Net surplus / (deficit)","Balance":earnings});AF_LAST_REPORT=bsRows;
+  html='<h3>Assets</h3><table><tr><th>Code</th><th>Account</th><th class="n">Balance (KES)</th></tr>'+assets.map(function(g){return '<tr><td>'+esc(g.account_code)+'</td><td>'+esc(g.account_name)+'</td><td class="n">'+afReportMoney(g.debit-g.credit)+'</td></tr>';}).join("")+'<tr><th colspan="2">Total assets</th><th class="n">'+afReportMoney(aTotal)+'</th></tr></table><h3>Liabilities & equity</h3><table><tr><th>Code</th><th>Account</th><th class="n">Balance (KES)</th></tr>'+liabs.map(function(g){return '<tr><td>'+esc(g.account_code)+'</td><td>'+esc(g.account_name)+'</td><td class="n">'+afReportMoney(g.credit-g.debit)+'</td></tr>';}).join("")+equity.map(function(g){return '<tr><td>'+esc(g.account_code)+'</td><td>'+esc(g.account_name)+'</td><td class="n">'+afReportMoney(g.credit-g.debit)+'</td></tr>';}).join("")+'<tr><td></td><td>Current period earnings (unclosed)</td><td class="n">'+afReportMoney(earnings)+'</td></tr><tr><th colspan="2">Total liabilities & equity</th><th class="n">'+afReportMoney(leTotal)+'</th></tr></table><p class="note">Current earnings are shown separately because year-end closing entries have not yet been implemented.</p>';
+  stats=[["Total assets",afReportMoney(aTotal)],["Liabilities",afReportMoney(lTotal)],["Equity incl. current earnings",afReportMoney(leTotal)],["Difference",afReportMoney(aTotal-leTotal)]];
+ }
+ $("afReportStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+ $("afReportOutput").innerHTML=html||'<p class="note">No posted journal activity exists for this report period.</p>';
+ if(type==="trial")$("afReportStats").innerHTML='<div class="card stat"><small>Posted debit total</small><b>'+afReportMoney(totalD)+'</b></div><div class="card stat"><small>Posted credit total</small><b>'+afReportMoney(totalC)+'</b></div><div class="card stat"><small>Difference</small><b>'+afReportMoney(totalD-totalC)+'</b></div>';
+ if(type==="ledger")$("afReportStats").innerHTML='<div class="card stat"><small>Ledger lines</small><b>'+rows.length+'</b></div><div class="card stat"><small>Total debits</small><b>'+afReportMoney(totalD)+'</b></div><div class="card stat"><small>Total credits</small><b>'+afReportMoney(totalC)+'</b></div>';
+}
+function afExportFinancialReport(){
+ if(!AF_LAST_REPORT.length){toast("Generate a report before exporting.");return;}
+ var cols=Object.keys(AF_LAST_REPORT[0]),csv=[cols.join(",")].concat(AF_LAST_REPORT.map(function(row){return cols.map(function(k){return '"'+String(row[k]??"").replace(/"/g,'""')+'"';}).join(",");})).join("\r\n");
+ var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="GGS-"+$("afReportType").value+"-report.csv";a.click();URL.revokeObjectURL(url);
+}
+$("afRunReport").addEventListener("click",function(){afRunFinancialReport().catch(function(e){toast("Report could not be generated: "+e.message);});});
+$("afExportReport").addEventListener("click",afExportFinancialReport);
 async function loadAccountantWorkspace(){
   btRoleControls();
   try{await loadAccountingFoundation();}catch(e){console.warn("Accounting foundation:",e.message);}
