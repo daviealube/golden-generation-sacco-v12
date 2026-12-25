@@ -243,6 +243,7 @@ as $$
 declare v_role text := coalesce(public.staff_role(),''); v_uid uuid := auth.uid(); v_creator uuid;
 begin
   if v_uid is null or v_role not in ('admin','ceo') then raise exception 'Only the CEO or an administrator can review journals'; end if;
+  if not p_approve and (p_note is null or length(trim(p_note)) < 5) then raise exception 'A rejection reason of at least five characters is required'; end if;
   select created_by into v_creator from public.journal_entries where id=p_journal_id and status='submitted' for update;
   if v_creator is null then raise exception 'Submitted journal not found'; end if;
   if v_creator=v_uid then raise exception 'You cannot approve or reject a journal you prepared'; end if;
@@ -252,7 +253,7 @@ begin
     where id=p_journal_id and status='submitted';
   else
     update public.journal_entries set status='rejected',reviewed_by=v_uid,reviewed_at=now(),
-      review_note=nullif(trim(p_note),'Rejection reason required')
+      review_note=trim(p_note)
     where id=p_journal_id and status='submitted';
   end if;
   if not found then raise exception 'Journal review could not be completed'; end if;
