@@ -220,6 +220,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
   border:1px solid var(--member-line);border-radius:18px;
   box-shadow:0 8px 24px rgba(21,57,43,.055)
 }
+#memberPortal .member-nav{max-height:calc(100vh - 108px);overflow-y:auto;scrollbar-width:thin}
 #memberPortal .member-nav::before{
   content:"YOUR ACCOUNT";display:block;padding:7px 11px 10px;
   color:#82918a;font-size:10px;font-weight:850;letter-spacing:.16em
@@ -309,6 +310,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
   #memberPortal .member-hero{margin:0 0 14px;padding:19px 17px;border-radius:19px;min-height:0}
   #memberPortal .hero-r{min-width:0;width:100%}
   #memberPortal .member-nav{
+    max-height:none;overflow-y:hidden;
     position:sticky;top:62px;z-index:25;flex-direction:row;align-items:center;
     gap:6px;margin:0 -2px 18px;padding:8px;overflow-x:auto;overflow-y:hidden;
     border-radius:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
