@@ -493,7 +493,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
    <h3 data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee">Inspection findings and corrective action status</h3><div class="card scroll" id="supFindingList" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"></div>
    <div data-roles="supervisory_committee,admin,internal_auditor"><h3>Supervisory audit trail</h3><div class="card scroll" id="supAuditList"></div></div>
   </div>
-  <div class="card" <div class="card" id="supManagementResponseDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px"><div class="eyebrow">MANAGEMENT FOLLOW-UP</div><h2 style="margin:5px 0">Responses to Supervisory Findings</h2><p class="note">Submit management explanations and corrective action plans for findings relevant to your area. Only the Supervisory Committee can independently verify or close findings.</p><div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
+  <div class="card" id="supManagementResponseDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer" style="margin-top:18px"><div class="eyebrow">MANAGEMENT FOLLOW-UP</div><h2 style="margin:5px 0">Responses to Supervisory Findings</h2><p class="note">Submit management explanations and corrective action plans for findings relevant to your area. Only the Supervisory Committee can independently verify or close findings.</p><div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,ict_officer,hr_admin,procurement_officer">
     <h3>Management response to committee finding</h3><p class="note">Department officers submit explanations and corrective action plans. The Supervisory Committee independently verifies closure.</p>
     <div class="form">
      <div><label for="supResponseFinding">Finding</label><select id="supResponseFinding"></select></div>
@@ -1145,7 +1145,7 @@ async function load(){
   var sr=await Promise.all([
    supOversight.includes(role)?api("supervisory_reviews?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
    api("supervisory_findings?select=*&order=created_at.desc&limit=500"),
-   supOversight.includes(role)?api("supervisory_management_responses?select=*&order=created_at.desc&limit=500"):api("supervisory_management_responses?select=*&response_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),
+   supOversight.includes(role)?api("supervisory_management_responses?select=*&order=created_at.desc&limit=500"):api("supervisory_management_responses?select=*&order=created_at.desc&limit=500"),
    ["admin","internal_auditor","supervisory_committee"].includes(role)?api("supervisory_audit_events?select=*&order=changed_at.desc&limit=300"):Promise.resolve([])
   ]);
   D.supReviews=sr[0]||[];D.supFindings=sr[1]||[];D.supResponses=sr[2]||[];D.supAudit=sr[3]||[];
@@ -1238,7 +1238,7 @@ function renderMyEmploymentDesk(){
 }
 function bindMyEmploymentActions(){
  var employeeSelfServiceRoles=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","internal_auditor","ict_officer","hr_admin","procurement_officer"];
- var b=employeeSelfServiceRoles.includes(role)?$("myLeaveSubmit"):null;
+ var b=$("myLeaveSubmit");
  if(b)b.addEventListener("click",function(){
   var start=$("myLeaveStart").value,end=$("myLeaveEnd").value,days=Number($("myLeaveDays").value);
   if(!start||!end||end<start||!Number.isFinite(days)||days<=0||days>366){toast("Enter valid leave dates and working days.");return;}
@@ -1541,6 +1541,11 @@ function renderRoleWorkspace(){
      else if(role==="board_chair")actions=[["Board governance","Review meetings, resolutions and oversight queries","rolehome"],["Financial oversight","Review authorised financial reports","accounts"],["Credit oversight","Review board-level credit matters within the governance desk","rolehome"]];
      else actions=[["Board governance","Review meetings and resolutions","rolehome"],["Board member queries","Review formal governance matters","rolehome"],["Committee updates","Open the governance workspace","rolehome"]];
   }
+  var departmentOperationalRoles=["loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"];
+  if(departmentOperationalRoles.includes(role)){
+    stats.push(["Department findings",(D.supFindings||[]).filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)}).length]);
+  }
+  stats.push(["My ICT requests",(D.myICTickets||[]).length]);
   $("roleHomeTitle").textContent=title;$("roleHomeIntro").textContent=intro;
   $("roleHomeStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>';}).join("");
   $("roleHomeActions").innerHTML=actions.map(function(x){return '<button type="button" class="dash-action" onclick="tab(\''+x[2]+'\')"><strong>'+x[0]+'</strong><span>'+x[1]+'</span></button>';}).join("");
