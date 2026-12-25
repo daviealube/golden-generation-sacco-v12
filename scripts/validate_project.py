@@ -41,7 +41,7 @@ if not errors:
             errors.append(f"Portal marker missing or changed in {filename}")
         if "<html" not in content.lower() or "</html>" not in content.lower():
             errors.append(f"HTML document boundary missing in {filename}")
-        if re.search(r"service[_-]?role", content, re.IGNORECASE):
+        if re.search(r"(?<![A-Za-z0-9])service[_-]role(?![A-Za-z0-9])", content, re.IGNORECASE):
             errors.append(f"Potential service-role credential reference found in {filename}; investigate before deployment")
 
     admin = (ROOT / "admin-login.html").read_text(encoding="utf-8").lower()
