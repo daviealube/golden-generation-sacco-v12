@@ -1936,7 +1936,8 @@ async function afRefreshCashbookAndBank(){
   api("bank_reconciliations?select=id,bank_account_id,statement_start,statement_end,opening_balance,closing_balance,status,reconciliation_difference&order=statement_end.desc&limit=100"),
   api("accounting_periods?select=id,period_name,start_date,end_date,status&status=eq.open&order=start_date.desc")
  ]);
- $("afCashbookList").innerHTML='<table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Reference</th><th>Journal</th><th>Posting status</th></tr>'+(cash||[]).map(function(x){var j=x.journal_entries||{};return '<tr><td>'+esc(x.transaction_date)+'</td><td>'+esc(x.transaction_type)+'</td><td>'+afReportMoney(x.amount)+'</td><td>'+esc(x.reference||"—")+'</td><td>JRN-'+esc(j.entry_number||"—")+'</td><td>'+esc(j.status||"unknown")+'</td></tr>';}).join("")||'<tr><td colspan="6">No cashbook transactions yet.</td></tr>'+'</table>';
+ var cashRows=(cash||[]).map(function(x){var j=x.journal_entries||{};return '<tr><td>'+esc(x.transaction_date)+'</td><td>'+esc(x.transaction_type)+'</td><td>'+afReportMoney(x.amount)+'</td><td>'+esc(x.reference||"—")+'</td><td>JRN-'+esc(j.entry_number||"—")+'</td><td>'+esc(j.status||"unknown")+'</td></tr>';});
+ $("afCashbookList").innerHTML='<table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Reference</th><th>Journal</th><th>Posting status</th></tr>'+(cashRows.join("")||'<tr><td colspan="6">No cashbook transactions yet.</td></tr>')+'</table>';
  $("afClosePeriodSelect").innerHTML='<option value="">Select an open period</option>'+(periods||[]).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.period_name)+' ('+esc(p.start_date)+' – '+esc(p.end_date)+')</option>';}).join("");
  $("afReconSelect").innerHTML='<option value="">Select an open reconciliation</option>'+(recons||[]).filter(function(r){return r.status==="open";}).map(function(r){var a=AF_ACCOUNTS.find(function(x){return x.id===r.bank_account_id;});return '<option value="'+esc(r.id)+'">'+esc(a?a.account_name:"Bank account")+' · '+esc(r.statement_start)+' to '+esc(r.statement_end)+'</option>';}).join("");
  $("afReconList").innerHTML='<table><tr><th>Bank account</th><th>Statement period</th><th>Opening</th><th>Closing</th><th>Status</th><th>Difference (KES)</th></tr>'+(recons||[]).map(function(r){var a=AF_ACCOUNTS.find(function(x){return x.id===r.bank_account_id;});return '<tr><td>'+esc(a?a.account_name:"Unknown")+'</td><td>'+esc(r.statement_start)+' – '+esc(r.statement_end)+'</td><td>'+afReportMoney(r.opening_balance)+'</td><td>'+afReportMoney(r.closing_balance)+'</td><td>'+esc(r.status)+'</td><td>'+ (r.reconciliation_difference==null?"—":afReportMoney(r.reconciliation_difference))+'</td></tr>';}).join("")+'</table>';
@@ -1957,7 +1958,7 @@ async function afCreateBankRecon(){
 }
 async function afLoadBankLines(){
  var id=$("afReconSelect").value;if(!id)throw new Error("Select an open reconciliation.");
- var rs=await api("bank_reconciliations?select=id,bank_account_id,statement_start,statement_end& id=eq."+encodeURIComponent(id));
+ var rs=await api("bank_reconciliations?select=id,bank_account_id,statement_start,statement_end&id=eq."+encodeURIComponent(id));
  var r=(rs||[])[0];if(!r)throw new Error("Reconciliation not found.");
  var rows=await api("accounting_posted_ledger?select=journal_entry_id,entry_number,entry_date,journal_description,reference,line_number,line_description,account_id,debit,credit&account_id=eq."+encodeURIComponent(r.bank_account_id)+"&entry_date=gte."+encodeURIComponent(r.statement_start)+"&entry_date=lte."+encodeURIComponent(r.statement_end)+"&order=entry_date.asc,entry_number.asc");
  var matches=await api("bank_reconciliation_matches?select=journal_line_id&reconciliation_id=eq."+encodeURIComponent(id));
