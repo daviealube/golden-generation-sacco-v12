@@ -2465,7 +2465,7 @@ async function start(){
     document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
      applyRoleWorkspaceNavigation();
     var workspaceButton=document.querySelector('#tabs button[data-t="rolehome"]');
-    if(workspaceButton)workspaceButton.textContent=ROLES[role]+" Workspace";
+    if(workspaceButton){var workspaceLabel=workspaceButton.querySelector(".nav-label");if(workspaceLabel)workspaceLabel.textContent=ROLES[role]+" Workspace";else workspaceButton.textContent=ROLES[role]+" Workspace";workspaceButton.setAttribute("aria-label",ROLES[role]+" Workspace");workspaceButton.setAttribute("title",ROLES[role]+" Workspace");}
     document.body.classList.add("app-on");
     tab(ROLE_WORKSPACE_ROUTES[role]);
     await load();
