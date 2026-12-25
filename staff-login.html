@@ -877,11 +877,54 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
     <div class="scroll" id="afReconLines">Select an open reconciliation to view its ledger lines.</div>
     <div class="scroll" id="afReconList">Loading reconciliations…</div>
    </div>
+   <div class="card" id="pcFinanceDesk" data-roles="accountant,admin,ceo,internal_auditor" style="margin-top:20px">
+    <div class="section-head"><div><div class="eyebrow">IMPREST CONTROL</div><h3 style="margin:5px 0">Petty cash management</h3><p class="note">Staff requests, independent approvals, disbursement vouchers, retirement review and fund replenishment.</p></div><button class="btn gold" id="pcFinanceRefresh" type="button">Refresh petty cash</button></div>
+    <div data-roles="admin,ceo">
+     <h4>Configure petty cash fund</h4>
+     <div class="form"><div><label for="pcFundCode">Fund code</label><input id="pcFundCode" maxlength="20" placeholder="PC-MAIN"></div><div><label for="pcFundName">Fund name</label><input id="pcFundName" maxlength="100" placeholder="Main office petty cash"></div><div><label for="pcFundCashAccount">Cash asset account</label><select id="pcFundCashAccount"></select></div><div><label for="pcFundLimit">Maximum request (KES)</label><input id="pcFundLimit" type="number" min="1" step="0.01"></div><div><button class="btn" id="pcFundSave" type="button">Create fund</button></div></div>
+    </div>
+    <h4>Fund register</h4><div class="scroll" id="pcFundList">Loading petty cash funds…</div>
+    <h4>Replenish petty cash float</h4>
+    <p class="note">Replenishment transfers value from a bank ledger account to the fund’s cash asset account. It creates a cashbook draft journal for normal submission and independent approval.</p>
+    <div data-roles="accountant,admin">
+     <div class="form"><div><label for="pcReplenishFund">Fund</label><select id="pcReplenishFund"></select></div><div><label for="pcReplenishBank">Bank account</label><select id="pcReplenishBank"></select></div><div><label for="pcReplenishDate">Transfer date</label><input id="pcReplenishDate" type="date"></div><div><label for="pcReplenishAmount">Amount (KES)</label><input id="pcReplenishAmount" type="number" min="0.01" step="0.01"></div><div><label for="pcReplenishRef">Transfer reference</label><input id="pcReplenishRef" maxlength="100"></div><div><button class="btn gold" id="pcReplenishSave" type="button">Create replenishment draft</button></div></div>
+    </div>
+    <h4>Petty cash request register & approval queue</h4><div class="scroll" id="pcFinanceRequests">Loading requests…</div>
+    <h4>Retirement review queue</h4><div class="scroll" id="pcFinanceRetirements">Loading retirements…</div>
+   </div>
    <p class="note">Journal posting remains controlled by independent approval. Period closure, cashbook entries and bank reconciliations are permission-checked by the database.</p>
   </div>
 </section>
 <section id="notifications" class="view">
   <div class="section-head"><div><div class="eyebrow">STAFF MESSAGES</div><h2 style="margin:5px 0 0;font-size:22px">Notifications & Reminders</h2><p class="note">Operational reminders and items that may need staff attention.</p></div><button class="btn gold" type="button" onclick="renderNotifications()">Refresh</button></div>
+  <div class="card" id="pcStaffRequest" style="margin:16px 0">
+   <div class="eyebrow">STAFF IMPREST</div><h3 style="margin:5px 0">Petty cash request & retirement</h3>
+   <p class="note">Request an approved imprest for official SACCO work. After receiving funds, retire the full amount by recording expenses and any cash returned.</p>
+   <div class="form">
+    <div><label for="pcMyFund">Petty cash fund</label><select id="pcMyFund"><option value="">Loading available funds…</option></select></div>
+    <div><label for="pcMyAmount">Amount requested (KES)</label><input id="pcMyAmount" type="number" min="0.01" step="0.01"></div>
+    <div><label for="pcMyNeeded">Date needed</label><input id="pcMyNeeded" type="date"></div>
+    <div style="grid-column:1/-1"><label for="pcMyPurpose">Official purpose</label><input id="pcMyPurpose" maxlength="500" placeholder="Explain the SACCO activity and why the imprest is required"></div>
+    <div><button class="btn gold" id="pcMySubmit" type="button">Submit petty cash request</button></div>
+   </div>
+   <h4>Retire a disbursed imprest</h4>
+   <div class="form">
+    <div><label for="pcMyRetireRequest">Disbursed request</label><select id="pcMyRetireRequest"><option value="">Select your disbursed imprest</option></select></div>
+    <div><label for="pcMyReturned">Cash returned (KES)</label><input id="pcMyReturned" type="number" min="0" step="0.01" value="0"></div>
+    <div><label for="pcMyExpense1">Expense account</label><select id="pcMyExpense1"><option value="">Select expense account</option></select></div>
+    <div><label for="pcMyExpenseAmount1">Expense amount (KES)</label><input id="pcMyExpenseAmount1" type="number" min="0" step="0.01"></div>
+    <div><label for="pcMyExpenseDesc1">Expense description</label><input id="pcMyExpenseDesc1" maxlength="180"></div>
+    <div><label for="pcMyExpense2">Second expense account (optional)</label><select id="pcMyExpense2"><option value="">Select expense account</option></select></div>
+    <div><label for="pcMyExpenseAmount2">Second expense amount (KES)</label><input id="pcMyExpenseAmount2" type="number" min="0" step="0.01"></div>
+    <div><label for="pcMyExpenseDesc2">Second expense description</label><input id="pcMyExpenseDesc2" maxlength="180"></div>
+    <div><label for="pcMyExpense3">Third expense account (optional)</label><select id="pcMyExpense3"><option value="">Select expense account</option></select></div>
+    <div><label for="pcMyExpenseAmount3">Third expense amount (KES)</label><input id="pcMyExpenseAmount3" type="number" min="0" step="0.01"></div>
+    <div><label for="pcMyExpenseDesc3">Third expense description</label><input id="pcMyExpenseDesc3" maxlength="180"></div>
+    <div style="grid-column:1/-1"><label for="pcMyRetireNote">Retirement explanation / supporting receipt references</label><input id="pcMyRetireNote" maxlength="1000" placeholder="List receipt numbers and explain the expenditure"></div>
+    <div><button class="btn gold" id="pcMyRetireSubmit" type="button">Submit retirement for finance review</button></div>
+   </div>
+   <div class="scroll" id="pcMyRequests">Loading your petty cash requests…</div>
+  </div>
   <div id="notificationList"></div>
   <p class="note">These are portal reminders generated from accessible SACCO records. Official announcements and push notifications can be connected in a later backend phase.</p>
 </section>
@@ -1237,6 +1280,7 @@ function renderNotifications(){
   notices.push({id:"verify-receipts",title:"Verify transaction references",body:"Before posting contributions or repayments, confirm the member details, amount and M-Pesa receipt against the supporting record.",kind:"Operational reminder",target:"con"});
   notices.push({id:"privacy",title:"Protect member information",body:"Only access member records needed for your assigned duties. Never share passwords or one-time reset codes.",kind:"Security reminder",target:"mem"});
   $("notificationList").innerHTML=notices.map(function(n){var read=!!readNotices[n.id];return `<div class="notice-item ${read?"":"unread"}"><div><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><div class="notice-meta">${esc(n.kind)} · ${read?"Read":"Unread"}</div></div><div class="acts"><button class="btn sm" type="button" onclick="tab('${n.target}')">Open</button><button class="btn gold sm" type="button" onclick="markNotice('${n.id}')">${read?"Read":"Mark read"}</button></div></div>`}).join("");
+  pcLoadMyPanel();
 }
 function markNotice(id){readNotices[id]=true;renderNotifications()}
 
@@ -1819,6 +1863,108 @@ function afTotals(){
  var d=0,c=0;document.querySelectorAll("#afJournalLines tr").forEach(function(tr){d+=Number(tr.querySelector(".af-debit").value)||0;c+=Number(tr.querySelector(".af-credit").value)||0;});
  $("afJournalTotals").textContent="Debits "+afMoney(d)+" · Credits "+afMoney(c)+(Math.round(d*100)===Math.round(c*100) && d>0?" · Balanced":" · Not balanced");
 }
+
+var PC_FUNDS=[],PC_REQUESTS=[],PC_RETIREMENTS=[];
+function pcMoney(n){return "KES "+(Number(n)||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
+async function pcLoadMyPanel(){
+ var panel=$("pcStaffRequest");if(!panel||!S||!S.uid)return;
+ try{
+  var r=await Promise.all([
+   api("petty_cash_funds?select=id,fund_code,fund_name,float_limit,cash_account_id&is_active=eq.true&order=fund_code"),
+   api("petty_cash_requests?select=id,request_no,purpose,amount_requested,amount_approved,status,needed_by,created_at&requester_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc"),
+   rpc("petty_cash_expense_accounts")
+  ]);
+  var funds=r[0]||[],mine=r[1]||[],expenses=r[2]||[];
+  $("pcMyFund").innerHTML='<option value="">Select an active fund</option>'+funds.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.fund_code)+' — '+esc(x.fund_name)+' (limit '+pcMoney(x.float_limit)+')</option>';}).join("");
+  var disbursed=mine.filter(function(x){return x.status==="disbursed";});
+  $("pcMyRetireRequest").innerHTML='<option value="">Select your disbursed imprest</option>'+disbursed.map(function(x){return '<option value="'+esc(x.id)+'" data-amount="'+esc(x.amount_approved)+'">PC-'+esc(x.request_no)+' · '+esc(x.purpose)+' · '+pcMoney(x.amount_approved)+'</option>';}).join("");
+  [1,2,3].forEach(function(i){var el=$("pcMyExpense"+i);if(el)el.innerHTML='<option value="">Select expense account</option>'+expenses.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.account_code)+' — '+esc(x.account_name)+'</option>';}).join("");});
+  $("pcMyRequests").innerHTML='<table><tr><th>Request</th><th>Purpose</th><th>Requested</th><th>Approved</th><th>Status</th><th>Date</th></tr>'+(mine.map(function(x){return '<tr><td>PC-'+esc(x.request_no)+'</td><td>'+esc(x.purpose)+'</td><td>'+pcMoney(x.amount_requested)+'</td><td>'+ (x.amount_approved==null?"—":pcMoney(x.amount_approved))+'</td><td>'+esc(x.status.replace(/_/g," "))+'</td><td>'+esc(x.created_at.slice(0,10))+'</td></tr>';}).join("")||'<tr><td colspan="6">You have not submitted a petty cash request.</td></tr>')+'</table>';
+ }catch(e){$("pcMyRequests").innerHTML='<p class="note">Petty cash requests could not be loaded: '+esc(e.message)+'</p>';}
+}
+async function pcSubmitMyRequest(){
+ var fund=$("pcMyFund").value,purpose=$("pcMyPurpose").value.trim(),amount=Number($("pcMyAmount").value),needed=$("pcMyNeeded").value||null;
+ if(!fund||purpose.length<10||!(amount>0))throw new Error("Select a fund, enter a valid amount and explain the official purpose.");
+ await rpc("petty_cash_submit_request",{p_fund_id:fund,p_purpose:purpose,p_amount:amount,p_needed_by:needed});
+ $("pcMyPurpose").value="";$("pcMyAmount").value="";$("pcMyNeeded").value="";
+ toast("Petty cash request submitted for independent approval.");await pcLoadMyPanel();await pcLoadFinance();
+}
+async function pcSubmitMyRetirement(){
+ var request=$("pcMyRetireRequest").value,returned=Number($("pcMyReturned").value)||0,note=$("pcMyRetireNote").value.trim(),lines=[];
+ [1,2,3].forEach(function(i){var account=$("pcMyExpense"+i).value,amount=Number($("pcMyExpenseAmount"+i).value)||0,description=$("pcMyExpenseDesc"+i).value.trim();if(amount>0){if(!account)throw new Error("Choose an expense account for each amount entered.");lines.push({account_id:account,amount:amount,description:description||"Petty cash expense"});}});
+ if(!request||!lines.length||note.length<10)throw new Error("Select a disbursed request, add expense lines and enter supporting receipt references.");
+ await rpc("petty_cash_submit_retirement",{p_request_id:request,p_amount_returned:returned,p_expense_lines:lines,p_note:note});
+ $("pcMyReturned").value="0";$("pcMyRetireNote").value="";
+ [1,2,3].forEach(function(i){$("pcMyExpense"+i).value="";$("pcMyExpenseAmount"+i).value="";$("pcMyExpenseDesc"+i).value="";});
+ toast("Retirement submitted to Finance for review.");await pcLoadMyPanel();await pcLoadFinance();
+}
+async function pcLoadFinance(){
+ var desk=$("pcFinanceDesk");if(!desk||["accountant","admin","ceo","internal_auditor"].indexOf(role)<0)return;
+ try{
+  var r=await Promise.all([
+   api("petty_cash_funds?select=id,fund_code,fund_name,float_limit,is_active,cash_account_id,chart_of_accounts(account_code,account_name)&order=fund_code"),
+   api("petty_cash_requests?select=id,request_no,purpose,amount_requested,amount_approved,status,requester_id,needed_by,created_at,approved_by,voucher_reference,petty_cash_funds(fund_code,fund_name)&order=created_at.desc&limit=200"),
+   api("petty_cash_retirements?select=id,request_id,amount_returned,expense_lines,retirement_note,status,submitted_by,submitted_at,review_note,petty_cash_requests(request_no,requester_id,amount_approved,purpose,approved_by)&order=submitted_at.desc&limit=200")
+  ]);
+  PC_FUNDS=r[0]||[];PC_REQUESTS=r[1]||[];PC_RETIREMENTS=r[2]||[];
+  var assets=AF_ACCOUNTS.filter(function(a){return a.is_active&&a.account_type==="asset";});
+  var banks=assets.filter(function(a){return String(a.account_code).indexOf("12")===0;});
+  var fundOpts='<option value="">Select fund</option>'+PC_FUNDS.filter(function(x){return x.is_active;}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.fund_code)+' — '+esc(x.fund_name)+'</option>';}).join("");
+  $("pcReplenishFund").innerHTML=fundOpts;
+  $("pcFundCashAccount").innerHTML='<option value="">Select cash asset account</option>'+assets.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.account_code)+' — '+esc(a.account_name)+'</option>';}).join("");
+  $("pcReplenishBank").innerHTML='<option value="">Select bank account</option>'+banks.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.account_code)+' — '+esc(a.account_name)+'</option>';}).join("");
+  $("pcFundList").innerHTML='<table><tr><th>Fund</th><th>Cash account</th><th>Request limit</th><th>Custodian</th><th>Status</th></tr>'+(PC_FUNDS.map(function(x){var a=x.chart_of_accounts||{};return '<tr><td>'+esc(x.fund_code)+' — '+esc(x.fund_name)+'</td><td>'+esc(a.account_code||"—")+' '+esc(a.account_name||"")+'</td><td>'+pcMoney(x.float_limit)+'</td><td>'+esc(x.custodian_user_id||"Not assigned")+'</td><td>'+ (x.is_active?"Active":"Inactive")+'</td></tr>';}).join("")||'<tr><td colspan="5">No petty cash funds configured yet.</td></tr>')+'</table>';
+  $("pcFinanceRequests").innerHTML='<table><tr><th>Request</th><th>Fund</th><th>Purpose</th><th>Requested</th><th>Approved</th><th>Status</th><th>Action</th></tr>'+(PC_REQUESTS.map(function(x){var f=x.petty_cash_funds||{},action="—";if(["admin","ceo"].indexOf(role)>-1&&x.status==="pending_approval"&&x.requester_id!==S.uid)action='<button class="btn sm gold" data-pc-approve="'+esc(x.id)+'">Approve</button> <button class="btn sm red" data-pc-reject="'+esc(x.id)+'">Reject</button>';else if(["accountant","admin"].indexOf(role)>-1&&x.status==="approved"&&x.requester_id!==S.uid)action='<button class="btn sm gold" data-pc-disburse="'+esc(x.id)+'">Record disbursement</button>';return '<tr><td>PC-'+esc(x.request_no)+'</td><td>'+esc(f.fund_code||"—")+'</td><td>'+esc(x.purpose)+'</td><td>'+pcMoney(x.amount_requested)+'</td><td>'+(x.amount_approved==null?"—":pcMoney(x.amount_approved))+'</td><td>'+esc(x.status.replace(/_/g," "))+'</td><td>'+action+'</td></tr>';}).join("")||'<tr><td colspan="7">No petty cash requests recorded.</td></tr>')+'</table>';
+  $("pcFinanceRetirements").innerHTML='<table><tr><th>Request</th><th>Staff member</th><th>Purpose</th><th>Returned</th><th>Expenses</th><th>Status</th><th>Action</th></tr>'+(PC_RETIREMENTS.map(function(x){var q=x.petty_cash_requests||{},total=(x.expense_lines||[]).reduce(function(a,z){return a+(Number(z.amount)||0);},0),action="—";if(["accountant","admin"].indexOf(role)>-1&&x.status==="submitted"&&x.submitted_by!==S.uid&&q.requester_id!==S.uid&&q.approved_by!==S.uid)action='<button class="btn sm gold" data-pc-review-accept="'+esc(x.id)+'">Accept & journal</button> <button class="btn sm red" data-pc-review-reject="'+esc(x.id)+'">Return</button>';return '<tr><td>PC-'+esc(q.request_no||"—")+'</td><td>'+esc(q.requester_id||"—")+'</td><td>'+esc(q.purpose||"")+'<br><small>'+esc(x.retirement_note)+'</small></td><td>'+pcMoney(x.amount_returned)+'</td><td>'+pcMoney(total)+'</td><td>'+esc(x.status)+'</td><td>'+action+'</td></tr>';}).join("")||'<tr><td colspan="7">No petty cash retirements submitted.</td></tr>')+'</table>';
+ }catch(e){$("pcFinanceRequests").innerHTML='<p class="note">Finance petty cash records could not be loaded: '+esc(e.message)+'</p>';throw e;}
+}
+async function pcSaveFund(){
+ var code=$("pcFundCode").value.trim(),name=$("pcFundName").value.trim(),cash=$("pcFundCashAccount").value,limit=Number($("pcFundLimit").value);
+ if(!code||!name||!cash||!(limit>0))throw new Error("Complete the fund code, name, cash asset account and request limit.");
+ await rpc("petty_cash_save_fund",{p_fund_code:code,p_fund_name:name,p_cash_account_id:cash,p_custodian_user_id:null,p_float_limit:limit});
+ $("pcFundCode").value=$("pcFundName").value=$("pcFundLimit").value="";
+ toast("Petty cash fund created.");await pcLoadFinance();await pcLoadMyPanel();
+}
+async function pcReplenish(){
+ var fund=PC_FUNDS.find(function(x){return x.id===$("pcReplenishFund").value;}),bank=$("pcReplenishBank").value,amount=Number($("pcReplenishAmount").value),date=$("pcReplenishDate").value,ref=$("pcReplenishRef").value.trim();
+ if(!fund||!bank||!(amount>0)||!date||ref.length<2)throw new Error("Select a fund and bank account, then enter the transfer date, amount and reference.");
+ await rpc("accounting_create_cashbook_transaction",{p_transaction_date:date,p_transaction_type:"payment",p_cash_account_id:bank,p_contra_account_id:fund.cash_account_id,p_amount:amount,p_reference:ref,p_narration:"Petty cash float replenishment — "+fund.fund_code});
+ $("pcReplenishAmount").value=$("pcReplenishRef").value="";
+ toast("Petty cash replenishment saved as a cashbook journal draft. Submit it for independent approval.");await loadAccountingFoundation();
+}
+async function pcDecideRequest(id,approve){
+ var x=PC_REQUESTS.find(function(y){return y.id===id;});if(!x)return;
+ var amount=approve?Number(prompt("Enter the approved amount (KES):",String(x.amount_requested))):null;
+ if(approve&&(!(amount>0)||amount>x.amount_requested))throw new Error("Enter a positive amount no greater than the requested amount.");
+ var note=prompt(approve?"Approval note:":"Reason for rejecting this request:");if(!note||note.trim().length<5)throw new Error("A decision note of at least 5 characters is required.");
+ await rpc("petty_cash_decide_request",{p_request_id:id,p_approve:approve,p_amount:amount,p_note:note});
+ toast(approve?"Petty cash request approved.":"Petty cash request rejected.");await pcLoadFinance();
+}
+async function pcDisburse(id){
+ var ref=prompt("Enter the payment voucher / disbursement reference:");if(!ref||ref.trim().length<2)throw new Error("A voucher reference is required.");
+ await rpc("petty_cash_disburse",{p_request_id:id,p_voucher_reference:ref,p_transaction_date:new Date().toISOString().slice(0,10)});
+ toast("Disbursement recorded as a draft journal. Submit it for independent approval.");await loadAccountingFoundation();
+}
+async function pcReviewRetirement(id,accept){
+ var note=prompt(accept?"Finance review note:":"Reason for returning this retirement:");if(!note||note.trim().length<5)throw new Error("A review note of at least 5 characters is required.");
+ if(accept&&!confirm("Accept this retirement and create its draft accounting journal?"))return;
+ await rpc("petty_cash_review_retirement",{p_retirement_id:id,p_accept:accept,p_note:note,p_transaction_date:new Date().toISOString().slice(0,10)});
+ toast(accept?"Retirement accepted and draft journal created.":"Retirement returned for correction.");await pcLoadFinance();await loadAccountingFoundation();
+}
+$("pcMySubmit").addEventListener("click",function(){pcSubmitMyRequest().catch(function(e){toast(e.message);});});
+$("pcMyRetireSubmit").addEventListener("click",function(){pcSubmitMyRetirement().catch(function(e){toast(e.message);});});
+$("pcFundSave").addEventListener("click",function(){pcSaveFund().catch(function(e){toast(e.message);});});
+$("pcReplenishSave").addEventListener("click",function(){pcReplenish().catch(function(e){toast(e.message);});});
+$("pcFinanceRefresh").addEventListener("click",function(){pcLoadFinance().catch(function(e){toast(e.message);});});
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-pc-approve],[data-pc-reject],[data-pc-disburse],[data-pc-review-accept],[data-pc-review-reject]");if(!b)return;
+ if(b.dataset.pcApprove)pcDecideRequest(b.dataset.pcApprove,true).catch(function(x){toast(x.message);});
+ if(b.dataset.pcReject)pcDecideRequest(b.dataset.pcReject,false).catch(function(x){toast(x.message);});
+ if(b.dataset.pcDisburse)pcDisburse(b.dataset.pcDisburse).catch(function(x){toast(x.message);});
+ if(b.dataset.pcReviewAccept)pcReviewRetirement(b.dataset.pcReviewAccept,true).catch(function(x){toast(x.message);});
+ if(b.dataset.pcReviewReject)pcReviewRetirement(b.dataset.pcReviewReject,false).catch(function(x){toast(x.message);});
+});
+
 async function loadAccountingFoundation(){
  var box=$("afAccounts");if(!box)return;
  try{
@@ -1832,6 +1978,7 @@ async function loadAccountingFoundation(){
   $("afPeriods").innerHTML='<table><tr><th>Period</th><th>Start</th><th>End</th><th>Status</th></tr>'+(periods.map(function(p){return '<tr><td>'+esc(p.period_name)+'</td><td>'+esc(p.start_date)+'</td><td>'+esc(p.end_date)+'</td><td>'+esc(p.status)+'</td></tr>';}).join("")||'<tr><td colspan="4">No accounting periods have been created.</td></tr>')+'</table>';
   var periodSelect=$("afPeriodName");if(periodSelect && periods.some(function(p){return p.status==="open";})){}
   await afRefreshCashbookAndBank();
+  await pcLoadFinance();
   $("afStats").innerHTML=[["Accounts",AF_ACCOUNTS.length],["Open periods",periods.filter(function(p){return p.status==="open";}).length],["Journal drafts",journals.filter(function(j){return j.status==="draft";}).length],["Awaiting approval",journals.filter(function(j){return j.status==="submitted";}).length],["Posted journals",journals.filter(function(j){return j.status==="posted";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
   $("afJournalList").innerHTML='<table><tr><th>Entry</th><th>Date</th><th>Description</th><th>Status</th><th>Reference</th></tr>'+(journals.map(function(j){return '<tr><td>JRN-'+esc(j.entry_number)+'</td><td>'+esc(j.entry_date)+'</td><td>'+esc(j.description)+'</td><td>'+esc(j.status)+'</td><td>'+esc(j.reference||"—")+(j.status==="draft"&&j.created_by===S.uid?' <button class="btn sm" data-af-submit="'+esc(j.id)+'">Submit for approval</button>':"")+'</td></tr>';}).join("")||'<tr><td colspan="5">No journal entries yet.</td></tr>')+'</table>';
   var queue=journals.filter(function(j){return j.status==="submitted";});
