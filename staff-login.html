@@ -2295,19 +2295,21 @@ async function loadStaffAdmin(){
   box.innerHTML='<p class="note">Loading staff accounts…</p>';
   auditBox.innerHTML='<p class="note">Loading audit history…</p>';
   try{
-    var rows=await rpc("admin_list_staff");
+    var rows=await rpc("admin_list_staff_with_department");
     var events=await rpc("admin_list_staff_audit",{p_limit:50});
     var roles=[["admin","System Administrator"],["ceo","Chief Executive Officer"],["loans_officer","Loans Officer"],["credit_officer","Credit Officer"],["teller","Teller"],["member_services","Member Services Officer"],["recovery_officer","Credit Recovery Officer"],["accountant","Accountant"],["compliance_officer","Compliance & Risk Officer"],["internal_auditor","Internal Auditor"],["ict_officer","ICT Officer"],["hr_admin","HR & Administration Officer"],["procurement_officer","Procurement Officer"],["board_credit","Board Credit Committee"],["board_chair","Board Chairperson"],["board_secretary","Board Secretary"],["board_treasurer","Board Treasurer"],["board_member","Board Member"],["supervisory_committee","Supervisory Committee"]];
-    var statuses=["active","suspended","inactive","terminated"];
-    box.innerHTML='<table><tr><th>Staff number</th><th>Staff profile</th><th>Role</th><th>Employment status</th><th>Joined</th><th></th></tr>'+
+    var statuses=["active","suspended","inactive","terminated"]; var departments=["Administration","Finance & Accounts","Credit","Loans","Teller & Cash Operations","Member Services","Recovery","Compliance & Risk","Internal Audit","ICT","Human Resources","Procurement"];
+    box.innerHTML='<table><tr><th>Staff number</th><th>Staff profile</th><th>Role</th><th>Employment status</th><th>Department assignment</th><th>Joined</th><th></th></tr>'+
       rows.map(function(s){
         var self=s.user_id===S.uid;
         var roleOptions=roles.map(function(r){return '<option value="'+r[0]+'" '+(s.role===r[0]?'selected':'')+'>'+r[1]+'</option>'}).join('');
         var statusOptions=statuses.map(function(v){return '<option value="'+v+'" '+(s.employment_status===v?'selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>'}).join('');
+        var departmentOptions='<option value="">Unassigned</option>'+departments.map(function(v){return '<option value="'+esc(v)+'" '+(s.department===v?'selected':'')+'>'+esc(v)+'</option>'}).join('');
         return '<tr><td><strong>'+esc(s.staff_no)+'</strong><br><span class="note">'+(self?'Your account':'Permanent ID')+'</span></td>'+
           '<td><input data-staff-name="'+esc(s.user_id)+'" value="'+esc(s.full_name)+'" aria-label="Full name" style="min-width:170px;margin-bottom:6px"><input data-staff-phone="'+esc(s.user_id)+'" value="'+esc(s.phone||'')+'" aria-label="Phone number" style="min-width:150px"></td>'+
           '<td><select data-staff-role="'+esc(s.user_id)+'" '+(self?'disabled':'')+'>'+roleOptions+'</select></td>'+
           '<td><select data-staff-status="'+esc(s.user_id)+'" '+(self?'disabled':'')+'>'+statusOptions+'</select></td>'+
+          '<td><select data-staff-department="'+esc(s.user_id)+'" aria-label="Department assignment">'+departmentOptions+'</select></td>'+
           '<td>'+ (s.hired_at?new Date(s.hired_at).toLocaleDateString("en-KE"):"—") +'</td>'+
           '<td><button class="btn sm gold" type="button" data-save-staff="'+esc(s.user_id)+'">Save</button></td></tr>';
       }).join('')+'</table>';
@@ -2331,6 +2333,7 @@ document.addEventListener("click",async function(e){
   var phone=document.querySelector('[data-staff-phone="'+id+'"]');
   var roleInput=document.querySelector('[data-staff-role="'+id+'"]');
   var statusInput=document.querySelector('[data-staff-status="'+id+'"]');
+  var departmentInput=document.querySelector('[data-staff-department="'+id+'"]');
   if(!name||!roleInput||!statusInput)return;
   button.disabled=true;
   try{
@@ -2341,7 +2344,8 @@ document.addEventListener("click",async function(e){
       p_role:roleInput.value,
       p_employment_status:statusInput.value
     });
-    toast("Staff account updated successfully.");
+    await rpc("admin_set_staff_department",{p_user_id:id,p_department:departmentInput?departmentInput.value:null});
+    toast("Staff account and department assignment updated successfully.");
     await loadStaffAdmin();
   }catch(err){toast(err.message||"Could not update staff account.");}
   button.disabled=false;
