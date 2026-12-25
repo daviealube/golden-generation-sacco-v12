@@ -892,6 +892,10 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
     <h4>Petty cash request register & approval queue</h4><div class="scroll" id="pcFinanceRequests">Loading requests…</div>
     <h4>Retirement review queue</h4><div class="scroll" id="pcFinanceRetirements">Loading retirements…</div>
    </div>
+   <div class="card" id="afAuditTrail" style="margin-top:20px">
+    <div class="section-head"><div><div class="eyebrow">CONTROL & ASSURANCE</div><h3 style="margin:5px 0">Financial audit trail</h3><p class="note">Append-only record of changes to accounting periods, chart of accounts, journals, cashbook, reconciliations and petty cash. Records cannot be edited or deleted by staff.</p></div><div><button class="btn" id="afAuditRefresh" type="button">Refresh audit trail</button> <button class="btn" id="afAuditExport" type="button">Export CSV</button></div></div>
+    <div class="scroll" id="afAuditList">Loading financial audit events…</div>
+   </div>
    <p class="note">Journal posting remains controlled by independent approval. Period closure, cashbook entries and bank reconciliations are permission-checked by the database.</p>
   </div>
 </section>
@@ -1966,6 +1970,25 @@ document.addEventListener("click",function(e){
  if(b.dataset.pcReviewReject)pcReviewRetirement(b.dataset.pcReviewReject,false).catch(function(x){toast(x.message);});
 });
 
+
+var AF_AUDIT=[];
+async function afLoadAuditTrail(){
+ var box=$("afAuditList");if(!box)return;
+ try{
+  AF_AUDIT=await api("accounting_audit_events?select=id,entity_table,entity_id,action,actor_user_id,before_data,after_data,occurred_at&order=occurred_at.desc&limit=300");
+  box.innerHTML='<table><tr><th>Time</th><th>Staff account</th><th>Area</th><th>Record</th><th>Action</th><th>Change details</th></tr>'+(AF_AUDIT.map(function(x){
+   var before=x.before_data?JSON.stringify(x.before_data,null,2):"—",after=x.after_data?JSON.stringify(x.after_data,null,2):"—";
+   return '<tr><td>'+esc(new Date(x.occurred_at).toLocaleString("en-KE"))+'</td><td>'+esc(x.actor_user_id||"System")+'</td><td>'+esc(x.entity_table.replace(/_/g," "))+'</td><td>'+esc(x.entity_id||"—")+'</td><td><span class="tag">'+esc(x.action)+'</span></td><td><details><summary>View before / after</summary><pre style="white-space:pre-wrap;max-width:560px;overflow:auto;font-size:11px">BEFORE\n'+esc(before)+'\n\nAFTER\n'+esc(after)+'</pre></details></td></tr>';
+  }).join("")||'<tr><td colspan="6">No accounting changes have been recorded yet.</td></tr>')+'</table>';
+ }catch(e){box.innerHTML='<p class="note">Audit events could not be loaded: '+esc(e.message)+'</p>';}
+}
+function afExportAudit(){
+ if(!AF_AUDIT.length){toast("There are no financial audit events to export.");return;}
+ dlCsv([["Event ID","Timestamp","Staff user ID","Entity","Record ID","Action","Before data","After data"]].concat(AF_AUDIT.map(function(x){return [x.id,x.occurred_at,x.actor_user_id,x.entity_table,x.entity_id,x.action,JSON.stringify(x.before_data||{}),JSON.stringify(x.after_data||{})];})),"ggs-financial-audit-trail.csv");
+}
+$("afAuditRefresh").addEventListener("click",afLoadAuditTrail);
+$("afAuditExport").addEventListener("click",afExportAudit);
+
 async function loadAccountingFoundation(){
  var box=$("afAccounts");if(!box)return;
  try{
@@ -1980,6 +2003,7 @@ async function loadAccountingFoundation(){
   var periodSelect=$("afPeriodName");if(periodSelect && periods.some(function(p){return p.status==="open";})){}
   await afRefreshCashbookAndBank();
   await pcLoadFinance();
+  await afLoadAuditTrail();
   $("afStats").innerHTML=[["Accounts",AF_ACCOUNTS.length],["Open periods",periods.filter(function(p){return p.status==="open";}).length],["Journal drafts",journals.filter(function(j){return j.status==="draft";}).length],["Awaiting approval",journals.filter(function(j){return j.status==="submitted";}).length],["Posted journals",journals.filter(function(j){return j.status==="posted";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
   $("afJournalList").innerHTML='<table><tr><th>Entry</th><th>Date</th><th>Description</th><th>Status</th><th>Reference</th></tr>'+(journals.map(function(j){return '<tr><td>JRN-'+esc(j.entry_number)+'</td><td>'+esc(j.entry_date)+'</td><td>'+esc(j.description)+'</td><td>'+esc(j.status)+'</td><td>'+esc(j.reference||"—")+(j.status==="draft"&&j.created_by===S.uid?' <button class="btn sm" data-af-submit="'+esc(j.id)+'">Submit for approval</button>':"")+'</td></tr>';}).join("")||'<tr><td colspan="5">No journal entries yet.</td></tr>')+'</table>';
   var queue=journals.filter(function(j){return j.status==="submitted";});
