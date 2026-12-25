@@ -797,12 +797,33 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 <h3>Confidential disciplinary register</h3><div class="form"><div><label for="hrCaseStaff">Employee</label><select id="hrCaseStaff"></select></div><div><label for="hrCaseDate">Incident date</label><input id="hrCaseDate" type="date"></div><div><label for="hrCaseCategory">Category</label><select id="hrCaseCategory"><option value="conduct">Conduct</option><option value="attendance">Attendance</option><option value="performance">Performance</option><option value="policy_breach">Policy breach</option><option value="misconduct">Misconduct</option><option value="other">Other</option></select></div><div><label for="hrCaseSummary">Confidential summary</label><input id="hrCaseSummary"></div><div><button class="btn" id="hrCaseSave" type="button">Open case</button></div></div><div class="card scroll" id="hrCaseList"></div>
 <h3>Staff document register (metadata only)</h3><div class="form"><div><label for="hrDocStaff">Employee</label><select id="hrDocStaff"></select></div><div><label for="hrDocType">Document type</label><select id="hrDocType"><option value="appointment_letter">Appointment letter</option><option value="contract">Contract</option><option value="identification_reference">Identification reference</option><option value="qualification">Qualification</option><option value="certificate">Certificate</option><option value="warning_letter">Warning letter</option><option value="review_document">Review document</option><option value="other">Other</option></select></div><div><label for="hrDocTitle">Document title</label><input id="hrDocTitle"></div><div><label for="hrDocRef">Reference note (no private links)</label><input id="hrDocRef"></div><div><label for="hrDocDate">Document date</label><input id="hrDocDate" type="date"></div><div><label for="hrDocExpiry">Expiry date</label><input id="hrDocExpiry" type="date"></div><div><button class="btn" id="hrDocSave" type="button">Register document</button></div></div><div class="card scroll" id="hrDocumentList"></div><h3>HR audit trail</h3><div class="card scroll" id="hrAuditList"></div></div>
 
-<div id="procurementDesk" data-roles="admin,procurement_officer,ceo,internal_auditor">
-<div class="section-head"><div><div class="eyebrow">SUPPLY CHAIN</div><h2>Procurement Desk</h2><p class="note">Purchase orders require approval by a different authorised person. No payment or ledger posting is performed here.</p></div><button class="btn gold" id="procRefresh">Refresh</button></div><div class="stats" id="procStats"></div>
+<div id="procurementDesk" data-roles="admin,procurement_officer,accountant,ceo,internal_auditor">
+<div class="section-head"><div><div class="eyebrow">SUPPLY CHAIN</div><h2>Procurement Desk</h2><p class="note">Purchase orders, supplier invoice matching and independently approved payment vouchers are controlled here. Payments create draft journals for separate accounting approval.</p></div><button class="btn gold" id="procRefresh">Refresh</button></div><div class="stats" id="procStats"></div>
 <div data-roles="admin,procurement_officer"><h3>Register supplier</h3><div class="form"><div><label>Supplier name</label><input id="psName"></div><div><label>Contact person</label><input id="psContact"></div><div><label>Phone</label><input id="psPhone"></div><div><label>Email</label><input id="psEmail"></div><div><label>KRA PIN</label><input id="psPin"></div><div><label>Category</label><input id="psCategory"></div><div><button class="btn" id="psSave">Register supplier</button></div></div></div><div class="card scroll" id="psList"></div>
 <h3>Submit purchase requisition</h3><div class="form"><div><label>Department</label><select id="prDept"><option>Management</option><option>Credit</option><option>Finance</option><option>Member Services</option><option>Risk & Compliance</option><option>Audit</option><option>ICT</option><option>Administration</option><option>Governance</option></select></div><div><label>Purpose</label><input id="prPurpose"></div><div><label>Item / service</label><input id="prItem"></div><div><label>Quantity</label><input id="prQty" type="number" min=".01" step=".01"></div><div><label>Estimated unit cost (KES)</label><input id="prCost" type="number" min="0" step=".01"></div><div><label>Required by</label><input id="prDate" type="date"></div><div><label>Priority</label><select id="prPriority"><option>normal</option><option>low</option><option>high</option><option>urgent</option></select></div><div><button class="btn" id="prSave">Submit requisition</button></div></div><div class="card scroll" id="prList"></div>
 <div data-roles="admin,procurement_officer"><h3>Create purchase order</h3><div class="form"><div><label>Approved requisition (optional)</label><select id="poRequisition"><option value="">Manual purchase order</option></select></div><div><label>Supplier</label><select id="poSupplier"></select></div><div><label>Department</label><input id="poDept"></div><div><label>Description</label><input id="poDesc"></div><div><label>Item</label><input id="poItem"></div><div><label>Quantity</label><input id="poQty" type="number" min=".01" step=".01"></div><div><label>Unit cost (KES)</label><input id="poCost" type="number" min=".01" step=".01"></div><div><label>Delivery date</label><input id="poDate" type="date"></div><div><button class="btn" id="poSave">Submit PO for approval</button></div></div></div><div class="card scroll" id="poList"></div>
-<div data-roles="admin,procurement_officer"><h3>Goods received</h3><div class="form"><div><label>Approved purchase order</label><select id="grPO"></select></div><div><label>Items / quantities received</label><input id="grItems"></div><div><label>Condition / variance notes</label><input id="grNotes"></div><div><label>Receipt status</label><select id="grStatus"><option>accepted</option><option>partial</option><option>rejected</option><option>quarantined</option></select></div><div><button class="btn" id="grSave">Record delivery</button></div></div></div><div class="card scroll" id="grList"></div><h3>Procurement audit trail</h3><div class="card scroll" id="procAudit"></div></div>
+<div data-roles="admin,procurement_officer"><h3>Goods received</h3><div class="form"><div><label>Approved purchase order</label><select id="grPO"></select></div><div><label>Items / quantities received</label><input id="grItems"></div><div><label>Condition / variance notes</label><input id="grNotes"></div><div><label>Receipt status</label><select id="grStatus"><option>accepted</option><option>partial</option><option>rejected</option><option>quarantined</option></select></div><div><button class="btn" id="grSave">Record delivery</button></div></div></div><div class="card scroll" id="grList"></div>
+<div data-roles="admin,procurement_officer" style="margin-top:18px">
+ <h3>Register supplier invoice</h3><p class="note">An invoice must reference an approved purchase order and an accepted or partial goods receipt. Finance verifies it before a payment voucher can be prepared.</p>
+ <div class="form">
+  <div><label for="piSupplier">Supplier</label><select id="piSupplier"></select></div>
+  <div><label for="piPO">Approved purchase order</label><select id="piPO"></select></div>
+  <div><label for="piReceipt">Goods receipt</label><select id="piReceipt"></select></div>
+  <div><label for="piNumber">Supplier invoice number</label><input id="piNumber" maxlength="100"></div>
+  <div><label for="piDate">Invoice date</label><input id="piDate" type="date"></div>
+  <div><label for="piDue">Due date</label><input id="piDue" type="date"></div>
+  <div><label for="piAccount">Expense / asset account</label><select id="piAccount"></select></div>
+  <div><label for="piAmount">Invoice total (KES)</label><input id="piAmount" type="number" min="0.01" step="0.01"></div>
+  <div><label for="piNote">Invoice / supporting note</label><input id="piNote" maxlength="500"></div>
+  <div><button class="btn gold" id="piSave" type="button">Submit invoice for Finance verification</button></div>
+ </div>
+</div>
+<h3>Supplier invoice register & verification</h3><div class="card scroll" id="piList">Loading supplier invoices…</div>
+<div data-roles="accountant,admin" style="margin-top:16px">
+ <h3>Prepare payment voucher</h3><div class="form"><div><label for="pvInvoice">Verified supplier invoice</label><select id="pvInvoice"></select></div><div><label for="pvBank">Payment bank account</label><select id="pvBank"></select></div><div><button class="btn gold" id="pvCreate" type="button">Create payment voucher</button></div></div>
+</div>
+<h3>Payment voucher approvals & execution</h3><div class="card scroll" id="pvList">Loading payment vouchers…</div>
+<h3>Procurement audit trail</h3><div class="card scroll" id="procAudit"></div></div>
 </section>
 <section id="accounts" class="view" data-roles="admin,accountant,ceo,internal_auditor,board_chair,board_treasurer">
   <div class="section-head"><div><div class="eyebrow">FINANCE & CONTROL</div><h2 id="accTitle" style="margin:5px 0 0;font-size:22px">Accountant workspace</h2><p class="note" id="accDescription">Financial oversight, member balances and transaction reporting. This workspace is read-only; posting permissions remain with authorised tellers and administrators.</p></div><button class="btn gold" type="button" id="accRefresh">Refresh reports</button></div>
@@ -1436,7 +1457,85 @@ $("psList").innerHTML='<table><tr><th>Code</th><th>Supplier</th><th>Contact</th>
 $("prList").innerHTML='<table><tr><th>Ref</th><th>Department</th><th>Purpose</th><th>Estimate</th><th>Priority</th><th>Status</th><th>Decision</th></tr>'+r.map(x=>'<tr><td>'+esc(x.requisition_no)+'</td><td>'+esc(x.department)+'</td><td>'+esc(x.purpose)+'</td><td>KES '+Number(x.estimated_total).toLocaleString("en-KE")+'</td><td>'+esc(x.priority)+'</td><td>'+esc(x.status)+'</td><td>'+(x.status==="submitted"&&x.requested_by!==S.uid&&["admin","procurement_officer","ceo"].includes(role)?'<button class="btn sm" data-pr="'+x.id+'" data-decision="approved">Approve</button> <button class="btn sm red" data-pr="'+x.id+'" data-decision="rejected">Reject</button>':"—")+'</td></tr>').join("")+'</table>';
 $("poList").innerHTML='<table><tr><th>PO</th><th>Requisition</th><th>Supplier</th><th>Description</th><th>Amount</th><th>Status</th><th>Action</th></tr>'+p.map(x=>'<tr><td>'+esc(x.po_no)+'</td><td>'+esc((r.find(y=>y.id===x.requisition_id)||{}).requisition_no||"Manual") +'</td><td>'+esc((s.find(y=>y.id===x.supplier_id)||{}).supplier_name||"—")+'</td><td>'+esc(x.description)+'</td><td>KES '+Number(x.total_amount).toLocaleString("en-KE")+'</td><td>'+esc(x.status)+'</td><td>'+(x.status==="pending_approval"&&x.created_by!==S.uid&&["admin","ceo"].includes(role)?'<button class="btn sm gold" data-po="'+x.id+'">Approve</button>':"—")+'</td></tr>').join("")+'</table>';
 $("grList").innerHTML='<table><tr><th>Receipt</th><th>PO</th><th>Date</th><th>Items</th><th>Condition</th><th>Status</th></tr>'+g.map(x=>'<tr><td>'+esc(x.receipt_no)+'</td><td>'+esc((p.find(y=>y.id===x.purchase_order_id)||{}).po_no||"—")+'</td><td>'+esc(x.received_date)+'</td><td>'+esc(JSON.stringify(x.items_received))+'</td><td>'+esc(x.condition_notes||"—")+'</td><td>'+esc(x.status)+'</td></tr>').join("")+'</table>';
-$("procAudit").innerHTML='<table><tr><th>Time</th><th>Record</th><th>Action</th><th>By</th></tr>'+a.map(x=>'<tr><td>'+new Date(x.changed_at).toLocaleString("en-KE")+'</td><td>'+esc(x.entity_type)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.changed_by||"—")+'</td></tr>').join("")+'</table>';}
+$("procAudit").innerHTML='<table><tr><th>Time</th><th>Record</th><th>Action</th><th>By</th></tr>'+a.map(x=>'<tr><td>'+new Date(x.changed_at).toLocaleString("en-KE")+'</td><td>'+esc(x.entity_type)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.changed_by||"—")+'</td></tr>').join("")+'</table>';procLoadInvoiceDesk();}
+
+var PROC_INVOICES=[],PROC_VOUCHERS=[],PROC_ACCOUNTS=[];
+async function procLoadInvoiceDesk(){
+ if(!$("piList")||!S||!S.uid)return;
+ try{
+  var r=await Promise.all([
+   api("procurement_supplier_invoices?select=id,invoice_no,supplier_id,purchase_order_id,goods_receipt_id,invoice_date,due_date,expense_account_id,amount,status,created_by,verified_by,verification_note,procurement_suppliers(supplier_name),procurement_purchase_orders(po_no),procurement_goods_receipts(receipt_no)&order=created_at.desc&limit=200"),
+   api("procurement_payment_vouchers?select=id,voucher_no,invoice_id,bank_account_id,amount,status,prepared_by,approved_by,approval_note,payment_reference,journal_entry_id,procurement_supplier_invoices(invoice_no,supplier_id,procurement_suppliers(supplier_name))&order=prepared_at.desc&limit=200"),
+   rpc("procurement_account_options")
+  ]);
+  PROC_INVOICES=r[0]||[];PROC_VOUCHERS=r[1]||[];PROC_ACCOUNTS=r[2]||[];
+  var suppliers=D.procSuppliers||[],pos=(D.procPOs||[]).filter(function(x){return ["approved","sent","partially_received","received"].indexOf(x.status)>-1;}),receipts=(D.procReceipts||[]).filter(function(x){return ["accepted","partial"].indexOf(x.status)>-1;});
+  $("piSupplier").innerHTML='<option value="">Select supplier</option>'+suppliers.filter(function(x){return x.status==="active";}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.supplier_name)+'</option>';}).join("");
+  $("piPO").innerHTML='<option value="">Select approved PO</option>'+pos.map(function(x){return '<option value="'+esc(x.id)+'" data-supplier="'+esc(x.supplier_id)+'">'+esc(x.po_no)+' · '+esc(x.description)+' · KES '+Number(x.total_amount).toLocaleString("en-KE")+'</option>';}).join("");
+  $("piReceipt").innerHTML='<option value="">Select accepted receipt</option>'+receipts.map(function(x){return '<option value="'+esc(x.id)+'" data-po="'+esc(x.purchase_order_id)+'">'+esc(x.receipt_no)+' · '+esc(x.status)+'</option>';}).join("");
+  $("piAccount").innerHTML='<option value="">Select account</option>'+PROC_ACCOUNTS.filter(function(x){return x.account_type==="expense"||x.account_type==="asset";}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.account_code)+' — '+esc(x.account_name)+'</option>';}).join("");
+  $("pvInvoice").innerHTML='<option value="">Select verified invoice</option>'+PROC_INVOICES.filter(function(x){return x.status==="verified";}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.invoice_no)+' · KES '+Number(x.amount).toLocaleString("en-KE")+'</option>';}).join("");
+  $("pvBank").innerHTML='<option value="">Select bank account</option>'+PROC_ACCOUNTS.filter(function(x){return x.account_type==="asset"&&String(x.account_code).indexOf("12")===0;}).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.account_code)+' — '+esc(x.account_name)+'</option>';}).join("");
+  $("piList").innerHTML='<table><tr><th>Invoice</th><th>Supplier</th><th>PO / receipt</th><th>Date</th><th>Amount</th><th>Status</th><th>Action</th></tr>'+(PROC_INVOICES.map(function(x){
+   var s=x.procurement_suppliers||{},po=x.procurement_purchase_orders||{},gr=x.procurement_goods_receipts||{},action="—";
+   if(["accountant","admin"].indexOf(role)>-1&&x.status==="submitted"&&x.created_by!==S.uid)action='<button class="btn sm gold" data-pi-verify="'+esc(x.id)+'">Verify</button> <button class="btn sm red" data-pi-reject="'+esc(x.id)+'">Reject</button>';
+   return '<tr><td>'+esc(x.invoice_no)+'</td><td>'+esc(s.supplier_name||"—")+'</td><td>'+esc(po.po_no||"—")+' / '+esc(gr.receipt_no||"—")+'</td><td>'+esc(x.invoice_date)+'</td><td>KES '+Number(x.amount).toLocaleString("en-KE")+'</td><td>'+esc(x.status)+'</td><td>'+action+'</td></tr>';
+  }).join("")||'<tr><td colspan="7">No supplier invoices recorded.</td></tr>')+'</table>';
+  $("pvList").innerHTML='<table><tr><th>Voucher</th><th>Invoice</th><th>Supplier</th><th>Amount</th><th>Status</th><th>Action</th></tr>'+(PROC_VOUCHERS.map(function(x){
+   var i=x.procurement_supplier_invoices||{},s=i.procurement_suppliers||{},action="—";
+   if(x.status==="draft"&&x.prepared_by===S.uid)action='<button class="btn sm gold" data-pv-submit="'+esc(x.id)+'">Submit for approval</button>';
+   else if(x.status==="awaiting_approval"&&["admin","ceo"].indexOf(role)>-1&&x.prepared_by!==S.uid)action='<button class="btn sm gold" data-pv-approve="'+esc(x.id)+'">Approve</button> <button class="btn sm red" data-pv-reject="'+esc(x.id)+'">Reject</button>';
+   else if(x.status==="approved"&&["accountant","admin"].indexOf(role)>-1&&x.prepared_by!==S.uid&&x.approved_by!==S.uid)action='<button class="btn sm gold" data-pv-pay="'+esc(x.id)+'">Record payment</button>';
+   return '<tr><td>PV-'+esc(x.voucher_no)+'</td><td>'+esc(i.invoice_no||"—")+'</td><td>'+esc(s.supplier_name||"—")+'</td><td>KES '+Number(x.amount).toLocaleString("en-KE")+'</td><td>'+esc(x.status)+'</td><td>'+action+'</td></tr>';
+  }).join("")||'<tr><td colspan="6">No payment vouchers created.</td></tr>')+'</table>';
+ }catch(e){$("piList").innerHTML='<p class="note">Invoice and payment records could not be loaded: '+esc(e.message)+'</p>';}
+}
+async function procCreateInvoice(){
+ var supplier=$("piSupplier").value,po=$("piPO").value,receipt=$("piReceipt").value,no=$("piNumber").value.trim(),date=$("piDate").value,due=$("piDue").value||null,account=$("piAccount").value,amount=Number($("piAmount").value),note=$("piNote").value.trim();
+ if(!supplier||!po||!receipt||!no||!date||!account||!(amount>0))throw new Error("Complete the supplier, approved PO, accepted goods receipt, invoice details, account and amount.");
+ var poOpt=$("piPO").selectedOptions[0],grOpt=$("piReceipt").selectedOptions[0];
+ if(poOpt.dataset.supplier!==supplier)throw new Error("The selected supplier does not match the purchase order.");
+ if(grOpt.dataset.po!==po)throw new Error("The goods receipt does not belong to the selected purchase order.");
+ await rpc("procurement_create_supplier_invoice",{p_invoice_no:no,p_supplier_id:supplier,p_purchase_order_id:po,p_goods_receipt_id:receipt,p_invoice_date:date,p_due_date:due,p_expense_account_id:account,p_amount:amount,p_note:note});
+ ["piNumber","piDate","piDue","piAmount","piNote"].forEach(function(id){$(id).value="";});
+ toast("Supplier invoice submitted for independent Finance verification.");await procLoadInvoiceDesk();
+}
+async function procVerifyInvoice(id,accept){
+ var note=prompt(accept?"Finance verification note:":"Reason for rejecting this invoice:");if(!note||note.trim().length<5)throw new Error("Enter a verification note of at least 5 characters.");
+ await rpc("procurement_verify_supplier_invoice",{p_invoice_id:id,p_accept:accept,p_note:note});
+ toast(accept?"Supplier invoice verified.":"Supplier invoice rejected.");await procLoadInvoiceDesk();
+}
+async function procCreateVoucher(){
+ var invoice=$("pvInvoice").value,bank=$("pvBank").value;if(!invoice||!bank)throw new Error("Select a verified invoice and bank account.");
+ await rpc("procurement_create_payment_voucher",{p_invoice_id:invoice,p_bank_account_id:bank});
+ toast("Payment voucher prepared. Submit it for independent approval.");await procLoadInvoiceDesk();
+}
+async function procSubmitVoucher(id){await rpc("procurement_submit_payment_voucher",{p_voucher_id:id});toast("Payment voucher submitted for CEO / administrator approval.");await procLoadInvoiceDesk();}
+async function procDecideVoucher(id,approve){
+ var note=prompt(approve?"Payment approval note:":"Reason for rejecting payment:");if(!note||note.trim().length<5)throw new Error("Enter a decision note of at least 5 characters.");
+ await rpc("procurement_decide_payment_voucher",{p_voucher_id:id,p_approve:approve,p_note:note});
+ toast(approve?"Payment voucher approved.":"Payment voucher rejected.");await procLoadInvoiceDesk();
+}
+async function procExecuteVoucher(id){
+ var date=prompt("Actual payment date (YYYY-MM-DD):",new Date().toISOString().slice(0,10));
+ if(!date||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error("Enter the actual payment date in YYYY-MM-DD format.");
+ var ref=prompt("Enter the bank transfer / payment reference:");
+ if(!ref||ref.trim().length<3)throw new Error("A bank payment reference is required.");
+ await rpc("procurement_execute_payment",{p_voucher_id:id,p_payment_date:date,p_payment_reference:ref});
+ toast("Payment execution recorded. A draft journal is awaiting independent accounting approval.");await procLoadInvoiceDesk();await loadAccountingFoundation();
+}
+$("piSave").addEventListener("click",function(){procCreateInvoice().catch(function(e){toast(e.message);});});
+$("pvCreate").addEventListener("click",function(){procCreateVoucher().catch(function(e){toast(e.message);});});
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-pi-verify],[data-pi-reject],[data-pv-submit],[data-pv-approve],[data-pv-reject],[data-pv-pay]");if(!b)return;
+ if(b.dataset.piVerify)procVerifyInvoice(b.dataset.piVerify,true).catch(function(x){toast(x.message);});
+ if(b.dataset.piReject)procVerifyInvoice(b.dataset.piReject,false).catch(function(x){toast(x.message);});
+ if(b.dataset.pvSubmit)procSubmitVoucher(b.dataset.pvSubmit).catch(function(x){toast(x.message);});
+ if(b.dataset.pvApprove)procDecideVoucher(b.dataset.pvApprove,true).catch(function(x){toast(x.message);});
+ if(b.dataset.pvReject)procDecideVoucher(b.dataset.pvReject,false).catch(function(x){toast(x.message);});
+ if(b.dataset.pvPay)procExecuteVoucher(b.dataset.pvPay).catch(function(x){toast(x.message);});
+});
+
 function bindProcurementActions(){$("procRefresh").addEventListener("click",load);
 $("psSave").addEventListener("click",function(){var n=$("psName").value.trim();if(!n){toast("Enter supplier name.");return;}var code="GGS-SUP-"+Date.now();act(this,function(){return api("procurement_suppliers",{method:"POST",body:{supplier_code:code,supplier_name:n,contact_person:$("psContact").value.trim()||null,phone:$("psPhone").value.trim()||null,email:$("psEmail").value.trim()||null,tax_pin:$("psPin").value.trim()||null,category:$("psCategory").value.trim()||null,status:"pending",created_by:S.uid,updated_by:S.uid}}).then(load);},"Supplier registered for verification.");});
 $("prSave").addEventListener("click",function(){var purpose=$("prPurpose").value.trim(),item=$("prItem").value.trim(),q=+$("prQty").value,cost=+$("prCost").value;if(!purpose||!item||q<=0||cost<0||!Number.isFinite(cost)){toast("Complete requisition details.");return;}var no="GGS-REQ-"+Date.now();act(this,function(){return api("procurement_requisitions",{method:"POST",body:{requisition_no:no,department:$("prDept").value,requested_by:S.uid,purpose:purpose,items:[{item:item,quantity:q,estimated_unit_cost:cost}],estimated_total:q*cost,required_by:$("prDate").value||null,priority:$("prPriority").value}}).then(load);},"Requisition submitted.");});
