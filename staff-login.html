@@ -3670,13 +3670,14 @@ function renderComplaintDesk(){
    addButton(id,label,icons[id],"Open "+label);
   });
   // Split each top-level role-protected desk inside the old long role home into its own view.
-  var roots=Array.prototype.slice.call(host.querySelectorAll(":scope > [data-roles]"));
+  var workspaceRoot=document.getElementById("rolehome")||host;
+  var roots=Array.prototype.slice.call(workspaceRoot.querySelectorAll(":scope > [data-roles]"));
   roots.forEach(function(node,index){
    if(!node.isConnected||!can(node.getAttribute("data-roles")))return;
    var sourceId=node.id||("staffDesk"+index);
    var viewId="staffdash-"+sourceId;
    var view=document.getElementById(viewId);
-   if(!view){view=document.createElement("section");view.id=viewId;view.className="view staff-dashboard-view";host.parentNode.insertBefore(view,host.nextSibling);}
+   if(!view){view=document.createElement("section");view.id=viewId;view.className="view staff-dashboard-view";workspaceRoot.parentNode.insertBefore(view,workspaceRoot.nextSibling);}
    if(node.parentNode!==view)view.appendChild(node);
    if((ROLE_TAB_ALLOWLIST[role]||[]).indexOf(viewId)<0)ROLE_TAB_ALLOWLIST[role].push(viewId);
    var label=panelTitle(node);
