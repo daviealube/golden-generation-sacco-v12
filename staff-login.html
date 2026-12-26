@@ -386,6 +386,26 @@ body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
 }
 </style>
 
+<style id="ggs-staff-self-service-refinement">
+#myEmploymentDesk{padding:clamp(14px,2vw,22px);border:1px solid var(--line);background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 92%,var(--accent) 8%))}
+#myEmploymentDesk>.section-head{align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#myEmploymentDesk>.section-head .eyebrow{letter-spacing:.14em;font-size:10px;font-weight:800;color:var(--muted)}
+#myEmploymentDesk>.section-head h2{font-size:19px}
+#myEmploymentDesk>.section-head .note{max-width:660px;margin:5px 0 0;line-height:1.55}
+#myEmploymentDesk h3{font-size:14px;margin:15px 0 9px}
+#myEmploymentDesk .staff-service-panel{margin:10px 0;border:1px solid var(--line);border-radius:13px;background:var(--surface,var(--card));overflow:hidden}
+#myEmploymentDesk .staff-service-panel>summary{list-style:none;cursor:pointer;padding:13px 42px 13px 15px;font-size:13px;font-weight:750;position:relative;min-height:46px;display:flex;align-items:center}
+#myEmploymentDesk .staff-service-panel>summary::-webkit-details-marker{display:none}
+#myEmploymentDesk .staff-service-panel>summary:after{content:"＋";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted)}
+#myEmploymentDesk .staff-service-panel[open]>summary:after{content:"−"}
+#myEmploymentDesk .staff-service-panel[open]>summary{border-bottom:1px solid var(--line);color:var(--accent)}
+#myEmploymentDesk .staff-service-content{padding:12px 14px 15px}
+#myEmploymentDesk .staff-service-content>.form{margin:8px 0 12px;gap:12px}
+#myEmploymentDesk .staff-service-content .card{margin:8px 0}
+#myEmploymentDesk .staff-service-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+@media(max-width:700px){#myEmploymentDesk>.section-head{align-items:flex-start;flex-direction:column}#myEmploymentDesk>.section-head>button{width:100%}#myEmploymentDesk .staff-service-content{padding:10px}}
+@media(prefers-reduced-motion:no-preference){#myEmploymentDesk .staff-service-panel{transition:border-color .18s ease}}
+</style>
 </head>
 <body>
 <div id="login"><div class="box">
@@ -552,7 +572,7 @@ body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
   <h2>All other loans</h2><div id="rest"></div>
 </section>
 <section id="rolehome" class="view">
-  <div class="section-head"><div><div class="eyebrow">PERSONAL STAFF DESK</div><h2 style="margin:5px 0 0;font-size:22px" id="roleHomeTitle">Staff workspace</h2><p class="note" id="roleHomeIntro">Your role-specific SACCO work area.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" onclick="document.getElementById('myITTitle').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('myITTitle').focus()">Submit ICT request</button><button class="btn" type="button" onclick="load()">Refresh workspace</button></div></div>
+  <div class="section-head"><div><div class="eyebrow">PERSONAL STAFF DESK</div><h2 style="margin:5px 0 0;font-size:22px" id="roleHomeTitle">Staff workspace</h2><p class="note" id="roleHomeIntro">Your role-specific SACCO work area.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" onclick="document.getElementById('myICTPanel').open=true;document.getElementById('myITTitle').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('myITTitle').focus()">Submit ICT request</button><button class="btn" type="button" onclick="load()">Refresh workspace</button></div></div>
   <div class="stats" id="roleHomeStats"></div>
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
@@ -560,7 +580,7 @@ body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
    <div class="section-head"><div><div class="eyebrow">STAFF SELF-SERVICE</div><h2 style="margin:5px 0">My Personal Services</h2><p class="note">Employee leave and employment records are available to operational staff. All staff and committee members can submit and track their own IT support requests.</p></div><button class="btn gold" type="button" onclick="load()">Refresh my records</button></div>
    <div data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer">
    <div class="stats" id="myEmploymentProfile"></div>
-   <h3>Submit a leave request</h3>
+   <details class="staff-service-panel"><summary>Apply for leave</summary><div class="staff-service-content">
    <div class="form">
     <div><label for="myLeaveType">Leave type</label><select id="myLeaveType"><option value="annual">Annual</option><option value="sick">Sick</option><option value="maternity">Maternity</option><option value="paternity">Paternity</option><option value="compassionate">Compassionate</option><option value="study">Study</option><option value="unpaid">Unpaid</option><option value="other">Other</option></select></div>
     <div><label for="myLeaveStart">Start date</label><input id="myLeaveStart" type="date"></div>
@@ -569,11 +589,11 @@ body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
     <div style="grid-column:1/-1"><label for="myLeaveReason">Reason / handover note</label><input id="myLeaveReason" maxlength="1000"></div>
     <div><button class="btn gold" type="button" id="myLeaveSubmit">Submit leave request</button></div>
    </div>
-   <h3>My leave history</h3><div class="card scroll" id="myLeaveList"></div>
-   <h3>My attendance records</h3><p class="note">Attendance entries are recorded by HR. This is a read-only view and does not clock staff in or out.</p><div class="card scroll" id="myAttendanceList"></div>
-   <h3>Published performance reviews</h3><div class="card scroll" id="myPerformanceList"></div>
+   <h3>My leave history</h3><div class="card scroll" id="myLeaveList"></div></div></details>
+   <details class="staff-service-panel"><summary>My attendance records</summary><div class="staff-service-content"><p class="note">Attendance entries are recorded by HR. This is a read-only view and does not clock staff in or out.</p><div class="card scroll" id="myAttendanceList"></div></div></details>
+   <details class="staff-service-panel"><summary>Published performance reviews</summary><div class="staff-service-content"><div class="card scroll" id="myPerformanceList"></div></div></details>
    </div>
-   <h3>Submit a request to the ICT Department</h3><p class="note">Report a system problem, request access or technical assistance. Your request is sent directly to the ICT Department. You can follow its status and read the ICT response below.</p>
+   <details class="staff-service-panel" id="myICTPanel"><summary>Request ICT support</summary><div class="staff-service-content"><p class="note">Report a system problem, request access or technical assistance. Your request is sent directly to the ICT Department. You can follow its status and read the ICT response below.</p>
    <div class="form">
     <div><label for="myITTitle">Issue title</label><input id="myITTitle" maxlength="180" placeholder="Briefly describe the technical issue"></div>
     <div><label for="myITCategory">Category</label><select id="myITCategory"><option value="hardware">Hardware</option><option value="software">Software</option><option value="access">User access</option><option value="network">Network / internet</option><option value="email">Email</option><option value="security">Security</option><option value="other">Other</option></select></div>
@@ -581,7 +601,7 @@ body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
     <div style="grid-column:1/-1"><label for="myITDescription">Issue details</label><textarea id="myITDescription" rows="3" maxlength="5000" placeholder="What happened, what were you trying to do, and when did it start?"></textarea></div>
     <div><button class="btn gold" type="button" id="myITSubmit">Send request to ICT Department</button></div>
    </div>
-   <h3>My ICT requests and responses</h3><div class="card scroll" id="myITicketList"></div>
+   <h3>My ICT requests and responses</h3><div class="card scroll" id="myITicketList"></div></div></details>
   </div>
   <div class="card" id="supervisoryDesk" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee" style="margin-top:18px">
    <div class="section-head" data-roles="admin,ceo,internal_auditor,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee"><div><div class="eyebrow">INDEPENDENT GOVERNANCE OVERSIGHT</div><h2 style="margin:5px 0">Supervisory Committee Oversight & Inspection</h2><p class="note">Independent reviews, factual findings, management responses and verification of corrective action. Operational management cannot edit or close committee findings.</p></div><button class="btn gold" id="supRefresh" type="button">Refresh oversight</button></div>
