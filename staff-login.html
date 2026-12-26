@@ -3162,6 +3162,7 @@ async function start(){
     $("who").textContent=s[0].full_name+" · "+ROLES[role];
     document.querySelectorAll("[data-roles]").forEach(function(el){el.style.display=can(el.dataset.roles)?"":"none"});
      applyRoleWorkspaceNavigation();
+     if(typeof window.renderStaffSectionLauncher==="function")window.renderStaffSectionLauncher();
     var workspaceButton=document.querySelector('#tabs button[data-t="rolehome"]');
     if(workspaceButton)workspaceButton.textContent=ROLES[role]+" Workspace";
     document.body.classList.add("app-on");
