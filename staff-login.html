@@ -465,6 +465,85 @@ body.app-on .view.on > .staff-view-back > button:focus-visible{
   outline:3px solid rgba(198,154,58,.28)!important;outline-offset:2px!important;
 }
 </style>
+
+<style id="ggs-unified-readable-theme-v1">
+/* Unified GGS palette: calm navy, restrained gold, high-contrast readable surfaces. */
+:root{
+ --bg:#F4F7FB;--surface:#FFFFFF;--ink:#1C2B3B;--muted:#536579;--line:#D8E1EC;
+ --brand:#173653;--nav:#102A43;--accent:#C69A3A;--ok:#247A57;--bad:#B54747;
+ --role-accent:#C69A3A;--role-deep:#173653;--role-soft:#EAF0F6;--role-halo:rgba(198,154,58,.18);
+ color-scheme:light;
+}
+:root[data-theme="dark"]{
+ --bg:#101B29;--surface:#18283A;--ink:#EDF3FA;--muted:#B2C0D0;--line:#34475C;
+ --brand:#244766;--nav:#0B1B2B;--accent:#D8B45F;--ok:#68C69A;--bad:#F08E8A;
+ --role-accent:#D8B45F;--role-deep:#132C43;--role-soft:#22364B;--role-halo:rgba(216,180,95,.20);
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]):not([data-theme="dark"]){
+  --bg:#101B29;--surface:#18283A;--ink:#EDF3FA;--muted:#B2C0D0;--line:#34475C;
+  --brand:#244766;--nav:#0B1B2B;--accent:#D8B45F;--ok:#68C69A;--bad:#F08E8A;
+  --role-accent:#D8B45F;--role-deep:#132C43;--role-soft:#22364B;--role-halo:rgba(216,180,95,.20);
+  color-scheme:dark;
+ }
+}
+/* Keep every staff role inside the same corporate palette. */
+body[data-staff-role]{--role-accent:var(--accent);--role-deep:var(--brand);--role-soft:var(--bg);--role-halo:rgba(198,154,58,.16)}
+body.app-on,body.app-on .app{background:var(--bg);color:var(--ink)}
+body.app-on .top{background:var(--nav);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 5px 20px rgba(9,27,43,.16)}
+body.app-on .top small{color:#D6E0EA}
+body.app-on .top .brandmark{background:var(--accent);color:#172B40;box-shadow:none}
+body.app-on .wrap{color:var(--ink)}
+body.app-on .view>h2,body.app-on .card h2,body.app-on .card h3,body.app-on .section-head h2{color:var(--ink)}
+body.app-on .view>h2:before,body.app-on .stat:before{background:var(--accent)}
+body.app-on .section-head .eyebrow,body.app-on .eyebrow{color:var(--muted)}
+body.app-on #rolehome>.section-head{
+ background:radial-gradient(circle at 92% 10%,rgba(198,154,58,.20),transparent 34%),linear-gradient(115deg,#102A43,#1B4565 76%,#244F70);
+ border:1px solid rgba(255,255,255,.13);box-shadow:0 14px 32px rgba(13,35,55,.16)
+}
+body.app-on #rolehome>.section-head .eyebrow{color:#F0D18A}
+body.app-on #rolehome>.section-head .note{color:#E0E9F2}
+body.app-on #rolehome>.section-head .btn.gold{background:var(--accent);border-color:var(--accent);color:#172B40}
+body.app-on #roleHomeStats .card.stat,body.app-on #roleHomeActions .dash-action,
+body.app-on .card,body.app-on #roleHomeRecent,body.app-on #rolehome #myEmploymentDesk{
+ background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 4px 16px rgba(16,42,67,.055)
+}
+body.app-on #roleHomeStats .card.stat small,body.app-on #roleHomeActions .dash-action span,
+body.app-on .note,body.app-on .stat small{color:var(--muted)}
+body.app-on #roleHomeStats .card.stat b,body.app-on #roleHomeActions .dash-action strong{color:var(--ink)}
+body.app-on #roleHomeStats .card.stat:after{background:var(--role-soft)}
+body.app-on input:not([type=checkbox]):not([type=radio]),body.app-on select,body.app-on textarea{
+ background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none
+}
+body.app-on input::placeholder,body.app-on textarea::placeholder{color:var(--muted);opacity:1}
+body.app-on label{color:var(--muted)}
+body.app-on input:focus,body.app-on select:focus,body.app-on textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--role-halo)}
+body.app-on table{background:var(--surface);color:var(--ink)}
+body.app-on th{background:var(--bg);color:var(--muted)}
+body.app-on td{color:var(--ink);border-color:var(--line)}
+body.app-on tr:hover td{background:color-mix(in srgb,var(--surface) 90%,var(--accent) 10%)}
+body.app-on .tabs,body.app-on #tabs.tabs{background:var(--nav);border-color:rgba(255,255,255,.12)}
+body.app-on .tabs button{color:#E1EAF3}
+body.app-on .tabs button[aria-current="page"]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);box-shadow:inset 3px 0 var(--accent)}
+body.app-on .btn{background:var(--brand);color:#fff}
+body.app-on .btn.gold{background:var(--accent);color:#172B40}
+body.app-on .tag{background:transparent}
+body.app-on .staff-dashboard-launcher button,body.app-on .staff-service-panel,
+body.app-on .staff-view-back{background:var(--surface);border-color:var(--line);color:var(--ink)}
+body.app-on .staff-dashboard-launcher strong,body.app-on .staff-service-panel summary{color:var(--ink)}
+body.app-on .staff-dashboard-launcher small{color:var(--muted)}
+body.app-on .staff-dashboard-launcher .sdl-icon{background:var(--bg);color:var(--brand);border-color:var(--line)}
+body.app-on .staff-view-back>button{background:var(--brand)!important;color:#fff!important;border-color:var(--accent)!important}
+body.app-on .toast{background:#0B1B2B;color:#fff;border:1px solid rgba(255,255,255,.18)}
+body.app-on .member-note{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:var(--accent);color:var(--ink)}
+body.app-on button:focus-visible,body.app-on a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body.app-on{font-size:15px;line-height:1.55}
+body.app-on label{font-size:13px}
+body.app-on th{font-size:11px}
+body.app-on td{font-size:13.5px}
+@media(max-width:760px){body.app-on .wrap{background:var(--bg)}}
+</style>
 </head>
 <body>
 <div id="login"><div class="box">
