@@ -178,6 +178,38 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 @media(max-width:600px){.ui-controlbar{align-items:stretch;padding:9px}.ui-find{flex-basis:100%}.ui-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.ui-tools button{padding:8px 5px;white-space:nowrap}.ui-tools button span{font-size:11px}.form{grid-template-columns:minmax(0,1fr)!important}.acts{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.btn,.tabs button,.svc,.ui-controlbar button{transition:none}}
 </style>
+
+<style id="ggs-unified-readable-theme-v1">
+/* Member portal uses the same GGS navy, gold and accessible neutral palette. */
+:root{
+ --bg:#F4F7FB;--surface:#FFFFFF;--ink:#1C2B3B;--muted:#536579;--line:#D8E1EC;
+ --brand:#173653;--nav:#102A43;--accent:#C69A3A;--ok:#247A57;--bad:#B54747;color-scheme:light;
+}
+:root[data-theme="dark"]{--bg:#101B29;--surface:#18283A;--ink:#EDF3FA;--muted:#B2C0D0;--line:#34475C;--brand:#244766;--nav:#0B1B2B;--accent:#D8B45F;--ok:#68C69A;--bad:#F08E8A;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--bg:#101B29;--surface:#18283A;--ink:#EDF3FA;--muted:#B2C0D0;--line:#34475C;--brand:#244766;--nav:#0B1B2B;--accent:#D8B45F;--ok:#68C69A;--bad:#F08E8A;color-scheme:dark}}
+html,body,#memberPortal{background:var(--bg);color:var(--ink)}
+body{font-size:15px;line-height:1.55}
+.member-top,.top{background:var(--nav);color:#fff}
+.member-hero{background:radial-gradient(circle at 92% -10%,rgba(198,154,58,.20),transparent 42%),linear-gradient(125deg,#102A43,#1B4565 75%,#244F70);border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 30px rgba(16,42,67,.16)}
+.member-hero .hg,.member-hero .mno strong,.hb.main b{color:#F0D18A}
+.member-hero .hw1,.member-hero h1,.member-hero .hw2,.member-hero .mno{color:#fff}
+.member-hero p,.hb small,.hr-h{color:#E0E9F2}
+.av{background:linear-gradient(145deg,#F2D99A,#C69A3A);color:#173653}
+.member-stat,.member-table,.card,.member-view .card{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.member-stat small,.note,.member-note,.member-table th,label{color:var(--muted)}
+.member-stat b{color:var(--brand)}
+.member-nav button,.tabs button{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.member-nav button[aria-current="page"],.tabs button[aria-current="page"]{background:var(--brand);border-color:var(--brand);color:#fff}
+input,select,textarea{background:var(--surface);border-color:var(--line);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.btn{background:var(--brand);color:#fff}
+.btn.gold{background:var(--accent);color:#172B40}
+.member-note{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:var(--accent);color:var(--ink)}
+.member-table th{background:var(--bg);color:var(--muted)}
+.member-table td{color:var(--ink);border-color:var(--line)}
+.member-table tr:hover td{background:color-mix(in srgb,var(--surface) 90%,var(--accent) 10%)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
 </head>
 <body>
 <div id="login"><div class="box">
