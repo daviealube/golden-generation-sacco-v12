@@ -1242,6 +1242,24 @@ body.app-on td{font-size:13.5px}
 <h3>Payroll & compensation</h3>
 <p class="note">Prepare draft payroll periods and employee payroll entries. This workspace records salary and statutory calculation values; statutory figures must be checked against the current approved rules before payroll approval. No money is transferred from this screen.</p>
 <div class="card">
+<h4>Salary components</h4>
+<p class="note">Record approved salary terms and recurring earning or deduction components. New components remain pending until separately reviewed; they are not automatically added to payroll.</p>
+<div class="form">
+ <div><label for="hrSalaryStaff">Employee</label><select id="hrSalaryStaff"><option value="">Choose employee</option></select></div>
+ <div><label for="hrSalaryName">Component name</label><input id="hrSalaryName" maxlength="120" placeholder="e.g. House allowance"></div>
+ <div><label for="hrSalaryType">Component type</label><select id="hrSalaryType"><option value="earning">Earning</option><option value="deduction">Deduction</option></select></div>
+ <div><label for="hrSalaryAmount">Amount (KES)</label><input id="hrSalaryAmount" type="number" min="0" step=".01"></div>
+ <div><label for="hrSalaryFrequency">Frequency</label><select id="hrSalaryFrequency"><option value="monthly">Monthly</option><option value="one_off">One-off</option></select></div>
+ <div><label for="hrSalaryTaxable">Taxable</label><select id="hrSalaryTaxable"><option value="true">Yes</option><option value="false">No</option></select></div>
+ <div><label for="hrSalaryPensionable">Pensionable</label><select id="hrSalaryPensionable"><option value="false">No</option><option value="true">Yes</option></select></div>
+ <div><label for="hrSalaryFrom">Effective from</label><input id="hrSalaryFrom" type="date"></div>
+ <div><label for="hrSalaryTo">Effective to</label><input id="hrSalaryTo" type="date"></div>
+ <div><label for="hrSalaryNotes">Notes / approval reference</label><input id="hrSalaryNotes" maxlength="500"></div>
+ <div><button class="btn" id="hrSalarySave" type="button">Register salary component</button></div>
+</div>
+<div class="card scroll" id="hrSalaryComponentList"></div>
+</div>
+<div class="card">
 <h4>Create payroll period</h4>
 <div class="form">
  <div><label for="hrPayrollCode">Payroll reference</label><input id="hrPayrollCode" maxlength="30" placeholder="e.g. PAY-2027-01"></div>
@@ -2156,6 +2174,10 @@ function renderHRDesk(){
  var payrollPeriods=D.hrPayrollPeriods||[],payrollEntries=D.hrPayrollEntries||[];
  var periodSelect=$("hrPayrollPeriodSelect"),selectedPeriod=periodSelect&&periodSelect.value;
  if(periodSelect){periodSelect.innerHTML='<option value="">Choose payroll period</option>'+payrollPeriods.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.period_code)+' · '+esc(p.status)+' · '+esc(p.pay_date)+'</option>'}).join("");if(selectedPeriod&&payrollPeriods.some(function(p){return p.id===selectedPeriod}))periodSelect.value=selectedPeriod;}
+ var salaryStaff=$("hrSalaryStaff"),salarySelected=salaryStaff&&salaryStaff.value;
+ if(salaryStaff){salaryStaff.innerHTML='<option value="">Choose employee</option>'+(D.hrStaff||[]).filter(function(x){return x.employment_status==="active"}).map(function(x){return '<option value="'+esc(x.user_id)+'">'+esc(x.full_name)+' · '+esc(x.staff_no)+'</option>'}).join("");if(salarySelected)salaryStaff.value=salarySelected;}
+ var salaryComponents=D.hrSalaryComponents||[];
+ $("hrSalaryComponentList").innerHTML='<table><tr><th>Employee</th><th>Component</th><th>Type</th><th>Amount</th><th>Frequency</th><th>Taxable</th><th>Effective</th><th>Status</th></tr>'+(salaryComponents.map(function(x){return '<tr><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.component_name)+'</td><td>'+esc(x.component_type)+'</td><td>'+kes(x.amount)+'</td><td>'+esc(x.frequency)+'</td><td>'+ (x.taxable?'Yes':'No') +'</td><td>'+esc(x.effective_from)+(x.effective_to?' – '+esc(x.effective_to):'')+'</td><td>'+esc(x.approval_status)+'</td></tr>'}).join("")||'<tr><td colspan="8" class="note">No salary components have been registered.</td></tr>')+'</table>';
  var payrollStaff=$("hrPayrollStaff"),staffSelected=payrollStaff&&payrollStaff.value;
  if(payrollStaff){payrollStaff.innerHTML='<option value="">Choose employee</option>'+(D.hrStaff||[]).filter(function(x){return x.employment_status==="active"}).map(function(x){return '<option value="'+esc(x.user_id)+'">'+esc(x.full_name)+' · '+esc(x.staff_no)+'</option>'}).join("");if(staffSelected)payrollStaff.value=staffSelected;}
  var selected=payrollPeriods.find(function(p){return p.id===(periodSelect&&periodSelect.value)}),lines=selected?payrollEntries.filter(function(x){return x.period_id===selected.id}):[];
@@ -2165,6 +2187,8 @@ function renderHRDesk(){
 }
 function bindHRActions(){
  $("hrRefresh").addEventListener("click",load);
+ $("hrSalarySave").addEventListener("click",function(){var employee=$("hrSalaryStaff").value,name=$("hrSalaryName").value.trim(),amount=Number($("hrSalaryAmount").value),from=$("hrSalaryFrom").value,to=$("hrSalaryTo").value;if(!employee||!name||!Number.isFinite(amount)||amount<0||!from||(to&&to<from)){toast("Complete the employee, component, amount and valid effective date.");return;}act($("hrSalarySave"),function(){return api("hr_salary_components",{method:"POST",body:{employee_user_id:employee,component_name:name,component_type:$("hrSalaryType").value,amount:amount,frequency:$("hrSalaryFrequency").value,taxable:$("hrSalaryTaxable").value==="true",pensionable:$("hrSalaryPensionable").value==="true",effective_from:from,effective_to:to||null,notes:$("hrSalaryNotes").value.trim()||null,created_by:S.uid,approval_status:"pending"}}).then(load);},"Salary component registered as pending review.");});
+
  $("hrPayrollCreate").addEventListener("click",function(){var code=$("hrPayrollCode").value.trim(),start=$("hrPayrollStart").value,end=$("hrPayrollEnd").value,pay=$("hrPayrollPayDate").value;if(!code||!start||!end||!pay||end<start||pay<start){toast("Enter a unique payroll reference and valid period/pay dates.");return;}act($("hrPayrollCreate"),function(){return api("hr_payroll_periods",{method:"POST",body:{period_code:code,period_start:start,period_end:end,pay_date:pay,created_by:S.uid}}).then(load);},"Draft payroll period created.");});
  $("hrPayrollPeriodSelect").addEventListener("change",renderHRDesk);
  function payrollAmount(id){var v=Number($(id).value);return Number.isFinite(v)&&v>=0?v:0;}
