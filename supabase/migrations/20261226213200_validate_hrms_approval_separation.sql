@@ -1,0 +1,3 @@
+alter table public.hr_employee_claims validate constraint hr_claims_separation_of_duties;
+alter table public.hr_employment_actions validate constraint hr_employment_actions_separation_of_duties;
+alter table public.hr_job_requisitions validate constraint hr_job_requisitions_separation_of_duties;
