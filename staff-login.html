@@ -1736,15 +1736,31 @@ function bindGovernanceActions(){
 bindGovernanceActions();
 bindResolutionImplementationActions();
 
+function staffFindingDepartment(){
+ var map={loans_officer:["loans","loan"],credit_officer:["credit"],teller:["teller & cash operations","teller","cash operations"],accountant:["finance & accounts","finance","accounts"],member_services:["member services"],recovery_officer:["recovery"],compliance_officer:["compliance & risk","compliance","risk"],ict_officer:["ict","information technology"],hr_admin:["human resources","hr"],procurement_officer:["procurement"]};
+ return map[role]||null;
+}
+function findingBelongsToStaffDepartment(f){
+ if(role==="admin"||role==="ceo")return true;
+ var allowed=staffFindingDepartment();if(!allowed)return false;
+ var dept=String(f.responsible_department||"").trim().toLowerCase().replace(/\\s+/g," ");
+ return allowed.indexOf(dept)>-1;
+}
 function renderSupervisoryDesk(){
  if(!$("supervisoryDesk"))return;
- var reviews=D.supReviews||[],findings=D.supFindings||[],responses=D.supResponses||[],canInspect=role==="supervisory_committee",canRespond=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"].includes(role);
+ var reviews=D.supReviews||[],allFindings=D.supFindings||[],allResponses=D.supResponses||[],canInspect=role==="supervisory_committee",canRespond=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"].includes(role);
+ var departmentScoped=!["admin","ceo","supervisory_committee","internal_auditor","board_chair","board_secretary","board_treasurer","board_member","board_credit"].includes(role);
+ var findings=canInspect||role==="internal_auditor"||role==="board_chair"||role==="board_secretary"||role==="board_treasurer"||role==="board_member"||role==="board_credit"?allFindings:allFindings.filter(findingBelongsToStaffDepartment);
+ var findingIds=findings.map(function(x){return x.id;});
+ var responses=canInspect||role==="internal_auditor"||role==="board_chair"||role==="board_secretary"||role==="board_treasurer"||role==="board_member"||role==="board_credit"||role==="admin"||role==="ceo"?allResponses:allResponses.filter(function(x){return findingIds.indexOf(x.finding_id)>-1;});
+ var responseDesk=$("supManagementResponseDesk");
+ if(responseDesk){var openForRole=findings.filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)});responseDesk.style.display=canRespond&&(openForRole.length>0||responses.length>0)?"":"none";}
  var open=findings.filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)});
  var high=open.filter(function(x){return ["high","critical"].includes(x.risk_rating)});
  $("supStats").innerHTML=[["Reviews",reviews.length],["Open findings",open.length],["High / critical",high.length],["Responses received",responses.length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
  function fill(id,rows,label){var el=$(id);if(!el)return;var old=el.value;el.innerHTML='<option value="">Choose</option>'+rows.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(label(x))+'</option>';}).join("");if(rows.some(function(x){return x.id===old}))el.value=old;}
  fill("supFindingReview",reviews,function(x){return x.review_no+" · "+x.review_title;});
- fill("supResponseFinding",open,function(x){return x.finding_no+" · "+x.title+" ("+x.risk_rating+")";});
+ fill("supResponseFinding",open.filter(findingBelongsToStaffDepartment),function(x){return x.finding_no+" · "+x.title+" ("+x.risk_rating+")";});
  $("supReviewList").innerHTML=reviews.length?'<table><tr><th>Reference</th><th>Review</th><th>Department</th><th>Period</th><th>Lead</th><th>Status / action</th></tr>'+reviews.map(function(x){var opts=["planned","in_progress","report_draft","issued","follow_up","completed"];var buttons=canInspect?opts.filter(function(st){return st!==x.status}).map(function(st){return '<button class="btn sm" data-sup-review="'+esc(x.id)+'" data-sup-review-status="'+st+'">'+st.replace(/_/g," ")+'</button>';}).join(" "):"";return '<tr><td>'+esc(x.review_no)+'</td><td>'+esc(x.review_title)+'<br><small>'+esc(x.review_type.replace(/_/g," "))+'</small></td><td>'+esc(x.department)+'</td><td>'+esc(x.period_start||"—")+" to "+esc(x.period_end||"—")+'</td><td>'+esc(x.lead_name||"—")+'</td><td>'+esc(x.status)+'<br>'+buttons+'</td></tr>';}).join("")+'</table>':'<p class="note">No supervisory reviews have been planned.</p>';
  $("supFindingList").innerHTML=findings.length?'<table><tr><th>Finding</th><th>Department / owner</th><th>Risk</th><th>Condition / recommendation</th><th>Due</th><th>Status</th><th>Independent verification</th></tr>'+findings.map(function(x){var rv=reviews.find(function(y){return y.id===x.review_id})||{},rs=responses.filter(function(y){return y.finding_id===x.id}),latest=rs[0],actions="—";if(canInspect&&x.raised_by!==S.uid&&x.status==="pending_verification")actions='<button class="btn sm gold" data-sup-verify="'+esc(x.id)+'" data-sup-status="verified_closed">Verify closed</button> <button class="btn sm" data-sup-verify="'+esc(x.id)+'" data-sup-status="accepted_risk">Accept risk</button>';if(canInspect&&x.status!=="verified_closed"&&x.status!=="accepted_risk"&&latest&&latest.status==="completed"&&x.status!=="pending_verification")actions='<button class="btn sm" data-sup-pending="'+esc(x.id)+'">Send for verification</button>';return '<tr><td><b>'+esc(x.finding_no)+'</b><br>'+esc(x.title)+'<br><small>'+esc(rv.review_no||"No linked review")+'</small></td><td>'+esc(x.responsible_department)+'<br><small>'+esc(x.responsible_officer||"—")+'</small></td><td><span class="tag '+(["high","critical"].includes(x.risk_rating)?"no":"wait")+'">'+esc(x.risk_rating)+'</span></td><td>'+esc(x.condition)+'<br><small>'+esc(x.recommendation)+'</small></td><td>'+esc(x.target_date||"—")+'</td><td>'+esc(x.status)+'</td><td>'+actions+'</td></tr>';}).join("")+'</table>':'<p class="note">No inspection findings have been recorded.</p>';
  $("supResponseList").innerHTML=responses.length?'<table><tr><th>Finding</th><th>Response / corrective action</th><th>Owner / due</th><th>Status</th><th>Update</th></tr>'+responses.map(function(x){var f=findings.find(function(y){return y.id===x.finding_id})||{},own=x.response_by===S.uid;var buttons=own&&canRespond&&x.status==="submitted"?'<button class="btn sm" data-sup-response="'+esc(x.id)+'" data-sup-response-status="action_started">Start action</button> <button class="btn sm gold" data-sup-response="'+esc(x.id)+'" data-sup-response-status="completed">Mark completed</button>':own&&canRespond&&x.status==="action_started"?'<button class="btn sm gold" data-sup-response="'+esc(x.id)+'" data-sup-response-status="completed">Mark completed</button>':"—";return '<tr><td>'+esc(f.finding_no||"Finding")+' · '+esc(f.title||"")+'</td><td>'+esc(x.response_text)+'<br><small>'+esc(x.corrective_action||"")+'</small></td><td>'+esc(x.responsible_officer||"—")+'<br>'+esc(x.expected_completion||"—")+'</td><td>'+esc(x.status)+'</td><td>'+buttons+'</td></tr>';}).join("")+'</table>':'<p class="note">No management responses submitted yet.</p>';
@@ -1882,7 +1898,7 @@ function renderRoleWorkspace(){
   }
   var departmentOperationalRoles=["loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"];
   if(departmentOperationalRoles.includes(role)){
-    stats.push(["Department findings",(D.supFindings||[]).filter(function(x){return !["verified_closed","accepted_risk"].includes(x.status)}).length]);
+    stats.push(["My department findings",(D.supFindings||[]).filter(function(x){return findingBelongsToStaffDepartment(x)&&!["verified_closed","accepted_risk"].includes(x.status)}).length]);
   }
   stats.push(["My ICT requests",(D.myICTickets||[]).length]);
   $("roleHomeTitle").textContent=title;$("roleHomeIntro").textContent=intro;
