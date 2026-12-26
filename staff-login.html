@@ -1747,7 +1747,7 @@ function render(){
   $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
   loadResolutionTrackingData().then(renderResolutionImplementationDesk).catch(function(e){console.warn("Resolution tracking load:",e);});
-  renderRoleWorkspace();renderMyEmploymentDesk();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
+  renderRoleWorkspace();renderMyEmploymentDesk();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();if(window.loadExpandedHR)window.loadExpandedHR();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
 }
 function renderMemberServices(){
  if(!$("msRequests"))return;
