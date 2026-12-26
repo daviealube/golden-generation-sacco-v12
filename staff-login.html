@@ -3684,7 +3684,7 @@ function renderComplaintDesk(){
    if(!view){view=document.createElement("section");view.id=viewId;view.className="view staff-dashboard-view";workspaceRoot.parentNode.insertBefore(view,workspaceRoot.nextSibling);}
    if(node.parentNode!==view)view.appendChild(node);
    if((ROLE_TAB_ALLOWLIST[role]||[]).indexOf(viewId)<0)ROLE_TAB_ALLOWLIST[role].push(viewId);
-   var label=panelTitle(node);
+   var label=sourceId==="hrDesk"?"HR Dashboard":panelTitle(node);
    addButton(viewId,label,"▣","Open "+label);
   });
   var head=host.querySelector(":scope > .section-head");
