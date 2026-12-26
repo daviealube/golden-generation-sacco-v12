@@ -1743,13 +1743,12 @@ function staffFindingDepartment(){
 function findingBelongsToStaffDepartment(f){
  if(role==="admin"||role==="ceo")return true;
  var allowed=staffFindingDepartment();if(!allowed)return false;
- var dept=String(f.responsible_department||"").trim().toLowerCase().replace(/\\s+/g," ");
+ var dept=String(f.responsible_department||"").trim().toLowerCase().replace(/\s+/g," ");
  return allowed.indexOf(dept)>-1;
 }
 function renderSupervisoryDesk(){
  if(!$("supervisoryDesk"))return;
  var reviews=D.supReviews||[],allFindings=D.supFindings||[],allResponses=D.supResponses||[],canInspect=role==="supervisory_committee",canRespond=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","ict_officer","hr_admin","procurement_officer"].includes(role);
- var departmentScoped=!["admin","ceo","supervisory_committee","internal_auditor","board_chair","board_secretary","board_treasurer","board_member","board_credit"].includes(role);
  var findings=canInspect||role==="internal_auditor"||role==="board_chair"||role==="board_secretary"||role==="board_treasurer"||role==="board_member"||role==="board_credit"?allFindings:allFindings.filter(findingBelongsToStaffDepartment);
  var findingIds=findings.map(function(x){return x.id;});
  var responses=canInspect||role==="internal_auditor"||role==="board_chair"||role==="board_secretary"||role==="board_treasurer"||role==="board_member"||role==="board_credit"||role==="admin"||role==="ceo"?allResponses:allResponses.filter(function(x){return findingIds.indexOf(x.finding_id)>-1;});
