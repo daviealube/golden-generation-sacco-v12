@@ -386,7 +386,7 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
     </div>
     <div class="stats" id="loQueueStats"></div>
     <h2>Applications awaiting assessment</h2>
-    <div class="card" style="padding:12px;margin-bottom:12px"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:end"><div><label for="loQueueSearch">Search applications</label><input id="loQueueSearch" type="search" placeholder="Member name, member number or loan product"></div><div><label for="loQueueStage">Filter by stage</label><select id="loQueueStage"><option value="all">All active stages</option><option value="needs_assessment">Needs assessment / draft</option><option value="guarantors_pending">Awaiting guarantors</option><option value="under_review">Under review</option><option value="board_review">Board Credit Committee</option><option value="submitted">Assessment submitted to Credit</option></select></div><div><button class="btn" type="button" id="loQueueClear">Clear filters</button></div></div><p class="note" id="loQueueResultCount" aria-live="polite">Showing all active applications.</p></div>
+    <div class="card" style="padding:12px;margin-bottom:12px"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:end"><div><label for="loQueueSearch">Search by member number</label><input id="loQueueSearch" type="search" placeholder="Enter member number (e.g. GGS-M001)" autocomplete="off" spellcheck="false"></div><div><label for="loQueueStage">Filter by stage</label><select id="loQueueStage"><option value="all">All active stages</option><option value="needs_assessment">Needs assessment / draft</option><option value="guarantors_pending">Awaiting guarantors</option><option value="under_review">Under review</option><option value="board_review">Board Credit Committee</option><option value="submitted">Assessment submitted to Credit</option></select></div><div><button class="btn" type="button" id="loQueueClear">Clear filters</button></div></div><p class="note" id="loQueueResultCount" aria-live="polite">Showing all active applications.</p></div>
     <div id="loQueue"></div>
     <div class="card" id="loAssessmentEditor" style="display:none">
       <div class="section-head"><div><div class="eyebrow">ASSESSMENT FORM</div><h2 style="margin:5px 0 0" id="loEditTitle">Loan assessment</h2><p class="note" id="loEditMeta"></p></div><button class="btn sm" type="button" id="loClose">Close</button></div>
@@ -1813,13 +1813,14 @@ function renderLoansOfficer(){
  var queue=D.loans.filter(function(l){return ["guarantors_pending","under_review","board_review"].indexOf(l.status)>-1;});
  var submitted=D.assessments.filter(function(a){return a.assessment_status==="submitted";});
  var drafts=D.assessments.filter(function(a){return a.assessment_status==="draft";});
- var search=(($("loQueueSearch")&&$("loQueueSearch").value)||"").trim().toLowerCase();
+ var search=(($("loQueueSearch")&&$("loQueueSearch").value)||"").trim().toUpperCase().replace(/\s|-/g,"");
  var stage=($("loQueueStage")&&$("loQueueStage").value)||"all";
  var visibleQueue=queue.filter(function(l){
-   var a=loanAssessmentById(l.id),m=l.members||{},p=l.loan_products||{};
-   var matchesSearch=!search||[m.full_name,m.member_no,p.name,l.product_code,l.status].join(" ").toLowerCase().indexOf(search)>-1;
+   var a=loanAssessmentById(l.id),m=l.members||{};
+   var memberNumber=String(m.member_no||"").toUpperCase().replace(/\s|-/g,"");
+   var matchesMemberNumber=!search||memberNumber.indexOf(search)>-1;
    var matchesStage=stage==="all"||(stage==="needs_assessment"?(!a||a.assessment_status==="draft"):stage==="submitted"?(a&&a.assessment_status==="submitted"):l.status===stage);
-   return matchesSearch&&matchesStage;
+   return matchesMemberNumber&&matchesStage;
  });
  $("loQueueStats").innerHTML=[["Applications to assess",queue.filter(function(l){return !loanAssessmentById(l.id)||loanAssessmentById(l.id).assessment_status!=="submitted"}).length],["Draft assessments",drafts.length],["Submitted to Credit",submitted.length],["Board referrals",D.loans.filter(function(l){return l.status==="board_review";}).length]].map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+x[1]+'</b></div>';}).join("");
  initLoansOfficerForm();
