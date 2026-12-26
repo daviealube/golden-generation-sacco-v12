@@ -438,6 +438,33 @@ body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
 @media(max-width:700px){#myEmploymentDesk>.section-head{align-items:flex-start;flex-direction:column}#myEmploymentDesk>.section-head>button{width:100%}#myEmploymentDesk .staff-service-content{padding:10px}}
 @media(prefers-reduced-motion:no-preference){#myEmploymentDesk .staff-service-panel{transition:border-color .18s ease}}
 </style>
+<style id="staff-workspace-back-visibility-fix">
+/* Keep the return-to-workspace control visibly above every dashboard panel. */
+body.app-on .view.on > .staff-view-back{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:100!important;
+  width:100%!important;min-height:48px!important;
+  margin:0 0 20px!important;padding:0!important;
+  overflow:visible!important;align-items:center!important;
+}
+body.app-on .view.on > .staff-view-back > button{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  align-items:center!important;justify-content:center!important;gap:9px!important;
+  min-height:44px!important;width:auto!important;max-width:100%!important;
+  padding:11px 17px!important;margin:0!important;
+  border:1px solid #c69a3a!important;border-radius:11px!important;
+  background:#142b45!important;color:#fff!important;
+  font-family:inherit!important;font-size:13px!important;font-weight:800!important;
+  line-height:1.35!important;text-align:center!important;
+  box-shadow:0 4px 12px rgba(20,43,69,.18)!important;
+  cursor:pointer!important;white-space:normal!important;
+}
+body.app-on .view.on > .staff-view-back > button:hover,
+body.app-on .view.on > .staff-view-back > button:focus-visible{
+  background:#1d4164!important;color:#fff!important;
+  outline:3px solid rgba(198,154,58,.28)!important;outline-offset:2px!important;
+}
+</style>
 </head>
 <body>
 <div id="login"><div class="box">
