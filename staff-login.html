@@ -219,6 +219,31 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 .ui-find-hit{outline:3px solid var(--accent)!important;outline-offset:3px;scroll-margin-top:24px}.btn,.tabs button,.svc{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}.btn:hover,.tabs button:hover{filter:brightness(1.06);transform:translateY(-1px)}input,select,textarea{max-width:100%}
 @media(max-width:600px){.ui-controlbar{align-items:stretch;padding:9px}.ui-find{flex-basis:100%}.ui-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.ui-tools button{padding:8px 5px;white-space:nowrap}.ui-tools button span{font-size:11px}.form{grid-template-columns:minmax(0,1fr)!important}.acts{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.btn,.tabs button,.svc,.ui-controlbar button{transition:none}}
+
+/* Clean button-led staff navigation */
+@media(min-width:0px){
+  body.app-on #tabs,body.app-on #staffNavToggle,body.app-on #staffNavOverlay{display:none!important}
+  body.app-on .wrap{padding:22px 28px 56px!important}
+}
+.staff-section-launcher{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0 24px}
+.staff-section-launcher button{appearance:none;display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 3px 12px rgba(16,50,40,.045);transition:border-color .15s,transform .15s,box-shadow .15s}
+.staff-section-launcher button:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,50,40,.09)}
+.staff-section-launcher .staff-section-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(16,63,57,.09);color:var(--brand);font-size:18px;font-weight:800}
+.staff-section-launcher strong{display:block;font-size:13px;line-height:1.3}
+.staff-section-launcher small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.staff-view-back{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+.staff-view-back button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--brand);border-radius:10px;padding:9px 13px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.staff-view-back button:hover{border-color:var(--accent);background:var(--bg)}
+@media(max-width:760px){
+ body.app-on .wrap{padding:14px 13px 40px!important}
+ .staff-section-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+ .staff-section-launcher button{min-height:68px;padding:11px 10px;gap:9px}
+ .staff-section-launcher .staff-section-icon{width:32px;height:32px;border-radius:9px}
+ .staff-section-launcher strong{font-size:12px}
+ .staff-section-launcher small{font-size:10px}
+}
+@media(max-width:380px){.staff-section-launcher{grid-template-columns:1fr}}
+
 </style>
 <style>
 .tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
@@ -1333,6 +1358,7 @@ function tab(id){
   if(allowed.indexOf(id)<0){toast("This section is not part of your authorised workspace.");return false;}
   document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});
   document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.t===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(typeof window.syncStaffViewBack==="function")window.syncStaffViewBack(id);
   return true;
 }
 document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){tab(b.dataset.t);if(b.dataset.t==="staff"&&role==="admin")loadStaffAdmin();if(b.dataset.t==="accounts"&&["admin","accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)loadAccountantWorkspace()})});
@@ -3614,5 +3640,55 @@ function renderComplaintDesk(){
  find.addEventListener("input",function(){found=[];clearHit();next.textContent="Find";});apply();
 })();
 </script>
+
+<script>
+/* Role-aware button navigation: one clean home launcher and a return path on every section. */
+(function(){
+ function homeView(){return role==="admin"?"ov":((ROLE_WORKSPACE_ROUTES&&ROLE_WORKSPACE_ROUTES[role])||"rolehome");}
+ function loadSection(id){
+  if(id==="staff"&&role==="admin"&&typeof loadStaffAdmin==="function")loadStaffAdmin();
+  if(id==="accounts"&&["admin","accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1&&typeof loadAccountantWorkspace==="function")loadAccountantWorkspace();
+ }
+ function renderLauncher(){
+  if(!role||!ROLE_TAB_ALLOWLIST)return;
+  var home=homeView(),host=document.getElementById(home);if(!host)return;
+  var old=host.querySelector(".staff-section-launcher");if(old)old.remove();
+  var launcher=document.createElement("div");launcher.className="staff-section-launcher";launcher.setAttribute("aria-label","Workspace sections");
+  var nav=document.getElementById("tabs");
+  (ROLE_TAB_ALLOWLIST[role]||[]).filter(function(id){return id!==home;}).forEach(function(id){
+   var source=nav&&nav.querySelector('button[data-t="'+id+'"]');
+   var label=source?(source.getAttribute("data-nav-label")||source.textContent.trim()):id.replace(/_/g," ");
+   var b=document.createElement("button");b.type="button";b.dataset.staffSection=id;
+   var icon=document.createElement("span");icon.className="staff-section-icon";icon.setAttribute("aria-hidden","true");
+   icon.textContent=({ov:"▦",staff:"♙",activity:"⌁",mem:"♧",con:"▤",loa:"▣",accounts:"▥",notifications:"♢",tools:"⚙"})[id]||"›";
+   var copy=document.createElement("span");var strong=document.createElement("strong");strong.textContent=label;
+   var small=document.createElement("small");small.textContent="Open section";
+   copy.appendChild(strong);copy.appendChild(small);b.appendChild(icon);b.appendChild(copy);launcher.appendChild(b);
+  });
+  var head=host.querySelector(":scope > .section-head");
+  if(head)head.insertAdjacentElement("afterend",launcher);else host.insertBefore(launcher,host.firstChild);
+ }
+ function syncBack(id){
+  document.querySelectorAll(".view").forEach(function(view){
+   var existing=view.querySelector(":scope > .staff-view-back");
+   if(id===homeView()){if(existing)existing.remove();return;}
+   if(view.id!==id){if(existing)existing.remove();return;}
+   if(!existing){
+    var wrap=document.createElement("div");wrap.className="staff-view-back";
+    var btn=document.createElement("button");btn.type="button";btn.textContent="← Back to workspace";btn.dataset.staffHome="true";
+    wrap.appendChild(btn);view.insertBefore(wrap,view.firstChild);
+   }
+  });
+ }
+ document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-staff-section]");
+  if(b){var id=b.dataset.staffSection;if(tab(id)){loadSection(id);window.scrollTo({top:0,behavior:"smooth"});}return;}
+  if(e.target.closest("[data-staff-home]")){var home=homeView();if(tab(home)){window.scrollTo({top:0,behavior:"smooth"});}}
+ });
+ window.renderStaffSectionLauncher=renderLauncher;
+ window.syncStaffViewBack=syncBack;
+})();
+</script>
+
 </body>
 </html>
