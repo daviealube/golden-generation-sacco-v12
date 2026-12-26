@@ -2555,7 +2555,13 @@ function bindExtendedHRModules(){
    p[1]==="hr_travel_requests"?who+" · "+x.destination+" · "+x.departure_date+" to "+x.return_date+" · KES "+Number(x.estimated_cost||0).toLocaleString()+" · "+x.status:
    p[1]==="hr_recognition_awards"?who+" · "+x.award_title+" · "+x.award_category+" · "+x.award_date:
    who+" · "+x.document_type+" · "+x.document_title+" · "+x.confidentiality+" · "+(x.verified_at?"verified":"not verified");
-   return '<div class="list-row"><strong>'+escText(detail)+'</strong></div>';
+   var actions="";
+   if(hrAdmin&&p[1]==="hr_workforce_plans"){actions='<div class="row-actions"><button class="btn small" data-hr-extra-action="plan-submit" data-id="'+escText(x.id)+'">Submit</button><button class="btn small" data-hr-extra-action="plan-approve" data-id="'+escText(x.id)+'">Approve</button><button class="btn small" data-hr-extra-action="plan-reject" data-id="'+escText(x.id)+'">Reject</button></div>';}
+   if(hrAdmin&&p[1]==="hr_service_requests"&&!["resolved","closed","rejected"].includes(x.status)){actions='<div class="row-actions"><button class="btn small" data-hr-extra-action="service-progress" data-id="'+escText(x.id)+'">In progress</button><button class="btn small" data-hr-extra-action="service-resolve" data-id="'+escText(x.id)+'">Resolve</button></div>';}
+   if(hrAdmin&&p[1]==="hr_travel_requests"&&["submitted","manager_review","hr_review"].includes(x.status)){actions='<div class="row-actions"><button class="btn small" data-hr-extra-action="travel-approve" data-id="'+escText(x.id)+'">Approve</button><button class="btn small" data-hr-extra-action="travel-reject" data-id="'+escText(x.id)+'">Reject</button></div>';}
+   if(hrAdmin&&p[1]==="hr_asset_assignments"&&x.status==="issued"){actions='<div class="row-actions"><button class="btn small" data-hr-extra-action="asset-return" data-id="'+escText(x.id)+'">Record return</button></div>';}
+   if(hrAdmin&&p[1]==="hr_employee_document_index"&&!x.verified_at){actions='<div class="row-actions"><button class="btn small" data-hr-extra-action="document-verify" data-id="'+escText(x.id)+'">Verify index</button></div>';}
+   return '<div class="list-row"><strong>'+escText(detail)+'</strong>'+actions+'</div>';
   }).join("")); }
   var sel=$("hrSurveyChoose");if(sel){var surveys=D.hr_engagement_surveys||[];sel.innerHTML='<option value="">Choose an open survey</option>'+surveys.filter(function(x){return x.status==="open"}).map(function(x){return '<option value="'+escText(x.id)+'">'+escText(x.title)+'</option>'}).join("");}
  }
@@ -2569,6 +2575,17 @@ function bindExtendedHRModules(){
  on("hrTravelSubmit",function(btn){var purpose=$("hrTravelPurpose").value.trim(),dest=$("hrTravelDestination").value.trim(),dep=$("hrTravelDeparture").value,ret=$("hrTravelReturn").value,cost=Number($("hrTravelCost").value||0),advance=Number($("hrTravelAdvance").value||0);if(!purpose||!dest||!dep||!ret||ret<dep||cost<0||advance<0){toast("Complete the travel details with valid dates and amounts.");return;}act(btn,function(){return api("hr_travel_requests",{method:"POST",body:{employee_user_id:S.uid,purpose:purpose,destination:dest,departure_date:dep,return_date:ret,estimated_cost:cost,advance_required:advance,status:"submitted"}}).then(refreshExtended);},"Travel request submitted.");});
  on("hrAwardSave",function(btn){var employee=$("hrAwardEmployee").value,title=$("hrAwardTitle").value.trim(),reason=$("hrAwardReason").value.trim(),value=Number($("hrAwardValue").value||0);if(!hrAdmin||!employee||employee===S.uid||!title||reason.length<5||value<0){toast("Select another employee and complete the approved award details.");return;}act(btn,function(){return api("hr_recognition_awards",{method:"POST",body:{employee_user_id:employee,award_title:title,award_category:$("hrAwardCategory").value,reason:reason,award_date:$("hrAwardDate").value||new Date().toISOString().slice(0,10),monetary_value:value,approved_by:S.uid}}).then(refreshExtended);},"Recognition award recorded.");});
  on("hrIndexSave",function(btn){var employee=$("hrIndexEmployee").value,type=$("hrIndexType").value.trim(),title=$("hrIndexTitle").value.trim(),issue=$("hrIndexIssue").value,expiry=$("hrIndexExpiry").value;if(!hrAdmin||!employee||!type||!title||(issue&&expiry&&expiry<issue)){toast("Complete the document index details and check the dates.");return;}act(btn,function(){return api("hr_employee_document_index",{method:"POST",body:{employee_user_id:employee,document_type:type,document_title:title,issue_date:issue||null,expiry_date:expiry||null,confidentiality:$("hrIndexConfidentiality").value,uploaded_by:S.uid}}).then(refreshExtended);},"Document index record added.");});
+ document.addEventListener("click",function(ev){var b=ev.target.closest("[data-hr-extra-action]");if(!b)return;var id=b.getAttribute("data-id"),kind=b.getAttribute("data-hr-extra-action"),table=null,body={};
+  if(!hrAdmin){toast("HR administrator access is required.");return;}
+  if(kind==="plan-submit"){table="hr_workforce_plans";body={status:"submitted"};}
+  if(kind==="plan-approve"||kind==="plan-reject"){var plan=(D.hr_workforce_plans||[]).find(function(x){return x.id===id;});if(!plan||plan.requested_by===S.uid){toast("A different authorised officer must review this workforce plan.");return;}table="hr_workforce_plans";body={status:kind==="plan-approve"?"approved":"rejected",reviewed_by:S.uid,reviewed_at:new Date().toISOString()};}
+  if(kind==="service-progress"||kind==="service-resolve"){table="hr_service_requests";body=kind==="service-progress"?{status:"in_progress",assigned_to:S.uid}:{status:"resolved",assigned_to:S.uid,resolved_at:new Date().toISOString()};}
+  if(kind==="travel-approve"||kind==="travel-reject"){var trip=(D.hr_travel_requests||[]).find(function(x){return x.id===id;});if(!trip||trip.employee_user_id===S.uid){toast("A different authorised officer must decide this travel request.");return;}table="hr_travel_requests";body={status:kind==="travel-approve"?"approved":"rejected",reviewed_by:S.uid,reviewed_at:new Date().toISOString()};}
+  if(kind==="asset-return"){table="hr_asset_assignments";body={status:"returned",returned_on:new Date().toISOString().slice(0,10)};}
+  if(kind==="document-verify"){table="hr_employee_document_index";body={verified_by:S.uid,verified_at:new Date().toISOString()};}
+  if(!table)return;
+  act(b,function(){return api(table+"?id=eq."+encodeURIComponent(id),{method:"PATCH",body:body}).then(refreshExtended);},"HR record updated.");
+ });
 }
 bindExtendedHRModules();
 
