@@ -261,6 +261,131 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 #btBudgetList .budget-actions{display:flex;gap:6px;flex-wrap:wrap}
 #treasurerPanel .note{line-height:1.5}
 </style>
+
+<style id="ggs-professional-staff-workspaces">
+/* Golden Generation SACCO — independent professional staff workspace system */
+body[data-staff-role]{
+  --role-accent:#c99a36;
+  --role-deep:#123d37;
+  --role-soft:#edf4f1;
+  --role-halo:rgba(201,154,54,.16);
+}
+body[data-staff-role="teller"]{--role-accent:#3286b8;--role-deep:#123c59;--role-soft:#edf5fb;--role-halo:rgba(50,134,184,.17)}
+body[data-staff-role="loans_officer"]{--role-accent:#239b8b;--role-deep:#10463f;--role-soft:#edf8f5;--role-halo:rgba(35,155,139,.17)}
+body[data-staff-role="credit_officer"],body[data-staff-role="board_credit"]{--role-accent:#6676c9;--role-deep:#29365f;--role-soft:#f0f2fb;--role-halo:rgba(102,118,201,.17)}
+body[data-staff-role="accountant"],body[data-staff-role="board_treasurer"]{--role-accent:#398b68;--role-deep:#194b39;--role-soft:#eff7f2;--role-halo:rgba(57,139,104,.17)}
+body[data-staff-role="member_services"]{--role-accent:#3988b8;--role-deep:#174361;--role-soft:#eef6fb;--role-halo:rgba(57,136,184,.17)}
+body[data-staff-role="recovery_officer"]{--role-accent:#c77a35;--role-deep:#603b20;--role-soft:#fbf3eb;--role-halo:rgba(199,122,53,.17)}
+body[data-staff-role="compliance_officer"],body[data-staff-role="internal_auditor"],body[data-staff-role="supervisory_committee"]{--role-accent:#8066b5;--role-deep:#3d315d;--role-soft:#f4f0fa;--role-halo:rgba(128,102,181,.17)}
+body[data-staff-role="ict_officer"]{--role-accent:#2699b0;--role-deep:#124553;--role-soft:#edf8fa;--role-halo:rgba(38,153,176,.17)}
+body[data-staff-role="hr_admin"]{--role-accent:#b66b87;--role-deep:#563247;--role-soft:#fbf1f5;--role-halo:rgba(182,107,135,.17)}
+body[data-staff-role="procurement_officer"]{--role-accent:#b68a37;--role-deep:#51401e;--role-soft:#faf6eb;--role-halo:rgba(182,138,55,.17)}
+body[data-staff-role="ceo"],body[data-staff-role="admin"],body[data-staff-role="board_chair"],body[data-staff-role="board_secretary"],body[data-staff-role="board_member"]{--role-accent:#d2a644;--role-deep:#123d37;--role-soft:#f8f4e9;--role-halo:rgba(210,166,68,.18)}
+
+/* Clearer page hierarchy and calmer application canvas */
+body.app-on{background:#f3f6f4}
+body.app-on .top{background:linear-gradient(105deg,#0b302c 0%,#12483f 62%,#173f39 100%);border-bottom:1px solid #ffffff18;box-shadow:0 8px 26px rgba(8,35,30,.18)}
+body.app-on .top .brandmark{border-radius:13px;background:linear-gradient(145deg,#f5dc9a,#c8942e);box-shadow:0 3px 12px #0002}
+body.app-on .wrap{padding-top:27px;padding-right:clamp(16px,3vw,38px);padding-bottom:70px}
+body.app-on .view{max-width:1600px;margin:0 auto}
+body.app-on .view>h2{display:flex;align-items:center;gap:10px;margin:30px 0 14px;font-size:15px;letter-spacing:.015em;color:#30443e}
+body.app-on .view>h2:before{content:"";width:4px;height:18px;border-radius:4px;background:var(--role-accent,var(--accent))}
+body.app-on .section-head{align-items:center;margin-bottom:19px}
+body.app-on .section-head .eyebrow{color:var(--role-accent,var(--accent));letter-spacing:.16em}
+body.app-on .section-head h2{font-size:clamp(20px,2vw,25px)!important;letter-spacing:-.035em;color:#1b302a}
+body.app-on .section-head .note{max-width:760px;line-height:1.6}
+
+/* Individual staff dashboard hero */
+#rolehome>.section-head{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+  min-height:174px;padding:27px 30px;margin:0 0 22px;border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;background:
+   radial-gradient(circle at 92% 12%,var(--role-halo),transparent 32%),
+   linear-gradient(115deg,var(--role-deep),#174f46 72%,#1b5b50);
+  box-shadow:0 16px 36px rgba(15,55,46,.13)
+}
+#rolehome>.section-head:after{content:"";position:absolute;z-index:-1;right:8%;top:-115px;width:290px;height:290px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff05}
+#rolehome>.section-head>div:first-child{min-width:0}
+#rolehome>.section-head .eyebrow{color:var(--role-accent);font-size:10px}
+#rolehome>.section-head h2{color:#fff!important;font-size:clamp(23px,2.5vw,31px)!important;font-weight:760;letter-spacing:-.045em}
+#rolehome>.section-head .note{color:#d6e5de;font-size:13px}
+#rolehome>.section-head .btn{position:relative;z-index:1;min-height:42px;border:1px solid #ffffff28;background:#ffffff12;color:#fff;box-shadow:none}
+#rolehome>.section-head .btn.gold{background:var(--role-accent);border-color:var(--role-accent);color:#172c25}
+#rolehome>.section-head .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+
+/* Individual role metric cards */
+#roleHomeStats{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:13px;margin:0 0 25px}
+#roleHomeStats .card.stat{position:relative;overflow:hidden;min-height:116px;margin:0;padding:19px 19px 17px 22px;border:1px solid #e2e9e4;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbfcfb 100%);box-shadow:0 5px 18px rgba(21,54,43,.045);transition:transform .18s ease,box-shadow .18s ease}
+#roleHomeStats .card.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--role-accent)}
+#roleHomeStats .card.stat:after{content:"";position:absolute;right:-25px;top:-34px;width:92px;height:92px;border-radius:50%;background:var(--role-soft);pointer-events:none}
+#roleHomeStats .card.stat small{position:relative;z-index:1;display:block;color:#6d7c75;font-size:11px;font-weight:750;letter-spacing:.035em;text-transform:uppercase;line-height:1.4}
+#roleHomeStats .card.stat b{position:relative;z-index:1;display:block;margin-top:12px;color:#1a332b;font-size:clamp(22px,2vw,28px);font-weight:780;letter-spacing:-.045em;line-height:1.1}
+#roleHomeStats .card.stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(21,54,43,.08)}
+
+/* Role-specific work queue cards */
+#rolehome>h2{margin-top:29px!important}
+#roleHomeActions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:13px 0 27px;counter-reset:role-action}
+#roleHomeActions .dash-action{position:relative;min-height:126px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:20px 20px 18px;border:1px solid #e1e9e3;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#f9fbf9 100%);box-shadow:0 5px 18px rgba(21,54,43,.04);text-decoration:none}
+#roleHomeActions .dash-action:before{counter-increment:role-action;content:"0" counter(role-action);position:absolute;right:16px;top:13px;color:var(--role-accent);font-size:12px;font-weight:850;letter-spacing:.08em}
+#roleHomeActions .dash-action:after{content:"";position:absolute;left:20px;top:20px;width:30px;height:3px;border-radius:5px;background:var(--role-accent)}
+#roleHomeActions .dash-action strong{margin:20px 0 6px;color:#21382f;font-size:14px;font-weight:760;line-height:1.35}
+#roleHomeActions .dash-action span{max-width:95%;color:#73817a;font-size:12px;line-height:1.55}
+#roleHomeActions .dash-action:hover{border-color:var(--role-accent);transform:translateY(-3px);box-shadow:0 12px 25px var(--role-halo)}
+#roleHomeRecent{padding:18px;border-radius:17px;border-color:#e1e9e3;box-shadow:0 5px 18px rgba(21,54,43,.04);background:#fff}
+#rolehome #myEmploymentDesk{margin-top:26px!important;border-radius:20px;border-color:#dfe8e2;box-shadow:0 8px 26px rgba(21,54,43,.055)}
+#rolehome #myEmploymentDesk>.section-head{padding-bottom:15px;border-bottom:1px solid #e8eee9}
+#rolehome #myEmploymentDesk h3{margin:23px 0 11px;color:#263d34;font-size:14px;font-weight:780}
+
+/* Shared professional styling for operational modules */
+body.app-on .card{border-radius:16px;border-color:#e1e9e3;box-shadow:0 5px 18px rgba(21,54,43,.045)}
+body.app-on .card h2{color:#263d34}
+body.app-on .btn{min-height:40px;border-radius:10px;font-weight:720;letter-spacing:.005em}
+body.app-on .btn:not(:disabled):active{transform:translateY(1px)}
+body.app-on input:not([type=checkbox]):not([type=radio]),body.app-on select,body.app-on textarea{border:1px solid #dce6df;border-radius:10px;background:#fff;color:#21352e;box-shadow:inset 0 1px 2px rgba(20,55,40,.025);transition:border-color .15s,box-shadow .15s}
+body.app-on input:focus,body.app-on select:focus,body.app-on textarea:focus{border-color:var(--role-accent);box-shadow:0 0 0 3px var(--role-halo);outline:0}
+body.app-on label{color:#53665d;font-weight:700}
+body.app-on .note{line-height:1.55}
+body.app-on .tag{padding:4px 10px;font-weight:700}
+body.app-on table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+body.app-on th{background:#f4f7f4;color:#687970;font-size:10px;letter-spacing:.075em}
+body.app-on th:first-child{border-radius:8px 0 0 8px}
+body.app-on th:last-child{border-radius:0 8px 8px 0}
+body.app-on td{color:#33483e}
+body.app-on tr:hover td{background:#f8faf8}
+body.app-on .scroll{border-radius:12px}
+body.app-on .stats .stat{min-width:0}
+body.app-on .tabs button[aria-current="page"]{background:linear-gradient(135deg,#ffffff20,#ffffff0d);border-color:#ffffff25;box-shadow:inset 3px 0 var(--role-accent,var(--accent))}
+body.app-on #tabs.tabs{background:linear-gradient(180deg,#0b302c,#123e37);border-right:1px solid #ffffff13}
+body.app-on #tabs.tabs button:hover{background:#ffffff12}
+body.app-on #staffNavToggle{background:var(--role-deep);border-color:#ffffff2a}
+
+/* Responsive dashboard and touch-friendly controls */
+@media(max-width:760px){
+ body.app-on .wrap{padding:15px 13px 92px!important}
+ #rolehome>.section-head{display:block;min-height:0;padding:21px 19px;border-radius:18px}
+ #rolehome>.section-head>div:last-child{margin-top:17px}
+ #rolehome>.section-head>div:last-child .btn{flex:1}
+ #roleHomeStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #roleHomeStats .card.stat{min-height:103px;padding:15px 13px 14px 17px}
+ #roleHomeStats .card.stat b{font-size:21px;margin-top:9px;overflow-wrap:anywhere}
+ #roleHomeActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #roleHomeActions .dash-action{min-height:132px;padding:16px 13px 14px}
+ #roleHomeActions .dash-action:after{left:13px;top:15px}
+ #roleHomeActions .dash-action:before{right:12px;top:11px}
+ #roleHomeActions .dash-action strong{margin-top:19px;font-size:13px}
+ #roleHomeActions .dash-action span{font-size:11px}
+ body.app-on .view>h2{margin-top:24px}
+}
+@media(max-width:390px){
+ #roleHomeStats{grid-template-columns:1fr 1fr}
+ #roleHomeActions{grid-template-columns:1fr}
+ #roleHomeActions .dash-action{min-height:108px}
+}
+@media(prefers-reduced-motion:reduce){
+ #roleHomeStats .card.stat,#roleHomeActions .dash-action,body.app-on input,body.app-on select,body.app-on textarea{transition:none}
+}
+</style>
+
 </head>
 <body>
 <div id="login"><div class="box">
@@ -2877,6 +3002,7 @@ function logout(){
   S=null;
   try{sessionStorage.removeItem("ggs")}catch(e){}
   document.body.classList.remove("app-on","member-on","staff-nav-open");
+  document.body.removeAttribute("data-staff-role");
   var loginBox=$("login");if(loginBox)loginBox.style.display="";
   var pass=$("uP");if(pass)pass.value="";
   var err=$("uErr");if(err)err.textContent="";
@@ -2958,6 +3084,7 @@ async function start(){
     
     document.body.classList.remove("member-on");
     role=String(s[0].role||"").trim().toLowerCase();
+    document.body.setAttribute("data-staff-role",role);
     if(!Object.prototype.hasOwnProperty.call(ROLE_WORKSPACE_ROUTES,role)){
       logout();
       throw new Error("Your staff role has no assigned workspace yet. Ask the SACCO administrator to assign the correct role before signing in.");
