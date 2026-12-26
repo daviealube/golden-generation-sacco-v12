@@ -237,6 +237,20 @@ body.app-on .wrap{padding:22px 28px 56px!important}
 body.app-on .staff-launch-home>.stats,body.app-on .staff-launch-home>h2,body.app-on .staff-launch-home>.dash-actions,body.app-on .staff-launch-home>.card{display:none!important}
 @media(max-width:760px){.staff-dashboard-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 22px}.staff-dashboard-launcher button{min-height:76px;padding:11px;gap:9px}.staff-dashboard-launcher .sdl-icon{width:34px;height:34px;border-radius:10px}.staff-dashboard-launcher strong{font-size:12px}.staff-dashboard-launcher small{font-size:10px}}
 @media(max-width:380px){.staff-dashboard-launcher{grid-template-columns:1fr}}
+/* Clear staff workspace landing and dashboard cards */
+.staff-launcher-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:8px 0 14px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px}
+.staff-launcher-intro .eyebrow{margin-bottom:5px;color:var(--muted)}
+.staff-launcher-intro h3{margin:0;color:var(--ink);font-size:19px;line-height:1.25;letter-spacing:-.02em}
+.staff-launcher-intro p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.staff-launcher-count{flex:none;padding:7px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}
+.staff-dashboard-launcher{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:14px 0 30px}
+.staff-dashboard-launcher button{min-height:100px;padding:18px;border-radius:14px;box-shadow:0 3px 12px rgba(20,43,69,.055)}
+.staff-dashboard-launcher .sdl-icon{width:48px;height:48px;border-radius:13px;background:rgba(198,154,58,.16);color:var(--brand);font-size:22px}
+.staff-dashboard-launcher strong{font-size:15px;line-height:1.35}
+.staff-dashboard-launcher small{font-size:12px;line-height:1.45}
+.staff-view-back button{display:inline-flex;align-items:center;gap:8px;padding:11px 15px}
+@media(max-width:760px){.staff-launcher-intro{align-items:flex-start;padding:13px;gap:8px}.staff-launcher-intro h3{font-size:17px}.staff-launcher-count{font-size:10px}.staff-dashboard-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.staff-dashboard-launcher button{min-height:88px;padding:12px}.staff-dashboard-launcher .sdl-icon{width:38px;height:38px}.staff-dashboard-launcher strong{font-size:12.5px}.staff-dashboard-launcher small{font-size:10.5px}}
+@media(max-width:420px){.staff-dashboard-launcher{grid-template-columns:1fr}.staff-dashboard-launcher button{min-height:76px}}
 </style>
 <style>
 .tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
@@ -3650,7 +3664,7 @@ function renderComplaintDesk(){
   if(view.id===homeView())return;
   if(view.querySelector(":scope > .staff-view-back"))return;
   var wrap=document.createElement("div");wrap.className="staff-view-back";
-  var b=document.createElement("button");b.type="button";b.textContent="← Back to workspace";b.dataset.staffHome="true";
+  var b=document.createElement("button");b.type="button";b.textContent="← Back to My Workspace";b.dataset.staffHome="true";
   wrap.appendChild(b);view.insertBefore(wrap,view.firstChild);
  }
  function renderLauncher(){
@@ -3687,8 +3701,17 @@ function renderComplaintDesk(){
    var label=sourceId==="hrDesk"?"HR Dashboard":panelTitle(node);
    addButton(viewId,label,"▣","Open "+label);
   });
+  var intro=document.createElement("div");intro.className="staff-launcher-intro";
+  var introCopy=document.createElement("div");
+  var eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="YOUR WORKSPACE";
+  var introTitle=document.createElement("h3");introTitle.textContent="Choose where you want to work";
+  var introText=document.createElement("p");introText.textContent="Select one of your authorised dashboards. Each section opens on its own, keeping your work clear and organised.";
+  introCopy.appendChild(eyebrow);introCopy.appendChild(introTitle);introCopy.appendChild(introText);
+  var count=document.createElement("span");count.className="staff-launcher-count";count.textContent=launcher.children.length+" available "+(launcher.children.length===1?"dashboard":"dashboards");
+  intro.appendChild(introCopy);intro.appendChild(count);
   var head=host.querySelector(":scope > .section-head");
-  if(head)head.insertAdjacentElement("afterend",launcher);else host.insertBefore(launcher,host.firstChild);
+  if(head){head.insertAdjacentElement("afterend",intro);intro.insertAdjacentElement("afterend",launcher);}
+  else{host.insertBefore(launcher,host.firstChild);host.insertBefore(intro,launcher);}
   document.querySelectorAll(".staff-dashboard-view").forEach(addBack);
   document.querySelectorAll(".view").forEach(function(v){if(v.id!==home)addBack(v);});
  }
