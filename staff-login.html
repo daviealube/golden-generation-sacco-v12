@@ -220,30 +220,19 @@ body.ui-large{font-size:17px}body.ui-large .note,body.ui-large label,body.ui-lar
 @media(max-width:600px){.ui-controlbar{align-items:stretch;padding:9px}.ui-find{flex-basis:100%}.ui-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.ui-tools button{padding:8px 5px;white-space:nowrap}.ui-tools button span{font-size:11px}.form{grid-template-columns:minmax(0,1fr)!important}.acts{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.btn,.tabs button,.svc,.ui-controlbar button{transition:none}}
 
-/* Clean button-led staff navigation */
-@media(min-width:0px){
-  body.app-on #tabs,body.app-on #staffNavToggle,body.app-on #staffNavOverlay{display:none!important}
-  body.app-on .wrap{padding:22px 28px 56px!important}
-}
-.staff-section-launcher{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0 24px}
-.staff-section-launcher button{appearance:none;display:flex;align-items:center;gap:13px;min-height:72px;padding:14px 16px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 3px 12px rgba(16,50,40,.045);transition:border-color .15s,transform .15s,box-shadow .15s}
-.staff-section-launcher button:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,50,40,.09)}
-.staff-section-launcher .staff-section-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(16,63,57,.09);color:var(--brand);font-size:18px;font-weight:800}
-.staff-section-launcher strong{display:block;font-size:13px;line-height:1.3}
-.staff-section-launcher small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
-.staff-view-back{display:flex;align-items:center;gap:10px;margin:0 0 18px}
-.staff-view-back button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--brand);border-radius:10px;padding:9px 13px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+/* Role-based dashboard launcher */
+.staff-dashboard-launcher{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0 28px}
+.staff-dashboard-launcher button{appearance:none;display:flex;align-items:center;gap:14px;min-height:86px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(16,50,40,.055);transition:transform .16s,border-color .16s,box-shadow .16s}
+.staff-dashboard-launcher button:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 9px 22px rgba(16,50,40,.10)}
+.staff-dashboard-launcher .sdl-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(16,63,57,.09);color:var(--brand);font-size:20px;font-weight:800}
+.staff-dashboard-launcher strong{display:block;font-size:14px;line-height:1.3}
+.staff-dashboard-launcher small{display:block;margin-top:5px;color:var(--muted);font-size:11px}
+.staff-view-back{margin:0 0 18px}
+.staff-view-back button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--brand);border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}
 .staff-view-back button:hover{border-color:var(--accent);background:var(--bg)}
-@media(max-width:760px){
- body.app-on .wrap{padding:14px 13px 40px!important}
- .staff-section-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 20px}
- .staff-section-launcher button{min-height:68px;padding:11px 10px;gap:9px}
- .staff-section-launcher .staff-section-icon{width:32px;height:32px;border-radius:9px}
- .staff-section-launcher strong{font-size:12px}
- .staff-section-launcher small{font-size:10px}
-}
-@media(max-width:380px){.staff-section-launcher{grid-template-columns:1fr}}
-
+body.app-on .staff-launch-home>.stats,body.app-on .staff-launch-home>h2,body.app-on .staff-launch-home>.dash-actions,body.app-on .staff-launch-home>.card{display:none!important}
+@media(max-width:760px){.staff-dashboard-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 22px}.staff-dashboard-launcher button{min-height:76px;padding:11px;gap:9px}.staff-dashboard-launcher .sdl-icon{width:34px;height:34px;border-radius:10px}.staff-dashboard-launcher strong{font-size:12px}.staff-dashboard-launcher small{font-size:10px}}
+@media(max-width:380px){.staff-dashboard-launcher{grid-template-columns:1fr}}
 </style>
 <style>
 .tool-view{display:none}.tool-view.on{display:block}.tl-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tl-bad{color:var(--bad);font-weight:700}
@@ -3643,51 +3632,73 @@ function renderComplaintDesk(){
 </script>
 
 <script>
-/* Role-aware button navigation: one clean home launcher and a return path on every section. */
+/* Dashboard launcher: separate role-authorised work areas into click-open views. */
 (function(){
+ var labels={ov:"Administration Dashboard",staff:"Staff Administration",activity:"Staff Activity Centre",mem:"Member Services",con:"Transactions & Contributions",loa:"Loans Dashboard",accounts:"Accounts & Reports",notifications:"Notifications",tools:"Staff Tools"};
+ var icons={ov:"▦",staff:"♙",activity:"⌁",mem:"♧",con:"▤",loa:"▣",accounts:"▥",notifications:"♢",tools:"⚙"};
  function homeView(){return role==="admin"?"ov":((ROLE_WORKSPACE_ROUTES&&ROLE_WORKSPACE_ROUTES[role])||"rolehome");}
+ function panelTitle(node){
+  var h=node.querySelector("h2,h3,h4");
+  if(h&&h.textContent.trim())return h.textContent.trim();
+  return (node.id||"Staff dashboard").replace(/([A-Z])/g," $1").replace(/[-_]/g," ").replace(/^./,function(c){return c.toUpperCase();});
+ }
+ function addBack(view){
+  if(view.id===homeView())return;
+  if(view.querySelector(":scope > .staff-view-back"))return;
+  var wrap=document.createElement("div");wrap.className="staff-view-back";
+  var b=document.createElement("button");b.type="button";b.textContent="← Back to workspace";b.dataset.staffHome="true";
+  wrap.appendChild(b);view.insertBefore(wrap,view.firstChild);
+ }
+ function renderLauncher(){
+  if(!role||!ROLE_TAB_ALLOWLIST||!document.getElementById("tabs"))return;
+  var home=homeView(),host=document.getElementById(home);if(!host)return;
+  host.classList.add("staff-launch-home");
+  var prior=host.querySelector(":scope > .staff-dashboard-launcher");if(prior)prior.remove();
+  var launcher=document.createElement("div");launcher.className="staff-dashboard-launcher";launcher.setAttribute("aria-label","Available dashboards");
+  var addButton=function(id,label,icon,description){
+   var b=document.createElement("button");b.type="button";b.dataset.staffSection=id;
+   var glyph=document.createElement("span");glyph.className="sdl-icon";glyph.setAttribute("aria-hidden","true");glyph.textContent=icon||"›";
+   var copy=document.createElement("span"),strong=document.createElement("strong"),small=document.createElement("small");
+   strong.textContent=label;small.textContent=description||"Open dashboard";
+   copy.appendChild(strong);copy.appendChild(small);b.appendChild(glyph);b.appendChild(copy);launcher.appendChild(b);
+  };
+  // Standard dashboards that already exist as independent views.
+  (ROLE_TAB_ALLOWLIST[role]||[]).forEach(function(id){
+   if(id===home||id==="rolehome"||!document.getElementById(id))return;
+   var nav=document.querySelector('#tabs button[data-t="'+id+'"]');
+   var label=labels[id]||(nav?(nav.getAttribute("data-nav-label")||nav.textContent.trim()):id);
+   addButton(id,label,icons[id],"Open "+label);
+  });
+  // Split each top-level role-protected desk inside the old long role home into its own view.
+  var roots=Array.prototype.slice.call(host.querySelectorAll(":scope > [data-roles]"));
+  roots.forEach(function(node,index){
+   if(!node.isConnected||!can(node.getAttribute("data-roles")))return;
+   var sourceId=node.id||("staffDesk"+index);
+   var viewId="staffdash-"+sourceId;
+   var view=document.getElementById(viewId);
+   if(!view){view=document.createElement("section");view.id=viewId;view.className="view staff-dashboard-view";host.parentNode.insertBefore(view,host.nextSibling);}
+   if(node.parentNode!==view)view.appendChild(node);
+   if((ROLE_TAB_ALLOWLIST[role]||[]).indexOf(viewId)<0)ROLE_TAB_ALLOWLIST[role].push(viewId);
+   var label=panelTitle(node);
+   addButton(viewId,label,"▣","Open "+label);
+  });
+  var head=host.querySelector(":scope > .section-head");
+  if(head)head.insertAdjacentElement("afterend",launcher);else host.insertBefore(launcher,host.firstChild);
+  document.querySelectorAll(".staff-dashboard-view").forEach(addBack);
+  document.querySelectorAll(".view").forEach(function(v){if(v.id!==home)addBack(v);});
+ }
  function loadSection(id){
   if(id==="staff"&&role==="admin"&&typeof loadStaffAdmin==="function")loadStaffAdmin();
   if(id==="accounts"&&["admin","accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1&&typeof loadAccountantWorkspace==="function")loadAccountantWorkspace();
  }
- function renderLauncher(){
-  if(!role||!ROLE_TAB_ALLOWLIST)return;
-  var home=homeView(),host=document.getElementById(home);if(!host)return;
-  var old=host.querySelector(".staff-section-launcher");if(old)old.remove();
-  var launcher=document.createElement("div");launcher.className="staff-section-launcher";launcher.setAttribute("aria-label","Workspace sections");
-  var nav=document.getElementById("tabs");
-  (ROLE_TAB_ALLOWLIST[role]||[]).filter(function(id){return id!==home;}).forEach(function(id){
-   var source=nav&&nav.querySelector('button[data-t="'+id+'"]');
-   var label=source?(source.getAttribute("data-nav-label")||source.textContent.trim()):id.replace(/_/g," ");
-   var b=document.createElement("button");b.type="button";b.dataset.staffSection=id;
-   var icon=document.createElement("span");icon.className="staff-section-icon";icon.setAttribute("aria-hidden","true");
-   icon.textContent=({ov:"▦",staff:"♙",activity:"⌁",mem:"♧",con:"▤",loa:"▣",accounts:"▥",notifications:"♢",tools:"⚙"})[id]||"›";
-   var copy=document.createElement("span");var strong=document.createElement("strong");strong.textContent=label;
-   var small=document.createElement("small");small.textContent="Open section";
-   copy.appendChild(strong);copy.appendChild(small);b.appendChild(icon);b.appendChild(copy);launcher.appendChild(b);
-  });
-  var head=host.querySelector(":scope > .section-head");
-  if(head)head.insertAdjacentElement("afterend",launcher);else host.insertBefore(launcher,host.firstChild);
- }
- function syncBack(id){
-  document.querySelectorAll(".view").forEach(function(view){
-   var existing=view.querySelector(":scope > .staff-view-back");
-   if(id===homeView()){if(existing)existing.remove();return;}
-   if(view.id!==id){if(existing)existing.remove();return;}
-   if(!existing){
-    var wrap=document.createElement("div");wrap.className="staff-view-back";
-    var btn=document.createElement("button");btn.type="button";btn.textContent="← Back to workspace";btn.dataset.staffHome="true";
-    wrap.appendChild(btn);view.insertBefore(wrap,view.firstChild);
-   }
-  });
- }
+ function goHome(){var home=homeView();if(tab(home))window.scrollTo({top:0,behavior:"smooth"});}
  document.addEventListener("click",function(e){
   var b=e.target.closest("[data-staff-section]");
   if(b){var id=b.dataset.staffSection;if(tab(id)){loadSection(id);window.scrollTo({top:0,behavior:"smooth"});}return;}
-  if(e.target.closest("[data-staff-home]")){var home=homeView();if(tab(home)){window.scrollTo({top:0,behavior:"smooth"});}}
+  if(e.target.closest("[data-staff-home]"))goHome();
  });
  window.renderStaffSectionLauncher=renderLauncher;
- window.syncStaffViewBack=syncBack;
+ window.syncStaffViewBack=function(id){document.querySelectorAll(".view").forEach(function(v){var back=v.querySelector(":scope > .staff-view-back");if(id===homeView()||v.id!==id){if(back)back.remove();}else addBack(v);});};
 })();
 </script>
 
