@@ -1080,7 +1080,125 @@ body.app-on td{font-size:13.5px}
 <h3>Attendance register</h3><div class="form"><div><label for="hrAttendStaff">Staff member</label><select id="hrAttendStaff"></select></div><div><label for="hrAttendDate">Work date</label><input id="hrAttendDate" type="date"></div><div><label for="hrClockIn">Clock-in</label><input id="hrClockIn" type="datetime-local"></div><div><label for="hrClockOut">Clock-out</label><input id="hrClockOut" type="datetime-local"></div><div><label for="hrBreak">Break minutes</label><input id="hrBreak" type="number" min="0" max="1440" value="0"></div><div><label for="hrAttendStatus">Status</label><select id="hrAttendStatus"><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option><option value="half_day">Half day</option><option value="leave">On leave</option><option value="off_duty">Off duty</option></select></div><div><label for="hrAttendNote">Supervisor note</label><input id="hrAttendNote"></div><div><button class="btn" id="hrAttendSave" type="button">Save attendance</button></div></div><div class="card scroll" id="hrAttendanceList"></div>
 <h3>Performance reviews</h3><div class="form"><div><label for="hrReviewStaff">Employee</label><select id="hrReviewStaff"></select></div><div><label for="hrReviewPeriod">Review period</label><input id="hrReviewPeriod" placeholder="e.g. Jan–Jun 2027"></div><div><label for="hrRating">Rating (1–5)</label><select id="hrRating"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div><div><label for="hrStrengths">Strengths</label><input id="hrStrengths"></div><div><label for="hrImprovements">Improvement areas</label><input id="hrImprovements"></div><div><label for="hrGoals">Goals</label><input id="hrGoals"></div><div><button class="btn" id="hrReviewSave" type="button">Save review</button></div></div><div class="card scroll" id="hrReviewList"></div>
 <h3>Confidential disciplinary register</h3><div class="form"><div><label for="hrCaseStaff">Employee</label><select id="hrCaseStaff"></select></div><div><label for="hrCaseDate">Incident date</label><input id="hrCaseDate" type="date"></div><div><label for="hrCaseCategory">Category</label><select id="hrCaseCategory"><option value="conduct">Conduct</option><option value="attendance">Attendance</option><option value="performance">Performance</option><option value="policy_breach">Policy breach</option><option value="misconduct">Misconduct</option><option value="other">Other</option></select></div><div><label for="hrCaseSummary">Confidential summary</label><input id="hrCaseSummary"></div><div><button class="btn" id="hrCaseSave" type="button">Open case</button></div></div><div class="card scroll" id="hrCaseList"></div>
-<h3>Staff document register (metadata only)</h3><div class="form"><div><label for="hrDocStaff">Employee</label><select id="hrDocStaff"></select></div><div><label for="hrDocType">Document type</label><select id="hrDocType"><option value="appointment_letter">Appointment letter</option><option value="contract">Contract</option><option value="identification_reference">Identification reference</option><option value="qualification">Qualification</option><option value="certificate">Certificate</option><option value="warning_letter">Warning letter</option><option value="review_document">Review document</option><option value="other">Other</option></select></div><div><label for="hrDocTitle">Document title</label><input id="hrDocTitle"></div><div><label for="hrDocRef">Reference note (no private links)</label><input id="hrDocRef"></div><div><label for="hrDocDate">Document date</label><input id="hrDocDate" type="date"></div><div><label for="hrDocExpiry">Expiry date</label><input id="hrDocExpiry" type="date"></div><div><button class="btn" id="hrDocSave" type="button">Register document</button></div></div><div class="card scroll" id="hrDocumentList"></div><h3>HR audit trail</h3><div class="card scroll" id="hrAuditList"></div></div>
+<h3>Staff document register (metadata only)</h3><div class="form"><div><label for="hrDocStaff">Employee</label><select id="hrDocStaff"></select></div><div><label for="hrDocType">Document type</label><select id="hrDocType"><option value="appointment_letter">Appointment letter</option><option value="contract">Contract</option><option value="identification_reference">Identification reference</option><option value="qualification">Qualification</option><option value="certificate">Certificate</option><option value="warning_letter">Warning letter</option><option value="review_document">Review document</option><option value="other">Other</option></select></div><div><label for="hrDocTitle">Document title</label><input id="hrDocTitle"></div><div><label for="hrDocRef">Reference note (no private links)</label><input id="hrDocRef"></div><div><label for="hrDocDate">Document date</label><input id="hrDocDate" type="date"></div><div><label for="hrDocExpiry">Expiry date</label><input id="hrDocExpiry" type="date"></div><div><button class="btn" id="hrDocSave" type="button">Register document</button></div></div><div class="card scroll" id="hrDocumentList"></div>
+<h3>Recruitment & selection</h3>
+<p class="note">Manage approved vacancies, applicants, screening and interview progress. Candidate information is restricted to HR and administrators.</p>
+<div class="form">
+ <div><label for="hrReqTitle">Vacancy / job title</label><input id="hrReqTitle" maxlength="160"></div>
+ <div><label for="hrReqDept">Department</label><input id="hrReqDept" maxlength="100"></div>
+ <div><label for="hrReqType">Employment type</label><select id="hrReqType"><option value="permanent">Permanent</option><option value="contract">Contract</option><option value="probation">Probation</option><option value="casual">Casual</option><option value="intern">Intern</option></select></div>
+ <div><label for="hrReqCount">Number of positions</label><input id="hrReqCount" type="number" min="1" max="100" value="1"></div>
+ <div><label for="hrReqClose">Application closing date</label><input id="hrReqClose" type="date"></div>
+ <div><label for="hrReqJustification">Business justification</label><input id="hrReqJustification" maxlength="1000"></div>
+ <div><label for="hrReqQualifications">Minimum qualifications</label><input id="hrReqQualifications" maxlength="1000"></div>
+ <div><label for="hrReqResponsibilities">Key responsibilities</label><input id="hrReqResponsibilities" maxlength="1000"></div>
+ <div><button class="btn" id="hrReqSave" type="button">Create vacancy request</button></div>
+</div>
+<div class="card scroll" id="hrRequisitionList"></div>
+<div class="form">
+ <div><label for="hrCandidateReq">Vacancy</label><select id="hrCandidateReq"></select></div>
+ <div><label for="hrCandidateName">Candidate full name</label><input id="hrCandidateName"></div>
+ <div><label for="hrCandidateEmail">Email</label><input id="hrCandidateEmail" type="email"></div>
+ <div><label for="hrCandidatePhone">Phone</label><input id="hrCandidatePhone"></div>
+ <div><label for="hrCandidateSource">Application source</label><input id="hrCandidateSource" placeholder="Advert, referral, walk-in"></div>
+ <div><button class="btn" id="hrCandidateSave" type="button">Register applicant</button></div>
+</div>
+<div class="card scroll" id="hrCandidateList"></div>
+
+<h3>Onboarding & induction</h3>
+<div class="form">
+ <div><label for="hrOnboardStaff">New employee</label><select id="hrOnboardStaff"></select></div>
+ <div><label for="hrOnboardTask">Onboarding task</label><input id="hrOnboardTask" placeholder="e.g. Sign employment contract"></div>
+ <div><label for="hrOnboardCategory">Task category</label><select id="hrOnboardCategory"><option value="documentation">Documentation</option><option value="induction">Induction</option><option value="ict_access">ICT access</option><option value="equipment">Equipment</option><option value="department_orientation">Department orientation</option><option value="compliance">Compliance</option><option value="general">General</option></select></div>
+ <div><label for="hrOnboardDue">Due date</label><input id="hrOnboardDue" type="date"></div>
+ <div><label for="hrOnboardAssignee">Assigned to</label><select id="hrOnboardAssignee"></select></div>
+ <div><button class="btn" id="hrOnboardSave" type="button">Add onboarding task</button></div>
+</div>
+<div class="card scroll" id="hrOnboardingList"></div>
+
+<h3>Training & professional development</h3>
+<div class="form">
+ <div><label for="hrCourseTitle">Course / programme</label><input id="hrCourseTitle"></div>
+ <div><label for="hrCourseProvider">Training provider</label><input id="hrCourseProvider"></div>
+ <div><label for="hrCourseCategory">Category</label><input id="hrCourseCategory" value="professional_development"></div>
+ <div><label for="hrCourseStart">Start date</label><input id="hrCourseStart" type="date"></div>
+ <div><label for="hrCourseEnd">End date</label><input id="hrCourseEnd" type="date"></div>
+ <div><label for="hrCourseMode">Delivery mode</label><select id="hrCourseMode"><option value="in_person">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></select></div>
+ <div><label for="hrCourseCost">Estimated cost (KES)</label><input id="hrCourseCost" type="number" min="0" step=".01" value="0"></div>
+ <div><label for="hrCourseMandatory">Mandatory training</label><select id="hrCourseMandatory"><option value="false">No</option><option value="true">Yes</option></select></div>
+ <div><label for="hrCourseDescription">Description</label><input id="hrCourseDescription"></div>
+ <div><button class="btn" id="hrCourseSave" type="button">Create training programme</button></div>
+</div>
+<div class="form">
+ <div><label for="hrTrainingCourse">Course</label><select id="hrTrainingCourse"></select></div>
+ <div><label for="hrTrainingStaff">Employee</label><select id="hrTrainingStaff"></select></div>
+ <div><label for="hrTrainingStatus">Enrollment status</label><select id="hrTrainingStatus"><option value="nominated">Nominated</option><option value="enrolled">Enrolled</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></div>
+ <div><label for="hrTrainingAttendance">Attendance %</label><input id="hrTrainingAttendance" type="number" min="0" max="100"></div>
+ <div><label for="hrTrainingScore">Assessment score %</label><input id="hrTrainingScore" type="number" min="0" max="100"></div>
+ <div><label for="hrTrainingCertificate">Certificate reference</label><input id="hrTrainingCertificate"></div>
+ <div><label for="hrTrainingCompleted">Completion date</label><input id="hrTrainingCompleted" type="date"></div>
+ <div><label for="hrTrainingExpiry">Certificate expiry</label><input id="hrTrainingExpiry" type="date"></div>
+ <div><button class="btn" id="hrTrainingSave" type="button">Record staff training</button></div>
+</div>
+<div class="card scroll" id="hrTrainingList"></div>
+
+<h3>Staff movements, confirmation & contract actions</h3>
+<div class="form">
+ <div><label for="hrActionStaff">Employee</label><select id="hrActionStaff"></select></div>
+ <div><label for="hrActionType">Action type</label><select id="hrActionType"><option value="promotion">Promotion</option><option value="transfer">Transfer</option><option value="secondment">Secondment</option><option value="acting_appointment">Acting appointment</option><option value="confirmation">Confirmation</option><option value="probation_extension">Probation extension</option><option value="contract_renewal">Contract renewal</option><option value="salary_grade_change">Salary / grade change</option><option value="role_change">Role change</option><option value="other">Other</option></select></div>
+ <div><label for="hrActionDate">Effective date</label><input id="hrActionDate" type="date"></div>
+ <div><label for="hrActionReason">Reason / authority</label><input id="hrActionReason" maxlength="1000"></div>
+ <div><label for="hrActionDetails">Proposed change</label><input id="hrActionDetails" maxlength="1500" placeholder="New role, department, grade or terms"></div>
+ <div><button class="btn" id="hrActionSave" type="button">Submit employment action</button></div>
+</div>
+<div class="card scroll" id="hrEmploymentActionsList"></div>
+
+<h3>Staff claims & welfare administration</h3>
+<div class="form">
+ <div><label for="hrClaimStaff">Employee</label><select id="hrClaimStaff"></select></div>
+ <div><label for="hrClaimType">Claim type</label><select id="hrClaimType"><option value="medical">Medical</option><option value="travel">Travel</option><option value="training">Training</option><option value="welfare">Welfare</option><option value="other">Other</option></select></div>
+ <div><label for="hrClaimDate">Claim date</label><input id="hrClaimDate" type="date"></div>
+ <div><label for="hrClaimAmount">Amount (KES)</label><input id="hrClaimAmount" type="number" min=".01" step=".01"></div>
+ <div><label for="hrClaimDescription">Description</label><input id="hrClaimDescription" maxlength="1000"></div>
+ <div><label for="hrClaimRef">Supporting reference</label><input id="hrClaimRef" maxlength="200"></div>
+ <div><button class="btn" id="hrClaimSave" type="button">Register staff claim</button></div>
+</div>
+<div class="card scroll" id="hrClaimsList"></div>
+
+<h3>Employee grievances & relations</h3>
+<div class="form">
+ <div><label for="hrGrievanceStaff">Employee</label><select id="hrGrievanceStaff"></select></div>
+ <div><label for="hrGrievanceCategory">Category</label><input id="hrGrievanceCategory" placeholder="Workplace concern, conflict, welfare"></div>
+ <div><label for="hrGrievanceDate">Date raised</label><input id="hrGrievanceDate" type="date"></div>
+ <div><label for="hrGrievanceSummary">Confidential summary</label><input id="hrGrievanceSummary" maxlength="1500"></div>
+ <div><label for="hrGrievanceDesired">Desired resolution</label><input id="hrGrievanceDesired" maxlength="1000"></div>
+ <div><button class="btn" id="hrGrievanceSave" type="button">Register grievance</button></div>
+</div>
+<div class="card scroll" id="hrGrievanceList"></div>
+
+<h3>Exit management & clearance</h3>
+<div class="form">
+ <div><label for="hrExitStaff">Employee</label><select id="hrExitStaff"></select></div>
+ <div><label for="hrExitType">Exit type</label><select id="hrExitType"><option value="resignation">Resignation</option><option value="retirement">Retirement</option><option value="end_of_contract">End of contract</option><option value="termination">Termination</option><option value="redundancy">Redundancy</option><option value="death">Death</option><option value="other">Other</option></select></div>
+ <div><label for="hrExitNotice">Notice date</label><input id="hrExitNotice" type="date"></div>
+ <div><label for="hrExitLastDay">Proposed last working day</label><input id="hrExitLastDay" type="date"></div>
+ <div><label for="hrExitReason">Reason / reference</label><input id="hrExitReason" maxlength="1000"></div>
+ <div><button class="btn" id="hrExitSave" type="button">Open exit case</button></div>
+</div>
+<div class="card scroll" id="hrExitList"></div>
+
+<h3>HR policies & staff acknowledgements</h3>
+<div class="form">
+ <div><label for="hrPolicyTitle">Policy title</label><input id="hrPolicyTitle"></div>
+ <div><label for="hrPolicyCategory">Category</label><input id="hrPolicyCategory" placeholder="Code of conduct, leave, ICT, etc."></div>
+ <div><label for="hrPolicyVersion">Version</label><input id="hrPolicyVersion" placeholder="1.0"></div>
+ <div><label for="hrPolicyEffective">Effective date</label><input id="hrPolicyEffective" type="date"></div>
+ <div><label for="hrPolicyReview">Review due date</label><input id="hrPolicyReview" type="date"></div>
+ <div><label for="hrPolicyRef">Document reference</label><input id="hrPolicyRef"></div>
+ <div><button class="btn" id="hrPolicySave" type="button">Register HR policy</button></div>
+</div>
+<div class="card scroll" id="hrPolicyList"></div>
+<h3>HR audit trail</h3><div class="card scroll" id="hrAuditList"></div></div>
 
 <div id="procurementDesk" data-roles="admin,procurement_officer,accountant,ceo,internal_auditor">
 <div class="section-head"><div><div class="eyebrow">SUPPLY CHAIN</div><h2>Procurement Desk</h2><p class="note">Purchase orders, supplier invoice matching and independently approved payment vouchers are controlled here. Payments create draft journals for separate accounting approval.</p></div><button class="btn gold" id="procRefresh">Refresh</button></div><div class="stats" id="procStats"></div>
@@ -3834,6 +3952,82 @@ function renderComplaintDesk(){
  });
  window.renderStaffSectionLauncher=renderLauncher;
  window.syncStaffViewBack=function(id){document.querySelectorAll(".view").forEach(function(v){var back=v.querySelector(":scope > .staff-view-back");if(id===homeView()||v.id!==id){if(back)back.remove();}else addBack(v);});};
+})();
+</script>
+
+
+<script>
+(function(){
+ if(!window.D||!window.S||!window.api||!window.$)return;
+ var hrBusy=false;
+ function hrPick(id,rows,placeholder,labelFn){
+  var el=$(id);if(!el)return;var old=el.value;
+  el.innerHTML='<option value="">'+esc(placeholder||'Choose')+'</option>'+rows.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(labelFn(x))+'</option>';}).join('');
+  if(rows.some(function(x){return x.id===old}))el.value=old;
+ }
+ function hrStaffPick(id){
+  var rows=(D.hrStaff||[]).filter(function(x){return x.employment_status==='active';}),el=$(id);if(!el)return;var old=el.value;
+  el.innerHTML='<option value="">Choose staff member</option>'+rows.map(function(x){return '<option value="'+esc(x.user_id)+'">'+esc(x.full_name)+' · '+esc(x.staff_no)+'</option>';}).join('');
+  if(rows.some(function(x){return x.user_id===old}))el.value=old;
+ }
+ async function loadExpandedHR(){
+  if(hrBusy||!['admin','hr_admin'].includes(role))return;hrBusy=true;
+  try{
+   var q=await Promise.all([
+    api('hr_job_requisitions?select=*&order=created_at.desc&limit=300'),
+    api('hr_candidates?select=*&order=created_at.desc&limit=500'),
+    api('hr_onboarding_tasks?select=*&order=due_date.asc&limit=500'),
+    api('hr_training_courses?select=*&order=start_date.desc&limit=300'),
+    api('hr_training_records?select=*&order=created_at.desc&limit=500'),
+    api('hr_employment_actions?select=*&order=created_at.desc&limit=300'),
+    api('hr_employee_claims?select=*&order=created_at.desc&limit=300'),
+    api('hr_grievance_cases?select=*&order=created_at.desc&limit=300'),
+    api('hr_exit_cases?select=*&order=created_at.desc&limit=300'),
+    api('hr_policy_documents?select=*&order=created_at.desc&limit=300'),
+    api('hr_policy_acknowledgements?select=*&order=created_at.desc&limit=500')
+   ]);
+   D.hrRequisitions=q[0]||[];D.hrCandidates=q[1]||[];D.hrOnboarding=q[2]||[];D.hrCourses=q[3]||[];D.hrTraining=q[4]||[];D.hrActions=q[5]||[];D.hrClaims=q[6]||[];D.hrGrievances=q[7]||[];D.hrExits=q[8]||[];D.hrPolicies=q[9]||[];D.hrPolicyAcks=q[10]||[];
+   renderExpandedHR();
+  }catch(e){console.error('Expanded HR load failed',e);toast('Some additional HR registers could not be loaded. Check HR database permissions.');}
+  finally{hrBusy=false;}
+ }
+ function renderExpandedHR(){
+  var st=D.hrStaff||[],nm=function(id){var x=st.find(function(s){return s.user_id===id});return x?x.full_name+' · '+x.staff_no:(id||'—')};
+  ['hrOnboardStaff','hrOnboardAssignee','hrTrainingStaff','hrActionStaff','hrClaimStaff','hrGrievanceStaff','hrExitStaff'].forEach(hrStaffPick);
+  hrPick('hrCandidateReq',D.hrRequisitions||[],'Choose vacancy',function(x){return x.job_title+' · '+x.department+' · '+x.status});
+  hrPick('hrTrainingCourse',D.hrCourses||[],'Choose course',function(x){return x.course_title+' · '+x.course_status});
+  var req=D.hrRequisitions||[],cand=D.hrCandidates||[],tasks=D.hrOnboarding||[],courses=D.hrCourses||[],training=D.hrTraining||[],actions=D.hrActions||[],claims=D.hrClaims||[],grievances=D.hrGrievances||[],exits=D.hrExits||[],policies=D.hrPolicies||[],acks=D.hrPolicyAcks||[];
+  $('hrRequisitionList').innerHTML='<table><tr><th>Vacancy</th><th>Department</th><th>Positions</th><th>Closing date</th><th>Status</th><th>Action</th></tr>'+req.map(function(x){return '<tr><td>'+esc(x.job_title)+'</td><td>'+esc(x.department)+'</td><td>'+x.positions_count+'</td><td>'+esc(x.closing_date||'—')+'</td><td>'+esc(x.status)+'</td><td>'+(x.status==='draft'||x.status==='submitted'?'<button class="btn sm" data-hr-req="'+esc(x.id)+'" data-status="approved">Approve</button>':'')+(x.status==='approved'?'<button class="btn sm gold" data-hr-req="'+esc(x.id)+'" data-status="open">Publish vacancy</button>':'')+'</td></tr>'}).join('')+'</table>';
+  $('hrCandidateList').innerHTML='<table><tr><th>Candidate</th><th>Vacancy</th><th>Contact</th><th>Stage</th><th>Interview</th><th>Score</th><th>Action</th></tr>'+cand.map(function(x){var r=req.find(function(y){return y.id===x.requisition_id})||{};return '<tr><td>'+esc(x.full_name)+'</td><td>'+esc(r.job_title||'—')+'</td><td>'+esc(x.email||'—')+'<br>'+esc(x.phone||'—')+'</td><td>'+esc(x.screening_status)+'</td><td>'+esc(x.interview_date||'—')+'</td><td>'+esc(x.interview_score==null?'—':x.interview_score)+'</td><td><button class="btn sm" data-hr-candidate="'+esc(x.id)+'" data-stage="shortlisted">Shortlist</button> <button class="btn sm red" data-hr-candidate="'+esc(x.id)+'" data-stage="rejected">Reject</button></td></tr>'}).join('')+'</table>';
+  $('hrOnboardingList').innerHTML='<table><tr><th>Employee</th><th>Task</th><th>Category</th><th>Due</th><th>Assigned to</th><th>Status</th><th>Action</th></tr>'+tasks.map(function(x){return '<tr><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.task_title)+'</td><td>'+esc(x.task_category)+'</td><td>'+esc(x.due_date||'—')+'</td><td>'+esc(nm(x.assigned_to))+'</td><td>'+esc(x.task_status)+'</td><td>'+(x.task_status!=='completed'&&x.task_status!=='waived'?'<button class="btn sm" data-hr-task="'+esc(x.id)+'">Mark complete</button>':'—')+'</td></tr>'}).join('')+'</table>';
+  $('hrTrainingList').innerHTML='<table><tr><th>Course</th><th>Employee</th><th>Status</th><th>Attendance</th><th>Score</th><th>Certificate</th><th>Expiry</th></tr>'+training.map(function(x){var c=courses.find(function(y){return y.id===x.course_id})||{};return '<tr><td>'+esc(c.course_title||'—')+'</td><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.enrollment_status)+'</td><td>'+esc(x.attendance_pct==null?'—':x.attendance_pct+'%')+'</td><td>'+esc(x.assessment_score==null?'—':x.assessment_score+'%')+'</td><td>'+esc(x.certificate_reference||'—')+'</td><td>'+esc(x.expires_on||'—')+'</td></tr>'}).join('')+'</table>';
+  $('hrEmploymentActionsList').innerHTML='<table><tr><th>Employee</th><th>Action</th><th>Effective</th><th>Reason</th><th>Proposed change</th><th>Status</th><th>Decision</th></tr>'+actions.map(function(x){return '<tr><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.action_type.replace(/_/g,' '))+'</td><td>'+esc(x.effective_date)+'</td><td>'+esc(x.reason)+'</td><td>'+esc(x.proposed_details&&x.proposed_details.details||'—')+'</td><td>'+esc(x.action_status)+'</td><td>'+(x.action_status==='submitted'?'<button class="btn sm" data-hr-action="'+esc(x.id)+'" data-status="approved">Approve</button> <button class="btn sm red" data-hr-action="'+esc(x.id)+'" data-status="rejected">Reject</button>':'')+(x.action_status==='approved'?'<button class="btn sm gold" data-hr-action="'+esc(x.id)+'" data-status="implemented">Mark implemented</button>':'')+'</td></tr>'}).join('')+'</table>';
+  $('hrClaimsList').innerHTML='<table><tr><th>Employee</th><th>Type</th><th>Date</th><th>Amount</th><th>Description</th><th>Status</th><th>Action</th></tr>'+claims.map(function(x){return '<tr><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.claim_type)+'</td><td>'+esc(x.claim_date)+'</td><td>'+kes(x.amount)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.claim_status)+'</td><td>'+(x.claim_status==='submitted'||x.claim_status==='under_review'?'<button class="btn sm" data-hr-claim="'+esc(x.id)+'" data-status="approved">Approve</button> <button class="btn sm red" data-hr-claim="'+esc(x.id)+'" data-status="rejected">Reject</button>':'')+(x.claim_status==='approved'?'<button class="btn sm gold" data-hr-claim="'+esc(x.id)+'" data-status="paid">Mark paid</button>':'')+'</td></tr>'}).join('')+'</table>';
+  $('hrGrievanceList').innerHTML='<table><tr><th>Employee</th><th>Date</th><th>Category</th><th>Summary</th><th>Desired resolution</th><th>Status</th><th>Action</th></tr>'+grievances.map(function(x){return '<tr><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.raised_on)+'</td><td>'+esc(x.grievance_category)+'</td><td>'+esc(x.summary)+'</td><td>'+esc(x.desired_resolution||'—')+'</td><td>'+esc(x.case_status)+'</td><td>'+(x.case_status!=='closed'&&x.case_status!=='resolved'?'<button class="btn sm" data-hr-grievance="'+esc(x.id)+'" data-status="under_review">Review</button> <button class="btn sm gold" data-hr-grievance="'+esc(x.id)+'" data-status="resolved">Resolve</button>':'')+'</td></tr>'}).join('')+'</table>';
+  $('hrExitList').innerHTML='<table><tr><th>Employee</th><th>Type</th><th>Notice</th><th>Proposed last day</th><th>Status</th><th>Action</th></tr>'+exits.map(function(x){return '<tr><td>'+esc(nm(x.employee_user_id))+'</td><td>'+esc(x.exit_type)+'</td><td>'+esc(x.notice_date||'—')+'</td><td>'+esc(x.proposed_last_working_date||'—')+'</td><td>'+esc(x.exit_status)+'</td><td>'+(x.exit_status==='draft'||x.exit_status==='submitted'?'<button class="btn sm" data-hr-exit="'+esc(x.id)+'" data-status="approved">Approve</button>':'')+(x.exit_status==='approved'?'<button class="btn sm gold" data-hr-exit="'+esc(x.id)+'" data-status="clearance_in_progress">Start clearance</button>':'')+(x.exit_status==='clearance_in_progress'?'<button class="btn sm" data-hr-exit="'+esc(x.id)+'" data-status="cleared">Mark cleared</button>':'')+'</td></tr>'}).join('')+'</table>';
+  $('hrPolicyList').innerHTML='<table><tr><th>Policy</th><th>Category</th><th>Version</th><th>Effective</th><th>Review due</th><th>Status</th><th>Acknowledgements</th></tr>'+policies.map(function(x){return '<tr><td>'+esc(x.policy_title)+'</td><td>'+esc(x.policy_category)+'</td><td>'+esc(x.version_label)+'</td><td>'+esc(x.effective_date||'—')+'</td><td>'+esc(x.review_due_date||'—')+'</td><td>'+esc(x.policy_status)+'</td><td>'+acks.filter(function(a){return a.policy_id===x.id&&a.acknowledgement_status==='acknowledged'}).length+' / '+acks.filter(function(a){return a.policy_id===x.id}).length+'</td></tr>'}).join('')+'</table>';
+ }
+ function hrAct(button,fn,msg){act(button,fn,msg);}
+ function post(id,table,body,msg){var b=$(id);hrAct(b,function(){return api(table,{method:'POST',body:body}).then(loadExpandedHR);},msg);}
+ $('hrRefresh').addEventListener('click',loadExpandedHR);
+ $('hrReqSave').addEventListener('click',function(){var title=$('hrReqTitle').value.trim(),dept=$('hrReqDept').value.trim(),why=$('hrReqJustification').value.trim();if(!title||!dept||!why){toast('Enter job title, department and business justification.');return;}post('hrReqSave','hr_job_requisitions',{job_title:title,department:dept,employment_type:$('hrReqType').value,positions_count:Number($('hrReqCount').value)||1,closing_date:$('hrReqClose').value||null,justification:why,qualifications:$('hrReqQualifications').value.trim()||null,responsibilities:$('hrReqResponsibilities').value.trim()||null,status:'draft',requested_by:S.uid},'Vacancy request created.');});
+ $('hrCandidateSave').addEventListener('click',function(){var rid=$('hrCandidateReq').value,name=$('hrCandidateName').value.trim();if(!rid||!name){toast('Choose a vacancy and enter candidate name.');return;}post('hrCandidateSave','hr_candidates',{requisition_id:rid,full_name:name,email:$('hrCandidateEmail').value.trim()||null,phone:$('hrCandidatePhone').value.trim()||null,source:$('hrCandidateSource').value.trim()||null,created_by:S.uid},'Candidate registered.');});
+ $('hrOnboardSave').addEventListener('click',function(){var id=$('hrOnboardStaff').value,title=$('hrOnboardTask').value.trim();if(!id||!title){toast('Choose employee and enter onboarding task.');return;}post('hrOnboardSave','hr_onboarding_tasks',{employee_user_id:id,task_title:title,task_category:$('hrOnboardCategory').value,due_date:$('hrOnboardDue').value||null,assigned_to:$('hrOnboardAssignee').value||null,created_by:S.uid},'Onboarding task assigned.');});
+ $('hrCourseSave').addEventListener('click',function(){var title=$('hrCourseTitle').value.trim();if(!title){toast('Enter training programme title.');return;}post('hrCourseSave','hr_training_courses',{course_title:title,provider:$('hrCourseProvider').value.trim()||null,category:$('hrCourseCategory').value.trim()||'professional_development',start_date:$('hrCourseStart').value||null,end_date:$('hrCourseEnd').value||null,delivery_mode:$('hrCourseMode').value,estimated_cost:Number($('hrCourseCost').value)||0,mandatory:$('hrCourseMandatory').value==='true',description:$('hrCourseDescription').value.trim()||null,created_by:S.uid},'Training programme created.');});
+ $('hrTrainingSave').addEventListener('click',function(){var course=$('hrTrainingCourse').value,employee=$('hrTrainingStaff').value;if(!course||!employee){toast('Choose course and employee.');return;}post('hrTrainingSave','hr_training_records',{course_id:course,employee_user_id:employee,enrollment_status:$('hrTrainingStatus').value,attendance_pct:$('hrTrainingAttendance').value===''?null:Number($('hrTrainingAttendance').value),assessment_score:$('hrTrainingScore').value===''?null:Number($('hrTrainingScore').value),certificate_reference:$('hrTrainingCertificate').value.trim()||null,completed_on:$('hrTrainingCompleted').value||null,expires_on:$('hrTrainingExpiry').value||null,created_by:S.uid},'Training record saved.');});
+ $('hrActionSave').addEventListener('click',function(){var employee=$('hrActionStaff').value,date=$('hrActionDate').value,reason=$('hrActionReason').value.trim();if(!employee||!date||!reason){toast('Choose employee, effective date and reason.');return;}post('hrActionSave','hr_employment_actions',{employee_user_id:employee,action_type:$('hrActionType').value,effective_date:date,reason:reason,proposed_details:{details:$('hrActionDetails').value.trim()||null},action_status:'submitted',requested_by:S.uid},'Employment action submitted for decision.');});
+ $('hrClaimSave').addEventListener('click',function(){var employee=$('hrClaimStaff').value,amount=Number($('hrClaimAmount').value),description=$('hrClaimDescription').value.trim();if(!employee||!amount||amount<=0||!description){toast('Complete employee, valid amount and description.');return;}post('hrClaimSave','hr_employee_claims',{employee_user_id:employee,claim_type:$('hrClaimType').value,claim_date:$('hrClaimDate').value||new Date().toISOString().slice(0,10),amount:amount,description:description,supporting_reference:$('hrClaimRef').value.trim()||null,claim_status:'submitted'},'Staff claim registered.');});
+ $('hrGrievanceSave').addEventListener('click',function(){var employee=$('hrGrievanceStaff').value,cat=$('hrGrievanceCategory').value.trim(),summary=$('hrGrievanceSummary').value.trim();if(!employee||!cat||!summary){toast('Complete employee, category and confidential summary.');return;}post('hrGrievanceSave','hr_grievance_cases',{employee_user_id:employee,grievance_category:cat,raised_on:$('hrGrievanceDate').value||new Date().toISOString().slice(0,10),summary:summary,desired_resolution:$('hrGrievanceDesired').value.trim()||null,case_status:'submitted'},'Grievance registered.');});
+ $('hrExitSave').addEventListener('click',function(){var employee=$('hrExitStaff').value;if(!employee){toast('Choose employee for exit case.');return;}post('hrExitSave','hr_exit_cases',{employee_user_id:employee,exit_type:$('hrExitType').value,notice_date:$('hrExitNotice').value||null,proposed_last_working_date:$('hrExitLastDay').value||null,reason:$('hrExitReason').value.trim()||null,created_by:S.uid},'Exit case opened.');});
+ $('hrPolicySave').addEventListener('click',function(){var title=$('hrPolicyTitle').value.trim(),cat=$('hrPolicyCategory').value.trim(),ver=$('hrPolicyVersion').value.trim();if(!title||!cat||!ver){toast('Enter policy title, category and version.');return;}post('hrPolicySave','hr_policy_documents',{policy_title:title,policy_category:cat,version_label:ver,effective_date:$('hrPolicyEffective').value||null,review_due_date:$('hrPolicyReview').value||null,document_reference:$('hrPolicyRef').value.trim()||null,policy_status:'draft',created_by:S.uid},'HR policy registered as draft.');});
+ document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-hr-req]');if(b){var status=b.dataset.status;hrAct(b,function(){return api('hr_job_requisitions?id=eq.'+encodeURIComponent(b.dataset.hrReq),{method:'PATCH',body:{status:status,approved_by:S.uid,approved_at:new Date().toISOString(),updated_at:new Date().toISOString()}}).then(loadExpandedHR);},'Vacancy status updated.');return;}
+  b=e.target.closest('[data-hr-candidate]');if(b){var stage=b.dataset.stage;hrAct(b,function(){return api('hr_candidates?id=eq.'+encodeURIComponent(b.dataset.hrCandidate),{method:'PATCH',body:{screening_status:stage,updated_at:new Date().toISOString()}}).then(loadExpandedHR);},'Candidate stage updated.');return;}
+  b=e.target.closest('[data-hr-task]');if(b){hrAct(b,function(){return api('hr_onboarding_tasks?id=eq.'+encodeURIComponent(b.dataset.hrTask),{method:'PATCH',body:{task_status:'completed',completed_by:S.uid,completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}}).then(loadExpandedHR);},'Onboarding task completed.');return;}
+  var types=[['[data-hr-action]','hr_employment_actions','hrAction','action_status'],['[data-hr-claim]','hr_employee_claims','hrClaim','claim_status'],['[data-hr-grievance]','hr_grievance_cases','hrGrievance','case_status'],['[data-hr-exit]','hr_exit_cases','hrExit','exit_status']];
+  for(var i=0;i<types.length;i++){var sel=types[i][0];b=e.target.closest(sel);if(b){var idKey=types[i][2],status=b.dataset.status,table=types[i][1],column=types[i][3],id=b.dataset[idKey];var body={};body[column]=status;body.updated_at=new Date().toISOString();if(table==='hr_employment_actions'&&(status==='approved'||status==='rejected')){body.decided_by=S.uid;body.decided_at=new Date().toISOString();}if(table==='hr_employee_claims'&&(status==='approved'||status==='rejected')){body.reviewed_by=S.uid;body.reviewed_at=new Date().toISOString();}if(table==='hr_employee_claims'&&status==='paid'){body.paid_by=S.uid;body.paid_at=new Date().toISOString();}if(table==='hr_grievance_cases'&&status==='resolved'){body.handled_by=S.uid;body.resolved_at=new Date().toISOString();}if(table==='hr_exit_cases'&&status==='closed'){body.closed_by=S.uid;body.closed_at=new Date().toISOString();}hrAct(b,function(){return api(table+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:body}).then(loadExpandedHR);},'HR record updated.');return;}}
+ });
+ window.loadExpandedHR=loadExpandedHR;
 })();
 </script>
 
