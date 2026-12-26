@@ -1744,7 +1744,7 @@ function findingBelongsToStaffDepartment(f){
  if(role==="admin"||role==="ceo")return true;
  var allowed=staffFindingDepartment();if(!allowed)return false;
  var dept=String(f.responsible_department||"").trim().toLowerCase().replace(/\s+/g," ");
- return allowed.indexOf(dept)>-1;
+ return allowed.some(function(name){return dept===name||dept.indexOf(name)>-1;});
 }
 function renderSupervisoryDesk(){
  if(!$("supervisoryDesk"))return;
