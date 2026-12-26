@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3d3a">
+<meta name="theme-color" content="#142B45">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Golden Generation SACCO – Staff Portal</title>
 <style>
-:root{--bg:#f6f4ee;--surface:#fff;--ink:#16211f;--muted:#5d6b68;--line:#e2ded3;--brand:#0f3d3a;--accent:#e8a317;--ok:#1f7a4d;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1514;--surface:#17211f;--ink:#eef2f0;--muted:#98a8a4;--line:#2a3835;--ok:#4cc38a;--bad:#ff8a80}}
-:root[data-theme="dark"]{--bg:#0e1514;--surface:#17211f;--ink:#eef2f0;--muted:#98a8a4;--line:#2a3835;--ok:#4cc38a;--bad:#ff8a80}
+:root{--bg:#F3F6FA;--surface:#FFFFFF;--ink:#1B2A3A;--muted:#65758A;--line:#DFE6EF;--brand:#142B45;--nav:#10243A;--accent:#C69A3A;--ok:#247A57;--bad:#B54747;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1725;--surface:#152337;--ink:#EAF0F7;--muted:#A6B5C7;--line:#2B3D52;--brand:#1A3A59;--nav:#091827;--accent:#D5AD5B;--ok:#59B88B;--bad:#F08A86}}
+:root[data-theme="dark"]{--bg:#0D1725;--surface:#152337;--ink:#EAF0F7;--muted:#A6B5C7;--line:#2B3D52;--brand:#1A3A59;--nav:#091827;--accent:#D5AD5B;--ok:#59B88B;--bad:#F08A86}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -48,8 +48,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}.n{text-align:right}
 .app-on #login{display:none}body.member-on #login{display:none}body:not(.app-on) .app{display:none}
 
 /* Golden Generation SACCO — premium interface layer */
-:root{--bg:#f4f6f3;--surface:#fff;--ink:#172522;--muted:#71807b;--line:#e4eae5;--brand:#103f39;--accent:#e5aa2c;--ok:#168653;--bad:#c4473d;--nav:#103a35}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101917;--surface:#182320;--ink:#edf4ef;--muted:#a2b1aa;--line:#2a3933;--nav:#0b2d29}}
+:root{--bg:#F3F6FA;--surface:#FFFFFF;--ink:#1B2A3A;--muted:#65758A;--line:#DFE6EF;--brand:#142B45;--accent:#C69A3A;--ok:#247A57;--bad:#B54747;--nav:#10243A}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1725;--surface:#152337;--ink:#EAF0F7;--muted:#A6B5C7;--line:#2B3D52;--nav:#091827;--brand:#1A3A59;--accent:#D5AD5B;--ok:#59B88B;--bad:#F08A86}}
 *{box-sizing:border-box}html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{font-size:14px}.top{position:sticky;top:0;z-index:30;background:var(--nav);padding:13px 24px;box-shadow:0 5px 20px #102a241a}
 .top .in{max-width:none;margin:0;display:flex;justify-content:space-between;align-items:center}.top b{font-size:16px;letter-spacing:.02em}.top small{font-size:11px;color:#c4d8d0;margin-top:3px}
@@ -65,7 +65,7 @@ body{font-size:14px}.top{position:sticky;top:0;z-index:30;background:var(--nav);
 label{font-size:12px;font-weight:650}input,select{border-radius:10px;border-color:var(--line);background:var(--surface);min-height:43px}
 .btn{border-radius:10px;transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.btn.gold{background:var(--accent);color:#1d2b24}
 table{font-size:13px}th{letter-spacing:.06em;text-transform:uppercase;font-size:10px}th,td{padding:12px 9px}.loan{align-items:flex-start}.loan .acts{align-items:center;flex-wrap:wrap}
-#login{background:radial-gradient(circle at 15% 20%,#28675b 0,transparent 35%),linear-gradient(135deg,#0b302c,#145047 58%,#0b302c);padding:24px}
+#login{background:radial-gradient(circle at 15% 20%,#315B78 0,transparent 36%),linear-gradient(135deg,#091827,#142B45 58%,#102E49);padding:24px}
 #login .box{max-width:440px;border:1px solid #ffffff25;border-radius:22px;padding:30px;box-shadow:0 25px 80px #001c1880}
 .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.login-brand .brandmark{width:46px;height:46px}
 #login h1{font-size:25px;letter-spacing:-.04em;color:var(--ink)}#login .note{font-size:12px}
@@ -87,7 +87,7 @@ table{font-size:13px}th{letter-spacing:.06em;text-transform:uppercase;font-size:
 body.member-on #memberPortal{display:block}
 body.member-on .app{display:none}
 .member-wrap{max-width:980px;margin:0 auto;padding:18px 16px 90px}
-.member-hero{background:linear-gradient(135deg,#0f3d3a,#14534c);color:#fff;border-radius:20px;padding:22px;margin:10px 0 18px;box-shadow:0 12px 30px rgba(15,61,58,.14)}
+.member-hero{background:linear-gradient(135deg,#142B45,#1B5262);color:#fff;border-radius:20px;padding:22px;margin:10px 0 18px;box-shadow:0 12px 30px rgba(15,61,58,.14)}
 .member-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
 .hero-l{min-width:0;flex:1 1 auto}
 .hero-r{flex:none;display:flex;flex-direction:column;gap:8px}
@@ -226,9 +226,9 @@ body.app-on .wrap{padding:22px 28px 56px!important}
 @media(max-width:760px){body.app-on .wrap{padding:14px 13px 40px!important}}
 /* Role-based dashboard launcher */
 .staff-dashboard-launcher{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0 28px}
-.staff-dashboard-launcher button{appearance:none;display:flex;align-items:center;gap:14px;min-height:86px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(16,50,40,.055);transition:transform .16s,border-color .16s,box-shadow .16s}
-.staff-dashboard-launcher button:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 9px 22px rgba(16,50,40,.10)}
-.staff-dashboard-launcher .sdl-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(16,63,57,.09);color:var(--brand);font-size:20px;font-weight:800}
+.staff-dashboard-launcher button{appearance:none;display:flex;align-items:center;gap:14px;min-height:86px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(20,43,69,.07);transition:transform .16s,border-color .16s,box-shadow .16s}
+.staff-dashboard-launcher button:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 9px 22px rgba(20,43,69,.12)}
+.staff-dashboard-launcher .sdl-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(20,43,69,.08);color:var(--brand);font-size:20px;font-weight:800}
 .staff-dashboard-launcher strong{display:block;font-size:14px;line-height:1.3}
 .staff-dashboard-launcher small{display:block;margin-top:5px;color:var(--muted);font-size:11px}
 .staff-view-back{margin:0 0 18px}
