@@ -544,7 +544,22 @@ body.app-on th{font-size:11px}
 body.app-on td{font-size:13.5px}
 @media(max-width:760px){body.app-on .wrap{background:var(--bg)}}
 </style>
-</head>
+<style id="hr-workspace-navigation-v1">
+#hrDesk .hr-workspace-home{margin:18px 0 8px}
+#hrDesk .hr-workspace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+#hrDesk .hr-workspace-tile{display:flex;align-items:center;gap:13px;text-align:left;min-height:88px;padding:15px;border:1px solid var(--line,#d8e1ec);border-radius:13px;background:var(--surface,#fff);color:var(--ink,#1c2b3b);cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
+#hrDesk .hr-workspace-tile:hover{border-color:var(--gold,#c69a3a);transform:translateY(-2px);box-shadow:0 7px 18px #102a4314}
+#hrDesk .hr-workspace-tile-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:11px;background:var(--nav,#102a43);color:#fff;font-size:19px;font-weight:700}
+#hrDesk .hr-workspace-tile-copy{display:grid;gap:5px;min-width:0}
+#hrDesk .hr-workspace-tile-copy strong{font-size:14px;line-height:1.3}
+#hrDesk .hr-workspace-tile-copy small{font-size:12px;line-height:1.4;color:var(--muted,#536579)}
+#hrDesk .hr-workspace-arrow{margin-left:auto;font-size:25px;color:var(--gold,#c69a3a)}
+#hrDesk .hr-module-panel{margin:16px 0;padding:18px}
+#hrDesk .hr-module-panel[hidden],#hrDesk #hrWorkspaceHome[hidden]{display:none!important}
+#hrDesk .hr-module-toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+#hrDesk .hr-module-toolbar h3{margin:0}
+@media(max-width:560px){#hrDesk .hr-workspace-grid{grid-template-columns:1fr}#hrDesk .hr-workspace-tile{min-height:76px}}
+</style></head>
 <body>
 <div id="login"><div class="box">
   <div class="login-brand"><div class="brandmark">G</div><div><div style="font-weight:850;letter-spacing:.04em;color:var(--brand)">GOLDEN GENERATION</div><div class="note">SAVINGS & CREDIT CO-OPERATIVE SOCIETY</div></div></div>
@@ -1079,15 +1094,33 @@ body.app-on td{font-size:13.5px}
   </div>
 
 <div class="card" id="hrDesk" data-roles="hr_admin,admin" style="margin-top:18px">
-<div class="section-head"><div><div class="eyebrow">PEOPLE & ADMINISTRATION</div><h2 style="margin:5px 0">HR & Administration Desk</h2><p class="note">Staff records, leave, attendance, performance, confidential employee relations and document register.</p></div><button class="btn gold" id="hrRefresh" type="button">Refresh HR</button></div><div class="stats" id="hrStats"></div><div class="stats" id="hrExpandedStats"></div>
-<h3>Employee records</h3><p class="note">Select a staff member to create or update their HR profile. Missing records are not assumed to be permanent or assigned to a default department.</p><div class="form">
+<div class="section-head"><div><div class="eyebrow">PEOPLE & ADMINISTRATION</div><h2 style="margin:5px 0">HR & Administration Desk</h2><p class="note">Staff records, leave, attendance, performance, confidential employee relations and document register.</p></div><button class="btn gold" id="hrRefresh" type="button">Refresh HR</button></div><div class="stats" id="hrStats"></div><div class="stats" id="hrExpandedStats"></div><div class="hr-workspace-home" id="hrWorkspaceHome">
+ <div class="hr-workspace-intro"><div><h3>HR workspaces</h3><p class="note">Choose a work area below. Each workspace opens separately so the HR dashboard stays clear and organised.</p></div></div>
+ <div class="hr-workspace-grid">
+ <button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule01"><span class="hr-workspace-tile-icon">♙</span><span class="hr-workspace-tile-copy"><strong>Employee records</strong><small>Employee profiles and directory</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule02"><span class="hr-workspace-tile-icon">▣</span><span class="hr-workspace-tile-copy"><strong>Leave requests</strong><small>Leave applications and decisions</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule03"><span class="hr-workspace-tile-icon">◷</span><span class="hr-workspace-tile-copy"><strong>Attendance register</strong><small>Daily attendance records</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule04"><span class="hr-workspace-tile-icon">★</span><span class="hr-workspace-tile-copy"><strong>Performance reviews</strong><small>Appraisals and development goals</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule05"><span class="hr-workspace-tile-icon">⚑</span><span class="hr-workspace-tile-copy"><strong>Confidential disciplinary register</strong><small>Confidential disciplinary cases</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule06"><span class="hr-workspace-tile-icon">▤</span><span class="hr-workspace-tile-copy"><strong>Staff document register (metadata only)</strong><small>Employee document references</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule07"><span class="hr-workspace-tile-icon">⌕</span><span class="hr-workspace-tile-copy"><strong>Recruitment & selection</strong><small>Vacancies and applicants</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule08"><span class="hr-workspace-tile-icon">＋</span><span class="hr-workspace-tile-copy"><strong>Onboarding & induction</strong><small>Induction checklists</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule09"><span class="hr-workspace-tile-icon">▣</span><span class="hr-workspace-tile-copy"><strong>Training & professional development</strong><small>Courses and certifications</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule10"><span class="hr-workspace-tile-icon">⇄</span><span class="hr-workspace-tile-copy"><strong>Staff movements, confirmation & contract actions</strong><small>Promotions, transfers and contracts</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule11"><span class="hr-workspace-tile-icon">KES</span><span class="hr-workspace-tile-copy"><strong>Staff claims & welfare administration</strong><small>Staff welfare and reimbursements</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule12"><span class="hr-workspace-tile-icon">☷</span><span class="hr-workspace-tile-copy"><strong>Employee grievances & relations</strong><small>Confidential concerns and resolution</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule13"><span class="hr-workspace-tile-icon">⇥</span><span class="hr-workspace-tile-copy"><strong>Exit management & clearance</strong><small>Resignations and clearance</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule14"><span class="hr-workspace-tile-icon">§</span><span class="hr-workspace-tile-copy"><strong>HR policies & staff acknowledgements</strong><small>Policies and acknowledgements</small></span><span class="hr-workspace-arrow">›</span></button>
+<button type="button" class="hr-workspace-tile" data-hr-module-open="hrModule15"><span class="hr-workspace-tile-icon">≡</span><span class="hr-workspace-tile-copy"><strong>HR audit trail</strong><small>HR activity and audit history</small></span><span class="hr-workspace-arrow">›</span></button>
+ </div></div>
+<section class="hr-module-panel card" id="hrModule01" data-hr-module-panel hidden><h3>Employee records</h3><p class="note">Select a staff member to create or update their HR profile. Missing records are not assumed to be permanent or assigned to a default department.</p><div class="form">
 <div><label for="hrEmployee">Staff member</label><select id="hrEmployee"></select></div><div><label for="hrDepartment">Department</label><input id="hrDepartment" maxlength="100" placeholder="Enter the employee’s actual department" required></div><div><label for="hrTitle">Job title</label><input id="hrTitle"></div><div><label for="hrType">Employment type</label><select id="hrType" required><option value="">Choose employment type</option><option value="permanent">Permanent</option><option value="contract">Contract</option><option value="probation">Probation</option><option value="casual">Casual</option><option value="intern">Intern</option></select></div><div><label for="hrLocation">Work location</label><input id="hrLocation"></div><div><label for="hrSupervisor">Supervisor</label><select id="hrSupervisor"></select></div><div><label for="hrStart">Start date</label><input id="hrStart" type="date"></div><div><label for="hrProbation">Probation end</label><input id="hrProbation" type="date"></div><div><label for="hrContractEnd">Contract end</label><input id="hrContractEnd" type="date"></div><div><label for="hrNotes">Employment notes</label><input id="hrNotes"></div><div><button class="btn" id="hrProfileSave" type="button">Save employee record</button></div></div><div class="form" style="grid-template-columns:minmax(220px,1fr) auto"><div><label for="hrEmployeeSearch">Search staff directory</label><input id="hrEmployeeSearch" type="search" placeholder="Search name, staff number, department or job title"></div><div style="align-self:end"><button class="btn" type="button" id="hrEmployeeSearchClear">Clear search</button></div></div><div class="card scroll" id="hrEmployeeList"></div>
-<h3>Leave requests</h3><p class="note">Submit your own request. HR/Admin can decide another employee's request; self-approval is blocked by database policy.</p><div class="form"><div><label for="hrLeaveType">Leave type</label><select id="hrLeaveType"><option value="annual">Annual</option><option value="sick">Sick</option><option value="maternity">Maternity</option><option value="paternity">Paternity</option><option value="compassionate">Compassionate</option><option value="study">Study</option><option value="unpaid">Unpaid</option><option value="other">Other</option></select></div><div><label for="hrLeaveStart">Start date</label><input id="hrLeaveStart" type="date"></div><div><label for="hrLeaveEnd">End date</label><input id="hrLeaveEnd" type="date"></div><div><label for="hrLeaveDays">Working days</label><input id="hrLeaveDays" type="number" min=".5" max="366" step=".5"></div><div><label for="hrLeaveReason">Reason</label><input id="hrLeaveReason"></div><div><button class="btn" id="hrLeaveSubmit" type="button">Submit my leave</button></div></div><div class="card scroll" id="hrLeaveList"></div>
-<h3>Attendance register</h3><div class="form"><div><label for="hrAttendStaff">Staff member</label><select id="hrAttendStaff"></select></div><div><label for="hrAttendDate">Work date</label><input id="hrAttendDate" type="date"></div><div><label for="hrClockIn">Clock-in</label><input id="hrClockIn" type="datetime-local"></div><div><label for="hrClockOut">Clock-out</label><input id="hrClockOut" type="datetime-local"></div><div><label for="hrBreak">Break minutes</label><input id="hrBreak" type="number" min="0" max="1440" value="0"></div><div><label for="hrAttendStatus">Status</label><select id="hrAttendStatus"><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option><option value="half_day">Half day</option><option value="leave">On leave</option><option value="off_duty">Off duty</option></select></div><div><label for="hrAttendNote">Supervisor note</label><input id="hrAttendNote"></div><div><button class="btn" id="hrAttendSave" type="button">Save attendance</button></div></div><div class="card scroll" id="hrAttendanceList"></div>
-<h3>Performance reviews</h3><div class="form"><div><label for="hrReviewStaff">Employee</label><select id="hrReviewStaff"></select></div><div><label for="hrReviewPeriod">Review period</label><input id="hrReviewPeriod" placeholder="e.g. Jan–Jun 2027"></div><div><label for="hrRating">Rating (1–5)</label><select id="hrRating"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div><div><label for="hrStrengths">Strengths</label><input id="hrStrengths"></div><div><label for="hrImprovements">Improvement areas</label><input id="hrImprovements"></div><div><label for="hrGoals">Goals</label><input id="hrGoals"></div><div><button class="btn" id="hrReviewSave" type="button">Save review</button></div></div><div class="card scroll" id="hrReviewList"></div>
-<h3>Confidential disciplinary register</h3><div class="form"><div><label for="hrCaseStaff">Employee</label><select id="hrCaseStaff"></select></div><div><label for="hrCaseDate">Incident date</label><input id="hrCaseDate" type="date"></div><div><label for="hrCaseCategory">Category</label><select id="hrCaseCategory"><option value="conduct">Conduct</option><option value="attendance">Attendance</option><option value="performance">Performance</option><option value="policy_breach">Policy breach</option><option value="misconduct">Misconduct</option><option value="other">Other</option></select></div><div><label for="hrCaseSummary">Confidential summary</label><input id="hrCaseSummary"></div><div><button class="btn" id="hrCaseSave" type="button">Open case</button></div></div><div class="card scroll" id="hrCaseList"></div>
-<h3>Staff document register (metadata only)</h3><div class="form"><div><label for="hrDocStaff">Employee</label><select id="hrDocStaff"></select></div><div><label for="hrDocType">Document type</label><select id="hrDocType"><option value="appointment_letter">Appointment letter</option><option value="contract">Contract</option><option value="identification_reference">Identification reference</option><option value="qualification">Qualification</option><option value="certificate">Certificate</option><option value="warning_letter">Warning letter</option><option value="review_document">Review document</option><option value="other">Other</option></select></div><div><label for="hrDocTitle">Document title</label><input id="hrDocTitle"></div><div><label for="hrDocRef">Reference note (no private links)</label><input id="hrDocRef"></div><div><label for="hrDocDate">Document date</label><input id="hrDocDate" type="date"></div><div><label for="hrDocExpiry">Expiry date</label><input id="hrDocExpiry" type="date"></div><div><button class="btn" id="hrDocSave" type="button">Register document</button></div></div><div class="card scroll" id="hrDocumentList"></div>
-<h3>Recruitment & selection</h3>
+</section><section class="hr-module-panel card" id="hrModule02" data-hr-module-panel hidden><h3>Leave requests</h3><p class="note">Submit your own request. HR/Admin can decide another employee's request; self-approval is blocked by database policy.</p><div class="form"><div><label for="hrLeaveType">Leave type</label><select id="hrLeaveType"><option value="annual">Annual</option><option value="sick">Sick</option><option value="maternity">Maternity</option><option value="paternity">Paternity</option><option value="compassionate">Compassionate</option><option value="study">Study</option><option value="unpaid">Unpaid</option><option value="other">Other</option></select></div><div><label for="hrLeaveStart">Start date</label><input id="hrLeaveStart" type="date"></div><div><label for="hrLeaveEnd">End date</label><input id="hrLeaveEnd" type="date"></div><div><label for="hrLeaveDays">Working days</label><input id="hrLeaveDays" type="number" min=".5" max="366" step=".5"></div><div><label for="hrLeaveReason">Reason</label><input id="hrLeaveReason"></div><div><button class="btn" id="hrLeaveSubmit" type="button">Submit my leave</button></div></div><div class="card scroll" id="hrLeaveList"></div>
+</section><section class="hr-module-panel card" id="hrModule03" data-hr-module-panel hidden><h3>Attendance register</h3><div class="form"><div><label for="hrAttendStaff">Staff member</label><select id="hrAttendStaff"></select></div><div><label for="hrAttendDate">Work date</label><input id="hrAttendDate" type="date"></div><div><label for="hrClockIn">Clock-in</label><input id="hrClockIn" type="datetime-local"></div><div><label for="hrClockOut">Clock-out</label><input id="hrClockOut" type="datetime-local"></div><div><label for="hrBreak">Break minutes</label><input id="hrBreak" type="number" min="0" max="1440" value="0"></div><div><label for="hrAttendStatus">Status</label><select id="hrAttendStatus"><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option><option value="half_day">Half day</option><option value="leave">On leave</option><option value="off_duty">Off duty</option></select></div><div><label for="hrAttendNote">Supervisor note</label><input id="hrAttendNote"></div><div><button class="btn" id="hrAttendSave" type="button">Save attendance</button></div></div><div class="card scroll" id="hrAttendanceList"></div>
+</section><section class="hr-module-panel card" id="hrModule04" data-hr-module-panel hidden><h3>Performance reviews</h3><div class="form"><div><label for="hrReviewStaff">Employee</label><select id="hrReviewStaff"></select></div><div><label for="hrReviewPeriod">Review period</label><input id="hrReviewPeriod" placeholder="e.g. Jan–Jun 2027"></div><div><label for="hrRating">Rating (1–5)</label><select id="hrRating"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div><div><label for="hrStrengths">Strengths</label><input id="hrStrengths"></div><div><label for="hrImprovements">Improvement areas</label><input id="hrImprovements"></div><div><label for="hrGoals">Goals</label><input id="hrGoals"></div><div><button class="btn" id="hrReviewSave" type="button">Save review</button></div></div><div class="card scroll" id="hrReviewList"></div>
+</section><section class="hr-module-panel card" id="hrModule05" data-hr-module-panel hidden><h3>Confidential disciplinary register</h3><div class="form"><div><label for="hrCaseStaff">Employee</label><select id="hrCaseStaff"></select></div><div><label for="hrCaseDate">Incident date</label><input id="hrCaseDate" type="date"></div><div><label for="hrCaseCategory">Category</label><select id="hrCaseCategory"><option value="conduct">Conduct</option><option value="attendance">Attendance</option><option value="performance">Performance</option><option value="policy_breach">Policy breach</option><option value="misconduct">Misconduct</option><option value="other">Other</option></select></div><div><label for="hrCaseSummary">Confidential summary</label><input id="hrCaseSummary"></div><div><button class="btn" id="hrCaseSave" type="button">Open case</button></div></div><div class="card scroll" id="hrCaseList"></div>
+</section><section class="hr-module-panel card" id="hrModule06" data-hr-module-panel hidden><h3>Staff document register (metadata only)</h3><div class="form"><div><label for="hrDocStaff">Employee</label><select id="hrDocStaff"></select></div><div><label for="hrDocType">Document type</label><select id="hrDocType"><option value="appointment_letter">Appointment letter</option><option value="contract">Contract</option><option value="identification_reference">Identification reference</option><option value="qualification">Qualification</option><option value="certificate">Certificate</option><option value="warning_letter">Warning letter</option><option value="review_document">Review document</option><option value="other">Other</option></select></div><div><label for="hrDocTitle">Document title</label><input id="hrDocTitle"></div><div><label for="hrDocRef">Reference note (no private links)</label><input id="hrDocRef"></div><div><label for="hrDocDate">Document date</label><input id="hrDocDate" type="date"></div><div><label for="hrDocExpiry">Expiry date</label><input id="hrDocExpiry" type="date"></div><div><button class="btn" id="hrDocSave" type="button">Register document</button></div></div><div class="card scroll" id="hrDocumentList"></div>
+</section><section class="hr-module-panel card" id="hrModule07" data-hr-module-panel hidden><h3>Recruitment & selection</h3>
 <p class="note">Manage approved vacancies, applicants, screening and interview progress. Candidate information is restricted to HR and administrators.</p>
 <div class="form">
  <div><label for="hrReqTitle">Vacancy / job title</label><input id="hrReqTitle" maxlength="160"></div>
@@ -1111,7 +1144,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrCandidateList"></div>
 
-<h3>Onboarding & induction</h3>
+</section><section class="hr-module-panel card" id="hrModule08" data-hr-module-panel hidden><h3>Onboarding & induction</h3>
 <div class="form">
  <div><label for="hrOnboardStaff">New employee</label><select id="hrOnboardStaff"></select></div>
  <div><label for="hrOnboardTask">Onboarding task</label><input id="hrOnboardTask" placeholder="e.g. Sign employment contract"></div>
@@ -1122,7 +1155,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrOnboardingList"></div>
 
-<h3>Training & professional development</h3>
+</section><section class="hr-module-panel card" id="hrModule09" data-hr-module-panel hidden><h3>Training & professional development</h3>
 <div class="form">
  <div><label for="hrCourseTitle">Course / programme</label><input id="hrCourseTitle"></div>
  <div><label for="hrCourseProvider">Training provider</label><input id="hrCourseProvider"></div>
@@ -1148,7 +1181,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrTrainingList"></div>
 
-<h3>Staff movements, confirmation & contract actions</h3>
+</section><section class="hr-module-panel card" id="hrModule10" data-hr-module-panel hidden><h3>Staff movements, confirmation & contract actions</h3>
 <div class="form">
  <div><label for="hrActionStaff">Employee</label><select id="hrActionStaff"></select></div>
  <div><label for="hrActionType">Action type</label><select id="hrActionType"><option value="promotion">Promotion</option><option value="transfer">Transfer</option><option value="secondment">Secondment</option><option value="acting_appointment">Acting appointment</option><option value="confirmation">Confirmation</option><option value="probation_extension">Probation extension</option><option value="contract_renewal">Contract renewal</option><option value="salary_grade_change">Salary / grade change</option><option value="role_change">Role change</option><option value="other">Other</option></select></div>
@@ -1159,7 +1192,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrEmploymentActionsList"></div>
 
-<h3>Staff claims & welfare administration</h3>
+</section><section class="hr-module-panel card" id="hrModule11" data-hr-module-panel hidden><h3>Staff claims & welfare administration</h3>
 <div class="form">
  <div><label for="hrClaimStaff">Employee</label><select id="hrClaimStaff"></select></div>
  <div><label for="hrClaimType">Claim type</label><select id="hrClaimType"><option value="medical">Medical</option><option value="travel">Travel</option><option value="training">Training</option><option value="welfare">Welfare</option><option value="other">Other</option></select></div>
@@ -1171,7 +1204,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrClaimsList"></div>
 
-<h3>Employee grievances & relations</h3>
+</section><section class="hr-module-panel card" id="hrModule12" data-hr-module-panel hidden><h3>Employee grievances & relations</h3>
 <div class="form">
  <div><label for="hrGrievanceStaff">Employee</label><select id="hrGrievanceStaff"></select></div>
  <div><label for="hrGrievanceCategory">Category</label><input id="hrGrievanceCategory" placeholder="Workplace concern, conflict, welfare"></div>
@@ -1182,7 +1215,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrGrievanceList"></div>
 
-<h3>Exit management & clearance</h3>
+</section><section class="hr-module-panel card" id="hrModule13" data-hr-module-panel hidden><h3>Exit management & clearance</h3>
 <div class="form">
  <div><label for="hrExitStaff">Employee</label><select id="hrExitStaff"></select></div>
  <div><label for="hrExitType">Exit type</label><select id="hrExitType"><option value="resignation">Resignation</option><option value="retirement">Retirement</option><option value="end_of_contract">End of contract</option><option value="termination">Termination</option><option value="redundancy">Redundancy</option><option value="death">Death</option><option value="other">Other</option></select></div>
@@ -1193,7 +1226,7 @@ body.app-on td{font-size:13.5px}
 </div>
 <div class="card scroll" id="hrExitList"></div>
 
-<h3>HR policies & staff acknowledgements</h3>
+</section><section class="hr-module-panel card" id="hrModule14" data-hr-module-panel hidden><h3>HR policies & staff acknowledgements</h3>
 <div class="form">
  <div><label for="hrPolicyTitle">Policy title</label><input id="hrPolicyTitle"></div>
  <div><label for="hrPolicyCategory">Category</label><input id="hrPolicyCategory" placeholder="Code of conduct, leave, ICT, etc."></div>
@@ -1204,9 +1237,9 @@ body.app-on td{font-size:13.5px}
  <div><button class="btn" id="hrPolicySave" type="button">Register HR policy</button></div>
 </div>
 <div class="card scroll" id="hrPolicyList"></div>
-<h3>HR audit trail</h3><div class="card scroll" id="hrAuditList"></div></div>
+</section><section class="hr-module-panel card" id="hrModule15" data-hr-module-panel hidden><h3>HR audit trail</h3><div class="card scroll" id="hrAuditList"></div></div>
 
-<div id="procurementDesk" data-roles="admin,procurement_officer,accountant,ceo,internal_auditor">
+</section><div id="procurementDesk" data-roles="admin,procurement_officer,accountant,ceo,internal_auditor">
 <div class="section-head"><div><div class="eyebrow">SUPPLY CHAIN</div><h2>Procurement Desk</h2><p class="note">Purchase orders, supplier invoice matching and independently approved payment vouchers are controlled here. Payments create draft journals for separate accounting approval.</p></div><button class="btn gold" id="procRefresh">Refresh</button></div><div class="stats" id="procStats"></div>
 <div data-roles="admin,procurement_officer"><h3>Register supplier</h3><div class="form"><div><label>Supplier name</label><input id="psName"></div><div><label>Contact person</label><input id="psContact"></div><div><label>Phone</label><input id="psPhone"></div><div><label>Email</label><input id="psEmail"></div><div><label>KRA PIN</label><input id="psPin"></div><div><label>Category</label><input id="psCategory"></div><div><button class="btn" id="psSave">Register supplier</button></div></div></div><div class="card scroll" id="psList"></div>
 <h3>Submit purchase requisition</h3><div class="form"><div><label>Department</label><select id="prDept"><option>Management</option><option>Credit</option><option>Finance</option><option>Member Services</option><option>Risk & Compliance</option><option>Audit</option><option>ICT</option><option>Administration</option><option>Governance</option></select></div><div><label>Purpose</label><input id="prPurpose"></div><div><label>Item / service</label><input id="prItem"></div><div><label>Quantity</label><input id="prQty" type="number" min=".01" step=".01"></div><div><label>Estimated unit cost (KES)</label><input id="prCost" type="number" min="0" step=".01"></div><div><label>Required by</label><input id="prDate" type="date"></div><div><label>Priority</label><select id="prPriority"><option>normal</option><option>low</option><option>high</option><option>urgent</option></select></div><div><button class="btn" id="prSave">Submit requisition</button></div></div><div class="card scroll" id="prList"></div>
@@ -2062,6 +2095,11 @@ function bindSupervisoryActions(){
 }
 bindSupervisoryActions();
 
+document.addEventListener('click',function(e){
+ var open=e.target.closest('[data-hr-module-open]');
+ if(open){var id=open.getAttribute('data-hr-module-open'),home=document.getElementById('hrWorkspaceHome');if(home)home.hidden=true;document.querySelectorAll('#hrDesk [data-hr-module-panel]').forEach(function(p){p.hidden=p.id!==id;});var panel=document.getElementById(id);if(panel){var title=panel.querySelector('h3');if(!panel.querySelector('.hr-module-toolbar')){var bar=document.createElement('div');bar.className='hr-module-toolbar';var back=document.createElement('button');back.type='button';back.className='btn';back.textContent='← Back to HR workspaces';back.setAttribute('data-hr-workspace-back','true');bar.appendChild(back);if(title){var h=document.createElement('h3');h.textContent=title.textContent;bar.appendChild(h);}panel.insertBefore(bar,panel.firstChild);}panel.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+ if(e.target.closest('[data-hr-workspace-back]')){document.querySelectorAll('#hrDesk [data-hr-module-panel]').forEach(function(p){p.hidden=true;});var home=document.getElementById('hrWorkspaceHome');if(home)home.hidden=false;home&&home.scrollIntoView({behavior:'smooth',block:'start'});}
+});
 function renderHRDesk(){
  if(!$("hrDesk"))return;var st=D.hrStaff||[],pr=D.hrEmployees||[],lv=D.hrLeaves||[],at=D.hrAttendance||[],rv=D.hrReviews||[],cs=D.hrCases||[],dc=D.hrDocuments||[],au=D.hrAudit||[];
  var nm=function(id){var x=st.find(function(s){return s.user_id===id});return x?x.full_name+" · "+x.staff_no:(id||"—")};
