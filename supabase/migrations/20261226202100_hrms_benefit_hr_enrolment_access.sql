@@ -1,0 +1,1 @@
+create policy hr_employee_benefits_hr_insert on public.hr_employee_benefits for insert to authenticated with check(exists(select 1 from public.staff s where s.user_id=(select auth.uid()) and s.employment_status='active' and s.role in ('admin','hr_admin')));
