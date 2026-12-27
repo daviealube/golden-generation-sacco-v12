@@ -1,14 +1,16 @@
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from django.conf import settings
 from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -303,3 +305,162 @@ class CreditActionView(APIView):
         payload = _validate_rpc_payload(action, request.data.copy())
         result = _call_rpc(request.auth, action, payload)
         return Response({"ok": True, "action": action, "result": result})
+
+
+LOAN_DOCUMENT_TYPES = {
+    "national_id", "payslip", "bank_statement", "business_evidence",
+    "guarantor_consent", "asset_valuation", "other",
+}
+DOCUMENT_READER_ROLES = {
+    "admin", "loans_officer", "credit_officer", "ceo",
+    "compliance_officer", "internal_auditor", "board_credit",
+}
+
+
+def _storage_call(access_token, method, object_path, payload=None, content_type="application/json"):
+    encoded_path = "/".join(quote(part, safe="") for part in object_path.split("/"))
+    req = Request(
+        settings.SUPABASE_URL + "/storage/v1/object/" + encoded_path,
+        data=payload,
+        headers={
+            "apikey": settings.SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + access_token,
+            "Content-Type": content_type,
+            "Accept": "application/json",
+            "x-upsert": "false",
+        },
+        method=method,
+    )
+    try:
+        with urlopen(req, timeout=20) as response:
+            raw = response.read().decode("utf-8")
+            return json.loads(raw) if raw else {}
+    except HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(raw)
+            message = detail.get("message") or detail.get("error") or "Document storage request failed."
+        except (ValueError, AttributeError):
+            message = "Document storage request failed."
+        from rest_framework.exceptions import APIException
+        error = APIException(message)
+        error.status_code = 400 if 400 <= exc.code < 500 else 502
+        raise error from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise CreditDataUnavailable() from exc
+
+
+def _insert_document_record(access_token, payload):
+    req = Request(
+        settings.SUPABASE_URL + "/rest/v1/loan_documents",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "apikey": settings.SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + access_token,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Prefer": "return=representation",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=12) as response:
+            raw = response.read().decode("utf-8")
+            rows = json.loads(raw) if raw else []
+            return rows[0] if isinstance(rows, list) and rows else payload
+    except HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(raw)
+            message = detail.get("message") or detail.get("details") or "Document record could not be saved."
+        except (ValueError, AttributeError):
+            message = "Document record could not be saved."
+        from rest_framework.exceptions import APIException
+        error = APIException(message)
+        error.status_code = 400 if 400 <= exc.code < 500 else 502
+        raise error from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise CreditDataUnavailable() from exc
+
+
+class LoanDocumentUploadView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        from .views import resolve_staff_profile
+        from rest_framework.exceptions import ValidationError
+
+        profile = resolve_staff_profile(request.user.id, request.auth)
+        if profile["role"] != "loans_officer":
+            raise PermissionDenied("Only a Loans Officer can upload loan supporting documents.")
+
+        loan_id = request.data.get("loan_id")
+        document_type = request.data.get("document_type")
+        uploaded_file = request.FILES.get("file")
+        try:
+            UUID(str(loan_id))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValidationError("A valid loan application is required.") from exc
+        if document_type not in LOAN_DOCUMENT_TYPES:
+            raise ValidationError("Choose a valid loan document type.")
+        if uploaded_file is None:
+            raise ValidationError("Choose a document to upload.")
+        if uploaded_file.content_type not in {"application/pdf", "image/jpeg", "image/png"}:
+            raise ValidationError("Only PDF, JPG and PNG documents are allowed.")
+        if uploaded_file.size <= 0 or uploaded_file.size > 10 * 1024 * 1024:
+            raise ValidationError("The document must be between 1 byte and 10 MB.")
+
+        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", uploaded_file.name or "supporting-document")
+        storage_path = str(loan_id) + "/" + uuid4().hex + "-" + safe_name
+        content = uploaded_file.read()
+        _storage_call(
+            request.auth, "POST", "loan-documents/" + storage_path,
+            payload=content, content_type=uploaded_file.content_type,
+        )
+        record = {
+            "loan_id": str(loan_id),
+            "document_type": document_type,
+            "storage_path": storage_path,
+            "file_name": uploaded_file.name,
+            "mime_type": uploaded_file.content_type,
+            "file_size": uploaded_file.size,
+            "uploaded_by": str(request.user.id),
+        }
+        try:
+            saved = _insert_document_record(request.auth, record)
+        except Exception:
+            try:
+                _storage_call(request.auth, "DELETE", "loan-documents/" + storage_path)
+            except Exception:
+                pass
+            raise
+        return Response({"ok": True, "document": saved}, status=201)
+
+
+class LoanDocumentSignedUrlView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, document_id):
+        from .views import resolve_staff_profile
+        from rest_framework.exceptions import NotFound
+
+        profile = resolve_staff_profile(request.user.id, request.auth)
+        if profile["role"] not in DOCUMENT_READER_ROLES:
+            raise PermissionDenied("Your staff role cannot open loan supporting documents.")
+        rows = _table_get(request.auth, "loan_documents", {
+            "select": "id,storage_path",
+            "id": "eq." + str(document_id),
+            "limit": "1",
+        })
+        if not rows:
+            raise NotFound("Loan document not found or not available to your role.")
+        signed = _storage_call(
+            request.auth, "POST",
+            "sign/loan-documents/" + rows[0]["storage_path"],
+            payload=json.dumps({"expiresIn": 180}).encode("utf-8"),
+        )
+        signed_url = signed.get("signedURL") or signed.get("signedUrl")
+        if not signed_url:
+            raise CreditDataUnavailable("A secure document link could not be created.")
+        return Response({"signed_url": signed_url})
