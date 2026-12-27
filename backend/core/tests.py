@@ -176,3 +176,64 @@ class ApiFoundationTests(SimpleTestCase):
                 params.get("user_id") == "eq." + user_id
                 or params.get("employee_user_id") == "eq." + user_id
             )
+
+    def test_credit_workspace_reads_authorised_datasets_through_callers_token(self):
+        user_id = "00000000-0000-0000-0000-000000000021"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-credit-token")
+
+        def fake_table_get(token, table, params):
+            self.assertEqual(token, "verified-credit-token")
+            self.assertIn(table, {
+                "members", "member_balances", "loans", "loan_guarantors",
+                "ledger", "loan_products", "loan_assessments", "loan_documents",
+                "loan_repayment_schedule",
+            })
+            return []
+
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
+             patch("core.credit._table_get", side_effect=fake_table_get) as table_get:
+            response = self.client.get("/api/v1/credit/workspace/")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["access_scope"], "credit_workspace")
+        self.assertEqual(payload["staff_role"], "credit_officer")
+        self.assertEqual(payload["dataset_count"], 9)
+        self.assertEqual(table_get.call_count, 9)
+        self.assertEqual(payload["metrics"]["applications_needing_review"], 0)
+
+    def test_credit_workspace_is_denied_to_unrelated_staff_roles(self):
+        user_id = "00000000-0000-0000-0000-000000000022"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-teller-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
+             patch("core.credit._table_get") as table_get:
+            response = self.client.get("/api/v1/credit/workspace/")
+        self.assertEqual(response.status_code, 403)
+        table_get.assert_not_called()
+
+    def test_credit_metrics_are_computed_with_exact_decimal_totals(self):
+        from core.credit import _credit_metrics
+        metrics = _credit_metrics({
+            "loans": [
+                {"status": "disbursed", "outstanding": "1250.10"},
+                {"status": "disbursed", "outstanding": "0.20"},
+                {"status": "approved", "outstanding": "999.99"},
+                {"status": "under_review", "outstanding": "0"},
+                {"status": "board_review", "outstanding": "0"},
+            ],
+            "assessments": [
+                {"assessment_status": "draft"},
+                {"assessment_status": "submitted"},
+            ],
+            "members": [{"status": "active"}, {"status": "pending"}],
+        })
+        self.assertEqual(metrics["outstanding_disbursed_total"], "1250.30")
+        self.assertEqual(metrics["applications_needing_review"], 1)
+        self.assertEqual(metrics["applications_to_assess"], 2)
+        self.assertEqual(metrics["approved_for_disbursement"], 1)
+        self.assertEqual(metrics["board_review_queue"], 1)
+        self.assertEqual(metrics["draft_assessments"], 1)
+        self.assertEqual(metrics["submitted_assessments"], 1)
+        self.assertEqual(metrics["active_members"], 1)
