@@ -44,8 +44,8 @@ class CreditAppraisalCalculationTests(SimpleTestCase):
     def test_flat_monthly_rate_is_not_mistaken_for_annual_rate(self):
         from core.credit_appraisal import _repayment
         payment, interest = _repayment(Decimal("10000"), Decimal("5"), "month", "flat", 3)
-        self.assertEqual(payment.quantize(Decimal("0.01")), Decimal("5166.67"))
-        self.assertEqual(interest.quantize(Decimal("0.01")), Decimal("5500.00"))
+        self.assertEqual(payment.quantize(Decimal("0.01")), Decimal("3833.33"))
+        self.assertEqual(interest.quantize(Decimal("0.01")), Decimal("1500.00"))
 
     def test_missing_salary_is_flagged_for_manual_affordability_review(self):
         from core.credit_appraisal import build_appraisal
