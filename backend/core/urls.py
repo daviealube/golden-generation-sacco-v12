@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import HealthView, SessionView
 from .hr import HRDashboardView, HRMyRecordsView, HRWorkspaceView
-from .credit import CreditActionView, CreditWorkspaceView
+from .credit import CreditActionView, CreditWorkspaceView, LoanDocumentSignedUrlView, LoanDocumentUploadView
 
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
@@ -11,4 +11,6 @@ urlpatterns = [
     path("hr/me/", HRMyRecordsView.as_view(), name="hr-my-records"),
     path("credit/workspace/", CreditWorkspaceView.as_view(), name="credit-workspace"),
     path("credit/actions/<str:action>/", CreditActionView.as_view(), name="credit-action"),
+    path("credit/documents/upload/", LoanDocumentUploadView.as_view(), name="credit-document-upload"),
+    path("credit/documents/<uuid:document_id>/signed-url/", LoanDocumentSignedUrlView.as_view(), name="credit-document-signed-url"),
 ]
