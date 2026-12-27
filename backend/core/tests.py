@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.test import SimpleTestCase, override_settings
@@ -91,3 +92,49 @@ class ApiFoundationTests(SimpleTestCase):
         self.client.credentials(HTTP_AUTHORIZATION="Bearer valid-test-token")
         response = self.client.get("/api/v1/session/")
         self.assertEqual(response.status_code, 403)
+
+    def test_hr_dashboard_is_restricted_to_hr_administrators(self):
+        user = SimpleNamespace(id="00000000-0000-0000-0000-000000000010")
+        self.client.force_authenticate(user=user, token="verified-user-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "teller"}), patch("core.hr._count") as count:
+            response = self.client.get("/api/v1/hr/dashboard/")
+        self.assertEqual(response.status_code, 403)
+        count.assert_not_called()
+
+    def test_hr_dashboard_uses_only_the_callers_rls_protected_supabase_token(self):
+        user = SimpleNamespace(id="00000000-0000-0000-0000-000000000011")
+        self.client.force_authenticate(user=user, token="verified-hr-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
+             patch("core.hr._count", side_effect=[19, 19, 2, 7, 1]), \
+             patch("core.hr._table_get", side_effect=[
+                 ([{"id": "leave-1"}], 1),
+                 ([{"id": "request-1"}], 1),
+                 ([{"id": "period-1"}], 1),
+             ]):
+            response = self.client.get("/api/v1/hr/dashboard/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["metrics"]["active_staff"], 19)
+        self.assertEqual(response.json()["metrics"]["pending_leave_requests"], 2)
+        self.assertEqual(response.json()["access_scope"], "hr_administration")
+
+    def test_my_hr_records_are_filtered_to_the_signed_in_staff_user(self):
+        user_id = "00000000-0000-0000-0000-000000000012"
+        user = SimpleNamespace(id=user_id)
+        self.client.force_authenticate(user=user, token="verified-user-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
+             patch("core.hr._table_get", side_effect=[
+                 ([{"user_id": user_id}], 1),
+                 ([], 0),
+                 ([], 0),
+                 ([], 0),
+             ]) as table_get:
+            response = self.client.get("/api/v1/hr/me/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["access_scope"], "own_staff_records")
+        self.assertEqual(table_get.call_count, 4)
+        for call_args in table_get.call_args_list:
+            params = call_args.args[2]
+            self.assertTrue(
+                params.get("user_id") == "eq." + user_id
+                or params.get("employee_user_id") == "eq." + user_id
+            )
