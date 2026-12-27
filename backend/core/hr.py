@@ -1,5 +1,4 @@
 import json
-from datetime import date
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -21,6 +20,10 @@ HR_TABLES = {
     "hr_performance_reviews",
     "hr_service_requests",
     "hr_payroll_periods",
+}
+TABLE_COUNT_COLUMNS = {
+    "staff": "user_id",
+    "hr_employee_records": "user_id",
 }
 
 
@@ -67,7 +70,7 @@ def _table_get(access_token, table, params):
 
 
 def _count(access_token, table, filters=None):
-    params = {"select": "id" if table != "staff" else "user_id", "limit": "1"}
+    params = {"select": TABLE_COUNT_COLUMNS.get(table, "id"), "limit": "1"}
     params.update(filters or {})
     _, total = _table_get(access_token, table, params)
     return total if total is not None else 0
