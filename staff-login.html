@@ -4866,9 +4866,9 @@ window.loadExpandedHR=loadExpandedHR;
   });
   document.addEventListener("click",function(event){if(event.target.closest("#runCreditAppraisal"))runAppraisal();});
   window.addEventListener("load",fillCreditAppraisalLoans);
-  if(typeof MutationObserver!=="undefined"){
-    var root=document.getElementById("creditOfficerDesk");
-    if(root)new MutationObserver(fillCreditAppraisalLoans).observe(root,{childList:true,subtree:true});
+  if(typeof window.load==="function"){
+    var originalWorkspaceLoad=window.load;
+    window.load=async function(){var result=await originalWorkspaceLoad.apply(this,arguments);fillCreditAppraisalLoans();return result;};
   }
 })();
 </script>
