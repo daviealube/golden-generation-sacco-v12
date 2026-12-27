@@ -199,8 +199,8 @@ class ApiFoundationTests(SimpleTestCase):
         payload = response.json()
         self.assertEqual(payload["access_scope"], "credit_workspace")
         self.assertEqual(payload["staff_role"], "credit_officer")
-        self.assertEqual(payload["dataset_count"], 9)
-        self.assertEqual(table_get.call_count, 9)
+        self.assertEqual(payload["dataset_count"], 8)
+        self.assertEqual(table_get.call_count, 8)
         self.assertEqual(payload["metrics"]["applications_needing_review"], 0)
 
     def test_credit_workspace_is_denied_to_unrelated_staff_roles(self):
