@@ -560,6 +560,21 @@ body.app-on td{font-size:13.5px}
 #hrDesk .hr-module-toolbar h3{margin:0}
 @media(max-width:560px){#hrDesk .hr-workspace-grid{grid-template-columns:1fr}#hrDesk .hr-workspace-tile{min-height:76px}}
 </style>
+<style id="ggs-credit-officer-workspace-layout-v1">
+#creditOfficerDesk .credit-workspace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+#creditOfficerDesk .credit-workspace-tile{display:flex;align-items:center;gap:13px;text-align:left;min-height:92px;padding:16px;border:1px solid var(--line,#d8e1ec);border-radius:13px;background:var(--surface,#fff);color:var(--ink,#1c2b3b);cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
+#creditOfficerDesk .credit-workspace-tile:hover{border-color:var(--gold,#c69a3a);transform:translateY(-2px);box-shadow:0 7px 18px #102a4314}
+#creditOfficerDesk .credit-workspace-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:11px;background:var(--nav,#102a43);color:#fff;font-size:20px;font-weight:700}
+#creditOfficerDesk .credit-workspace-copy{display:grid;gap:4px;min-width:0}
+#creditOfficerDesk .credit-workspace-copy strong{font-size:14px;line-height:1.3}
+#creditOfficerDesk .credit-workspace-copy small{font-size:12px;color:var(--muted,#536579)}
+#creditOfficerDesk .credit-workspace-arrow{margin-left:auto;font-size:25px;color:var(--gold,#c69a3a)}
+#creditOfficerDesk .credit-module-panel{margin:14px 0;padding:18px}
+#creditOfficerDesk .credit-module-panel[hidden],#creditOfficerDesk #creditOfficerHome[hidden]{display:none!important}
+#creditOfficerDesk .credit-module-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#creditOfficerDesk .credit-module-toolbar h3{margin:0}
+@media(max-width:560px){#creditOfficerDesk .credit-workspace-grid{grid-template-columns:1fr}#creditOfficerDesk .credit-workspace-tile{min-height:78px}}
+</style>
 <style id="ggs-hr-policy-acknowledgement-layout-v1">
 /* HR policy register: keep the long administrative register readable without
    squeezing eight columns into the available width. */
@@ -804,7 +819,24 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
     <div><label for="rR">M-Pesa receipt</label><input id="rR"></div>
     <div><button class="btn" id="rGo">Record</button></div>
   </div></div></div>
-  <div data-roles="admin,credit_officer,board_credit,ceo,teller,recovery_officer,accountant,compliance_officer,internal_auditor,board_chair">
+  <div id="creditOfficerDesk" data-roles="credit_officer">
+    <div id="creditOfficerHome">
+      <div class="section-head"><div><div class="eyebrow">CREDIT DEPARTMENT</div><h2 style="margin:5px 0">Credit Officer</h2></div></div>
+      <div class="credit-workspace-grid">
+        <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerQueuePanel"><span class="credit-workspace-icon">▤</span><span class="credit-workspace-copy"><strong>Decision queue</strong><small>Review applications</small></span><span class="credit-workspace-arrow">›</span></button>
+        <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerPortfolioPanel"><span class="credit-workspace-icon">◫</span><span class="credit-workspace-copy"><strong>Loan portfolio</strong><small>View loan records</small></span><span class="credit-workspace-arrow">›</span></button>
+      </div>
+    </div>
+    <section class="card credit-module-panel" id="creditOfficerQueuePanel" data-credit-module-panel hidden>
+      <div class="credit-module-toolbar"><h3>Decision queue</h3><button type="button" class="btn sm" data-credit-back>← Workspaces</button></div>
+      <div id="creditOfficerQueue"></div>
+    </section>
+    <section class="card credit-module-panel" id="creditOfficerPortfolioPanel" data-credit-module-panel hidden>
+      <div class="credit-module-toolbar"><h3>Loan portfolio</h3><button type="button" class="btn sm" data-credit-back>← Workspaces</button></div>
+      <div id="creditOfficerPortfolio"></div>
+    </section>
+  </div>
+  <div data-roles="admin,board_credit,ceo,teller,recovery_officer,accountant,compliance_officer,internal_auditor,board_chair">
     <div class="section-head"><div><div class="eyebrow">CREDIT CONTROL & PORTFOLIO</div><h2 id="creditQueueHeading">Loan decision queue</h2><p class="note" id="creditQueueIntro">Applications are shown according to your authorised credit role.</p></div></div>
     <h3 id="creditPendingHeading">Needs a decision</h3><div id="pend"></div>
     <h3>Loan portfolio records</h3><div id="rest"></div>
@@ -2212,8 +2244,12 @@ function render(){
   if($("creditQueueHeading"))$("creditQueueHeading").textContent=role==="credit_officer"?"Credit Officer — Decision Control":role==="board_credit"?"Board Credit Committee — Review Queue":"Credit decisions & portfolio";
   if($("creditQueueIntro"))$("creditQueueIntro").textContent=role==="credit_officer"?"Review Loans Officer assessments for applications in the Credit Officer stage. Board referrals remain with the Board Credit Committee.":role==="board_credit"?"Review only applications formally referred to the Board Credit Committee. Ordinary Credit Officer decisions remain outside this queue.":"Loan records and decision controls are limited by your assigned staff permissions.";
   if($("creditPendingHeading"))$("creditPendingHeading").textContent=role==="credit_officer"?"Applications at Credit Officer stage":role==="board_credit"?"Applications referred to Board Credit":"Applications requiring a credit decision";
-  $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No applications are currently waiting at your decision stage.</div>';
-  $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loan records are available to your role.</div>';
+  var pendingHtml=pend.map(loanCard).join("")||'<div class="card note">No applications are currently waiting.</div>';
+  var portfolioHtml=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loan records.</div>';
+  if($("pend"))$("pend").innerHTML=pendingHtml;
+  if($("rest"))$("rest").innerHTML=portfolioHtml;
+  if($("creditOfficerQueue"))$("creditOfficerQueue").innerHTML=pendingHtml;
+  if($("creditOfficerPortfolio"))$("creditOfficerPortfolio").innerHTML=portfolioHtml;
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
   loadResolutionTrackingData().then(renderResolutionImplementationDesk).catch(function(e){console.warn("Resolution tracking load:",e);});
   renderRoleWorkspace();renderMyEmploymentDesk();if(window.loadMyHRExtras)window.loadMyHRExtras();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();if(window.loadExpandedHR)window.loadExpandedHR();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
@@ -2548,6 +2584,9 @@ function bindSupervisoryActions(){
 bindSupervisoryActions();
 
 document.addEventListener('click',function(e){
+ var creditOpen=e.target.closest('[data-credit-open]');
+ if(creditOpen){var creditId=creditOpen.getAttribute('data-credit-open');var creditHome=document.getElementById('creditOfficerHome');if(creditHome)creditHome.hidden=true;document.querySelectorAll('#creditOfficerDesk [data-credit-module-panel]').forEach(function(p){p.hidden=p.id!==creditId;});var creditPanel=document.getElementById(creditId);if(creditPanel)creditPanel.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(e.target.closest('[data-credit-back]')){document.querySelectorAll('#creditOfficerDesk [data-credit-module-panel]').forEach(function(p){p.hidden=true;});var creditHome=document.getElementById('creditOfficerHome');if(creditHome)creditHome.hidden=false;creditHome&&creditHome.scrollIntoView({behavior:'smooth',block:'start'});return;}
  var open=e.target.closest('[data-hr-module-open]');
  if(open){var id=open.getAttribute('data-hr-module-open'),home=document.getElementById('hrWorkspaceHome');if(home)home.hidden=true;document.querySelectorAll('#hrDesk [data-hr-module-panel]').forEach(function(p){p.hidden=p.id!==id;});var panel=document.getElementById(id);if(panel){if(!panel.querySelector('.hr-module-toolbar')){var bar=document.createElement('div');bar.className='hr-module-toolbar';var back=document.createElement('button');back.type='button';back.className='btn';back.textContent='← Back to HR workspaces';back.setAttribute('data-hr-workspace-back','true');bar.appendChild(back);panel.insertBefore(bar,panel.firstChild);}panel.scrollIntoView({behavior:'smooth',block:'start'});}return;}
  if(e.target.closest('[data-hr-workspace-back]')){document.querySelectorAll('#hrDesk [data-hr-module-panel]').forEach(function(p){p.hidden=true;});var home=document.getElementById('hrWorkspaceHome');if(home)home.hidden=false;home&&home.scrollIntoView({behavior:'smooth',block:'start'});}
