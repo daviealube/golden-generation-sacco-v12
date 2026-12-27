@@ -804,8 +804,11 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
     <div><label for="rR">M-Pesa receipt</label><input id="rR"></div>
     <div><button class="btn" id="rGo">Record</button></div>
   </div></div></div>
-  <h2>Needs a decision</h2><div id="pend"></div>
-  <h2>All other loans</h2><div id="rest"></div>
+  <div data-roles="admin,credit_officer,board_credit,ceo,teller,recovery_officer,accountant,compliance_officer,internal_auditor,board_chair">
+    <div class="section-head"><div><div class="eyebrow">CREDIT CONTROL & PORTFOLIO</div><h2 id="creditQueueHeading">Loan decision queue</h2><p class="note" id="creditQueueIntro">Applications are shown according to your authorised credit role.</p></div></div>
+    <h3 id="creditPendingHeading">Needs a decision</h3><div id="pend"></div>
+    <h3>Loan portfolio records</h3><div id="rest"></div>
+  </div>
 </section>
 <section id="rolehome" class="view">
   <div class="section-head"><div><div class="eyebrow">PERSONAL STAFF DESK</div><h2 style="margin:5px 0 0;font-size:22px" id="roleHomeTitle">Staff workspace</h2><p class="note" id="roleHomeIntro">Your role-specific SACCO work area.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" onclick="document.getElementById('myICTPanel').open=true;document.getElementById('myITTitle').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('myITTitle').focus()">Submit ICT request</button><button class="btn" type="button" onclick="load()">Refresh workspace</button></div></div>
@@ -2204,9 +2207,13 @@ function render(){
   var opts=D.mem.map(function(m){return '<option value="'+m.id+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
   $("lM").innerHTML=opts;
   $("cM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+m.id+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
-  var pend=D.loans.filter(function(l){return l.status==="under_review"||l.status==="board_review"});
-  $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No loans waiting.</div>';
-  $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loans.</div>';
+  var decisionStatuses=role==="credit_officer"?["under_review"]:role==="board_credit"?["board_review"]:["under_review","board_review"];
+  var pend=D.loans.filter(function(l){return decisionStatuses.indexOf(l.status)>-1;});
+  if($("creditQueueHeading"))$("creditQueueHeading").textContent=role==="credit_officer"?"Credit Officer — Decision Control":role==="board_credit"?"Board Credit Committee — Review Queue":"Credit decisions & portfolio";
+  if($("creditQueueIntro"))$("creditQueueIntro").textContent=role==="credit_officer"?"Review Loans Officer assessments for applications in the Credit Officer stage. Board referrals remain with the Board Credit Committee.":role==="board_credit"?"Review only applications formally referred to the Board Credit Committee. Ordinary Credit Officer decisions remain outside this queue.":"Loan records and decision controls are limited by your assigned staff permissions.";
+  if($("creditPendingHeading"))$("creditPendingHeading").textContent=role==="credit_officer"?"Applications at Credit Officer stage":role==="board_credit"?"Applications referred to Board Credit":"Applications requiring a credit decision";
+  $("pend").innerHTML=pend.map(loanCard).join("")||'<div class="card note">No applications are currently waiting at your decision stage.</div>';
+  $("rest").innerHTML=D.loans.filter(function(l){return pend.indexOf(l)<0}).map(loanCard).join("")||'<div class="card note">No other loan records are available to your role.</div>';
   $("rL").innerHTML=D.loans.filter(function(l){return l.status==="disbursed"}).map(function(l){return '<option value="'+l.id+'">'+esc(l.members&&l.members.full_name)+', '+esc(l.loan_products&&l.loan_products.name)+' (owes '+kes(l.outstanding)+')</option>'}).join("");
   loadResolutionTrackingData().then(renderResolutionImplementationDesk).catch(function(e){console.warn("Resolution tracking load:",e);});
   renderRoleWorkspace();renderMyEmploymentDesk();if(window.loadMyHRExtras)window.loadMyHRExtras();renderMemberServices();renderRecoveryDesk();renderComplianceDesk();renderInternalAuditDesk();renderICTDesk();renderHRDesk();if(window.loadExpandedHR)window.loadExpandedHR();renderProcurementDesk();renderGovernanceDesk();renderSupervisoryDesk();
@@ -2777,11 +2784,14 @@ function renderRoleWorkspace(){
     actions=[["Open member records","Search members and assist with member registration","mem"],["Record contributions","Post verified deposits and share capital","con"],["Record loan repayments","Record repayments against disbursed loans","loa"]];
   }else if(role==="credit_officer"){
     title="Credit Officer workspace";intro="Loan assessment, member eligibility checks, guarantor review and credit follow-up.";
-    stats=[["Applications needing review",pending.length],["Approved for disbursement",approved.length],["Loans outstanding",D.loans.filter(function(l){return l.status==="disbursed";}).length],["Active members",active]];
+    var creditStage=D.loans.filter(function(l){return l.status==="under_review";});
+    var creditAwaitingAssessment=creditStage.filter(function(l){var a=loanAssessmentById(l.id);return !a||a.assessment_status!=="submitted";}).length;
+    stats=[["Applications at decision stage",creditStage.length],["Awaiting Loans Officer handover",creditAwaitingAssessment],["Approved for disbursement",approved.length],["Disbursed loans",D.loans.filter(function(l){return l.status==="disbursed";}).length]];
     actions=[["Review loan applications","Assess applications and record credit decisions","loa"],["Member and guarantor lookup","Review member balances and loan history","tools"],["Overdue loan monitoring","Check loans approaching or past their term","tools"]];
   }else if(role==="board_credit"){
     title="Board Credit Committee workspace";intro="Independent review of credit recommendations and board-level loan decisions.";
-    stats=[["Loans awaiting board review",board.length],["Approved / rejected decisions",D.loans.filter(function(l){return ["approved","rejected"].includes(l.status)}).length],["Disbursed portfolio",D.loans.filter(function(l){return l.status==="disbursed"}).length],["Members in credit portfolio",active]];
+    var boardAwaitingAssessment=board.filter(function(l){var a=loanAssessmentById(l.id);return !a||a.assessment_status!=="submitted";}).length;
+    stats=[["Applications referred to Board",board.length],["Awaiting Loans Officer assessment",boardAwaitingAssessment],["Approved / rejected decisions",D.loans.filter(function(l){return ["approved","rejected"].includes(l.status)}).length],["Disbursed portfolio",D.loans.filter(function(l){return l.status==="disbursed"}).length]];
     actions=[["Open board review queue","Review applications referred to the committee","loa"],["Review supporting member and guarantor details","Check only records attached to matters referred to the Committee","loa"],["View referred loan decisions","Review decisions within the Committee remit","loa"]];
   }else if(role==="loans_officer"){
     title="Loans Officer workspace";intro="Loan origination, documentation checks, appraisal progress and disbursement follow-up.";
