@@ -46,6 +46,17 @@ HR_WORKSPACE_DATASETS = {
     "hrTravelRequests": ("hr_travel_requests", "*", "created_at.desc", 500),
     "hrRecognitionAwards": ("hr_recognition_awards", "*", "award_date.desc", 500),
     "hrEmployeeDocumentIndex": ("hr_employee_document_index", "*", "created_at.desc", 1000),
+    "hrJobRequisitions": ("hr_job_requisitions", "*", "created_at.desc", 300),
+    "hrCandidates": ("hr_candidates", "*", "created_at.desc", 500),
+    "hrOnboardingTasks": ("hr_onboarding_tasks", "*", "due_date.asc.nullslast", 500),
+    "hrTrainingCourses": ("hr_training_courses", "*", "start_date.desc", 300),
+    "hrTrainingRecords": ("hr_training_records", "*", "created_at.desc", 500),
+    "hrEmploymentActions": ("hr_employment_actions", "*", "created_at.desc", 300),
+    "hrEmployeeClaims": ("hr_employee_claims", "*", "created_at.desc", 300),
+    "hrGrievanceCases": ("hr_grievance_cases", "*", "created_at.desc", 300),
+    "hrExitCases": ("hr_exit_cases", "*", "created_at.desc", 300),
+    "hrPolicyDocuments": ("hr_policy_documents", "*", "created_at.desc", 300),
+    "hrPolicyAcknowledgements": ("hr_policy_acknowledgements", "*", "created_at.desc", 500),
 }
 HR_TABLES = {"hr_employee_records", "hr_leave_requests", "hr_attendance_records",
              "hr_performance_reviews", "hr_service_requests", "hr_payroll_periods"}
