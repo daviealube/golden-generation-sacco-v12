@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from uuid import UUID
 
 from django.conf import settings
 from rest_framework.exceptions import APIException, PermissionDenied
@@ -176,3 +177,129 @@ class CreditWorkspaceView(APIView):
             "datasets": datasets,
             "metrics": _credit_metrics(datasets),
         })
+
+
+RPC_ACTIONS = {
+    "loan_limit": {"roles": {"admin", "ceo", "loans_officer", "credit_officer", "board_credit"}, "required": {"p_member", "p_product"}, "optional": {"p_asset"}},
+    "create_staff_loan_application": {"roles": {"loans_officer"}, "required": {"p_member", "p_product", "p_principal", "p_months", "p_purpose"}, "optional": {"p_asset"}},
+    "save_loan_assessment": {"roles": {"loans_officer"}, "required": {"p_loan", "p_recommendation", "p_notes", "p_checks", "p_submit"}, "optional": set()},
+    "verify_loan_document": {"roles": {"loans_officer"}, "required": {"p_document", "p_status"}, "optional": {"p_note"}},
+    "decide_loan": {"roles": {"credit_officer", "board_credit"}, "required": {"p_loan", "p_approve"}, "optional": {"p_note"}},
+    "disburse_loan": {"roles": {"admin", "teller"}, "required": {"p_loan"}, "optional": set()},
+}
+
+
+def _validate_rpc_payload(action, payload):
+    from rest_framework.exceptions import ValidationError
+
+    if not isinstance(payload, dict):
+        raise ValidationError("A JSON object is required.")
+    spec = RPC_ACTIONS[action]
+    supplied = set(payload)
+    unknown = supplied - spec["required"] - spec["optional"]
+    missing = spec["required"] - supplied
+    if unknown:
+        raise ValidationError("Unsupported action fields: " + ", ".join(sorted(unknown)))
+    if missing:
+        raise ValidationError("Missing required action fields: " + ", ".join(sorted(missing)))
+    for key in ("p_loan", "p_document", "p_member"):
+        if key in payload:
+            try:
+                UUID(str(payload[key]))
+            except (TypeError, ValueError, AttributeError) as exc:
+                raise ValidationError(key + " must be a valid record ID.") from exc
+    if "p_product" in payload and (not isinstance(payload["p_product"], str) or not payload["p_product"].strip()):
+        raise ValidationError("Choose a valid loan product.")
+    if "p_principal" in payload:
+        try:
+            amount = Decimal(str(payload["p_principal"]))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValidationError("Loan principal must be a valid amount.") from exc
+        if not amount.is_finite() or amount <= 0:
+            raise ValidationError("Loan principal must be greater than zero.")
+    if "p_asset" in payload:
+        try:
+            asset = Decimal(str(payload["p_asset"] or 0))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValidationError("Asset value must be a valid amount.") from exc
+        if not asset.is_finite() or asset < 0:
+            raise ValidationError("Asset value cannot be negative.")
+    if "p_months" in payload and (isinstance(payload["p_months"], bool) or not isinstance(payload["p_months"], int) or payload["p_months"] < 1):
+        raise ValidationError("Loan term must be a positive whole number of months.")
+    if "p_purpose" in payload and (not isinstance(payload["p_purpose"], str) or len(payload["p_purpose"].strip()) < 10):
+        raise ValidationError("Enter a loan purpose of at least 10 characters.")
+    if "p_recommendation" in payload and payload["p_recommendation"] not in {"recommend", "decline", "refer_board"}:
+        raise ValidationError("Choose a valid assessment recommendation.")
+    if "p_notes" in payload and not isinstance(payload["p_notes"], str):
+        raise ValidationError("Assessment notes must be text.")
+    if "p_checks" in payload:
+        checks = payload["p_checks"]
+        expected = {"identity", "income", "savings", "purpose", "guarantors", "affordability"}
+        if not isinstance(checks, dict) or set(checks) != expected or any(not isinstance(v, bool) for v in checks.values()):
+            raise ValidationError("All six assessment checks must be supplied as true or false values.")
+    if "p_submit" in payload and not isinstance(payload["p_submit"], bool):
+        raise ValidationError("Assessment submission flag must be true or false.")
+    if "p_status" in payload and payload["p_status"] not in {"verified", "rejected"}:
+        raise ValidationError("Document status must be verified or rejected.")
+    if "p_approve" in payload and not isinstance(payload["p_approve"], bool):
+        raise ValidationError("Loan decision must be true or false.")
+    if "p_note" in payload and payload["p_note"] is not None and not isinstance(payload["p_note"], str):
+        raise ValidationError("Decision note must be text.")
+    if action == "loan_limit":
+        payload.setdefault("p_asset", 0)
+    if action in {"decide_loan", "verify_loan_document"}:
+        payload.setdefault("p_note", None)
+    return payload
+
+
+def _call_rpc(access_token, function_name, payload):
+    if function_name not in RPC_ACTIONS:
+        raise ValueError("This Credit action is not available.")
+    req = Request(
+        settings.SUPABASE_URL + "/rest/v1/rpc/" + function_name,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "apikey": settings.SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + access_token,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=12) as response:
+            raw = response.read().decode("utf-8")
+            return json.loads(raw) if raw else None
+    except HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(raw)
+            message = detail.get("message") or detail.get("details") or "Credit action was rejected."
+        except (ValueError, AttributeError):
+            message = "Credit action was rejected."
+        if exc.code in (401, 403):
+            raise PermissionDenied(message) from exc
+        from rest_framework.exceptions import APIException
+        error = APIException(message)
+        error.status_code = 400 if 400 <= exc.code < 500 else 502
+        raise error from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise CreditDataUnavailable() from exc
+
+
+class CreditActionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, action):
+        from .views import resolve_staff_profile
+
+        spec = RPC_ACTIONS.get(action)
+        if not spec:
+            from rest_framework.exceptions import NotFound
+            raise NotFound("Unknown Credit action.")
+        profile = resolve_staff_profile(request.user.id, request.auth)
+        if profile["role"] not in spec["roles"]:
+            raise PermissionDenied("Your staff role is not authorised to perform this Credit action.")
+        payload = _validate_rpc_payload(action, request.data.copy())
+        result = _call_rpc(request.auth, action, payload)
+        return Response({"ok": True, "action": action, "result": result})
