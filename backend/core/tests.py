@@ -282,3 +282,19 @@ class ApiFoundationTests(SimpleTestCase):
             )
         self.assertEqual(response.status_code, 400)
         call_rpc.assert_not_called()
+
+    def test_credit_document_upload_is_denied_to_credit_decision_officers(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        user_id = "00000000-0000-0000-0000-000000000026"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-credit-token")
+        file = SimpleUploadedFile("identity.pdf", b"%PDF-test", content_type="application/pdf")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \\
+             patch("core.credit._storage_call") as storage_call:
+            response = self.client.post(
+                "/api/v1/credit/documents/upload/",
+                {"loan_id": "00000000-0000-0000-0000-000000000099", "document_type": "national_id", "file": file},
+                format="multipart",
+            )
+        self.assertEqual(response.status_code, 403)
+        storage_call.assert_not_called()
