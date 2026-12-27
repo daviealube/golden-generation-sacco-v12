@@ -1965,6 +1965,13 @@ async function api(path,opt){
   return j;
 }
 var rpc=function(fn,args){return api("rpc/"+fn,{method:"POST",body:args||{}})};
+async function creditAction(fn,args){
+ if(Date.now()>S.exp-60000){try{setS(await auth("token?grant_type=refresh_token",{refresh_token:S.r}));}catch(e){logout();throw new Error("Session expired. Sign in again.");}}
+ var response=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/actions/"+encodeURIComponent(fn)+"/",{method:"POST",headers:{Authorization:"Bearer "+S.a,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(args||{})});
+ var payload=await response.json().catch(function(){return {};});
+ if(!response.ok)throw new Error(payload.detail||payload.message||"Credit action failed.");
+ return payload.result;
+}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},4500)}
 async function act(btn,fn,ok){
   if(btn)btn.disabled=true;
@@ -2945,7 +2952,7 @@ async function checkLoansOfficerLimit(){
  var member=$("loNewMember").value,product=$("loNewProduct").value,asset=Number($("loNewAsset").value)||0;
  if(!member||!product){toast("Choose a member and loan product first.");return;}
  var btn=$("loCheckLimit");btn.disabled=true;$("loLimitResult").textContent="Checking member eligibility…";
- try{var limit=await rpc("loan_limit",{p_member:member,p_product:product,p_asset:asset});$("loLimitResult").textContent="Current eligible limit: "+kes(limit)+". Final eligibility is rechecked when the application is created.";}
+ try{var limit=await creditAction("loan_limit",{p_member:member,p_product:product,p_asset:asset});$("loLimitResult").textContent="Current eligible limit: "+kes(limit)+". Final eligibility is rechecked when the application is created.";}
  catch(e){$("loLimitResult").textContent=e.message;toast(e.message);}finally{btn.disabled=false;}
 }
 async function createLoansOfficerApplication(){
@@ -2953,7 +2960,7 @@ async function createLoansOfficerApplication(){
  if(!member||!product||!amount||!months||!purpose){toast("Complete member, product, amount, term and loan purpose.");return;}
  var btn=$("loCreateApplication");btn.disabled=true;
  try{
-  await rpc("create_staff_loan_application",{p_member:member,p_product:product,p_principal:amount,p_months:months,p_asset:asset,p_purpose:purpose});
+  await creditAction("create_staff_loan_application",{p_member:member,p_product:product,p_principal:amount,p_months:months,p_asset:asset,p_purpose:purpose});
   toast("Loan application created. It is now in the appropriate guarantor or credit queue.");
   $("loNewAmount").value=$("loNewMonths").value=$("loNewAsset").value=$("loNewPurpose").value="";
   $("loLimitResult").textContent="Application created. Select another member to continue.";
@@ -3011,7 +3018,7 @@ async function openLoanDocument(id){
 async function verifyLoanDocument(id,status){
  var note=prompt(status==="verified"?"Optional verification note:":"Reason for rejecting this document:");
  if(status==="rejected"&&!String(note||"").trim()){toast("Enter a reason before rejecting a document.");return;}
- try{await rpc("verify_loan_document",{p_document:id,p_status:status,p_note:note||null});toast(status==="verified"?"Document marked verified.":"Document rejected.");await load();if(LO_CURRENT_LOAN)renderLoanDocuments(LO_CURRENT_LOAN);}catch(e){toast(e.message);}
+ try{await creditAction("verify_loan_document",{p_document:id,p_status:status,p_note:note||null});toast(status==="verified"?"Document marked verified.":"Document rejected.");await load();if(LO_CURRENT_LOAN)renderLoanDocuments(LO_CURRENT_LOAN);}catch(e){toast(e.message);}
 }
 $("loDocUpload").addEventListener("click",uploadLoanDocument);
 document.addEventListener("click",function(e){
@@ -3026,7 +3033,7 @@ async function saveLoanAssessment(submit){
  var btn=submit?$("loSubmit"):$("loSaveDraft");btn.disabled=true;
  var checks={identity:$("loIdentity").checked,income:$("loIncome").checked,savings:$("loSavings").checked,purpose:$("loPurpose").checked,guarantors:$("loGuarantors").checked,affordability:$("loAffordability").checked};
  try{
-  await rpc("save_loan_assessment",{p_loan:LO_CURRENT_LOAN,p_recommendation:$("loRecommendation").value,p_notes:$("loNotes").value,p_checks:checks,p_submit:submit});
+  await creditAction("save_loan_assessment",{p_loan:LO_CURRENT_LOAN,p_recommendation:$("loRecommendation").value,p_notes:$("loNotes").value,p_checks:checks,p_submit:submit});
   toast(submit?"Assessment submitted to the Credit team.":"Assessment draft saved.");
   $("loAssessmentEditor").style.display="none";LO_CURRENT_LOAN=null;await load();
  }catch(e){toast(e.message);}finally{btn.disabled=false;}
@@ -3539,9 +3546,9 @@ document.addEventListener("click",function(e){
   if(b.dataset.recStatus)act(b,function(){return api("recovery_cases?id=eq."+encodeURIComponent(b.dataset.recId),{method:"PATCH",body:{status:b.dataset.recStatus,updated_at:new Date().toISOString(),closed_at:b.dataset.recStatus==="resolved"?new Date().toISOString():null}}).then(load)},"Recovery case updated.");
   if(b.dataset.fee)act(b,function(){return rpc("confirm_registration",{p_member:b.dataset.fee})},"Member is now active.");
   if(b.dataset.rej&&confirm("Remove this application and its login? The person can apply again."))act(b,function(){return rpc("reject_application",{p_member:b.dataset.rej})},"Application removed.");
-  if(b.dataset.ap)act(b,function(){return rpc("decide_loan",{p_loan:b.dataset.ap,p_approve:true})},"Loan approved.");
-  if(b.dataset.rj)act(b,function(){return rpc("decide_loan",{p_loan:b.dataset.rj,p_approve:false})},"Loan rejected.");
-  if(b.dataset.ds)act(b,function(){return rpc("disburse_loan",{p_loan:b.dataset.ds})},"Loan marked as disbursed.");
+  if(b.dataset.ap)act(b,function(){return creditAction("decide_loan",{p_loan:b.dataset.ap,p_approve:true})},"Loan approved.");
+  if(b.dataset.rj)act(b,function(){return creditAction("decide_loan",{p_loan:b.dataset.rj,p_approve:false})},"Loan rejected.");
+  if(b.dataset.ds)act(b,function(){return creditAction("disburse_loan",{p_loan:b.dataset.ds})},"Loan marked as disbursed.");
 });
 $("recRefresh").addEventListener("click",load);
 $("recOpen").addEventListener("click",function(){var loan=$("recLoan").value,note=$("recNote").value.trim(),next=$("recNext").value;if(!loan){toast("Choose a disbursed loan.");return}act($("recOpen"),function(){return api("recovery_cases",{method:"POST",body:{loan_id:loan,assigned_to:S.uid,opened_by:S.uid,status:"open",risk_level:$("recRisk").value,next_follow_up:next||null,case_notes:note||null}}).then(function(){$("recNote").value="";load()})},"Recovery case opened and assigned.");});
