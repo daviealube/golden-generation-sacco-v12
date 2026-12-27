@@ -103,8 +103,7 @@ class ApiFoundationTests(SimpleTestCase):
             self.assertEqual(params.get("select"), "*" if table != "staff" else "user_id,staff_no,full_name,role,department,employment_status,hired_at")
             return ([{"source_table": table}], 1)
 
-        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
-             patch("core.hr._table_get", side_effect=fake_table_get) as table_get:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), patch("core.hr._table_get", side_effect=fake_table_get) as table_get:
             response = self.client.get("/api/v1/hr/workspace/")
 
         self.assertEqual(response.status_code, 200)
@@ -125,8 +124,7 @@ class ApiFoundationTests(SimpleTestCase):
         user_id = "00000000-0000-0000-0000-000000000014"
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-user-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
-             patch("core.hr._table_get") as table_get:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), patch("core.hr._table_get") as table_get:
             response = self.client.get("/api/v1/hr/workspace/")
         self.assertEqual(response.status_code, 403)
         table_get.assert_not_called()
@@ -142,9 +140,7 @@ class ApiFoundationTests(SimpleTestCase):
     def test_hr_dashboard_uses_only_the_callers_rls_protected_supabase_token(self):
         user = SimpleNamespace(id="00000000-0000-0000-0000-000000000011", pk="00000000-0000-0000-0000-000000000011", is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-hr-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
-             patch("core.hr._count", side_effect=[19, 19, 2, 7, 1]), \
-             patch("core.hr._table_get", side_effect=[
+        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), patch("core.hr._count", side_effect=[19, 19, 2, 7, 1]), patch("core.hr._table_get", side_effect=[
                  ([{"id": "leave-1"}], 1),
                  ([{"id": "request-1"}], 1),
                  ([{"id": "period-1"}], 1),
@@ -159,8 +155,7 @@ class ApiFoundationTests(SimpleTestCase):
         user_id = "00000000-0000-0000-0000-000000000012"
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-user-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
-             patch("core.hr._table_get", side_effect=[
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), patch("core.hr._table_get", side_effect=[
                  ([{"user_id": user_id}], 1),
                  ([], 0),
                  ([], 0),
@@ -191,8 +186,7 @@ class ApiFoundationTests(SimpleTestCase):
             })
             return []
 
-        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
-             patch("core.credit._table_get", side_effect=fake_table_get) as table_get:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), patch("core.credit._table_get", side_effect=fake_table_get) as table_get:
             response = self.client.get("/api/v1/credit/workspace/")
 
         self.assertEqual(response.status_code, 200)
@@ -207,8 +201,7 @@ class ApiFoundationTests(SimpleTestCase):
         user_id = "00000000-0000-0000-0000-000000000022"
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-teller-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
-             patch("core.credit._table_get") as table_get:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), patch("core.credit._table_get") as table_get:
             response = self.client.get("/api/v1/credit/workspace/")
         self.assertEqual(response.status_code, 403)
         table_get.assert_not_called()
@@ -242,8 +235,7 @@ class ApiFoundationTests(SimpleTestCase):
         user_id = "00000000-0000-0000-0000-000000000023"
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-credit-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \\
-             patch("core.credit._call_rpc", return_value=None) as call_rpc:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), patch("core.credit._call_rpc", return_value=None) as call_rpc:
             response = self.client.post(
                 "/api/v1/credit/actions/decide_loan/",
                 {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True},
@@ -259,8 +251,7 @@ class ApiFoundationTests(SimpleTestCase):
         user_id = "00000000-0000-0000-0000-000000000024"
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-loans-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "loans_officer"}), \\
-             patch("core.credit._call_rpc") as call_rpc:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "loans_officer"}), patch("core.credit._call_rpc") as call_rpc:
             response = self.client.post(
                 "/api/v1/credit/actions/decide_loan/",
                 {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True},
@@ -273,8 +264,7 @@ class ApiFoundationTests(SimpleTestCase):
         user_id = "00000000-0000-0000-0000-000000000025"
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-credit-token")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \\
-             patch("core.credit._call_rpc") as call_rpc:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), patch("core.credit._call_rpc") as call_rpc:
             response = self.client.post(
                 "/api/v1/credit/actions/decide_loan/",
                 {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True, "is_admin": True},
@@ -289,8 +279,7 @@ class ApiFoundationTests(SimpleTestCase):
         user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-credit-token")
         file = SimpleUploadedFile("identity.pdf", b"%PDF-test", content_type="application/pdf")
-        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \\
-             patch("core.credit._storage_call") as storage_call:
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), patch("core.credit._storage_call") as storage_call:
             response = self.client.post(
                 "/api/v1/credit/documents/upload/",
                 {"loan_id": "00000000-0000-0000-0000-000000000099", "document_type": "national_id", "file": file},
