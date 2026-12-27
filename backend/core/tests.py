@@ -94,7 +94,7 @@ class ApiFoundationTests(SimpleTestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_hr_dashboard_is_restricted_to_hr_administrators(self):
-        user = SimpleNamespace(id="00000000-0000-0000-0000-000000000010", is_authenticated=True)
+        user = SimpleNamespace(id="00000000-0000-0000-0000-000000000010", pk="00000000-0000-0000-0000-000000000010", is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-user-token")
         with patch("core.views.resolve_staff_profile", return_value={"role": "teller"}), patch("core.hr._count") as count:
             response = self.client.get("/api/v1/hr/dashboard/")
@@ -102,7 +102,7 @@ class ApiFoundationTests(SimpleTestCase):
         count.assert_not_called()
 
     def test_hr_dashboard_uses_only_the_callers_rls_protected_supabase_token(self):
-        user = SimpleNamespace(id="00000000-0000-0000-0000-000000000011", is_authenticated=True)
+        user = SimpleNamespace(id="00000000-0000-0000-0000-000000000011", pk="00000000-0000-0000-0000-000000000011", is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-hr-token")
         with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
              patch("core.hr._count", side_effect=[19, 19, 2, 7, 1]), \
@@ -119,7 +119,7 @@ class ApiFoundationTests(SimpleTestCase):
 
     def test_my_hr_records_are_filtered_to_the_signed_in_staff_user(self):
         user_id = "00000000-0000-0000-0000-000000000012"
-        user = SimpleNamespace(id=user_id, is_authenticated=True)
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-user-token")
         with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
              patch("core.hr._table_get", side_effect=[
