@@ -93,6 +93,36 @@ class ApiFoundationTests(SimpleTestCase):
         response = self.client.get("/api/v1/session/")
         self.assertEqual(response.status_code, 403)
 
+    def test_hr_workspace_returns_existing_datasets_only_for_hr_administrators(self):
+        user_id = "00000000-0000-0000-0000-000000000013"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-hr-token")
+
+        def fake_table_get(token, table, params):
+            self.assertEqual(token, "verified-hr-token")
+            self.assertEqual(params.get("select"), "*" if table != "staff" else "user_id,staff_no,full_name,role,department,employment_status,hired_at")
+            return ([{"source_table": table}], 1)
+
+        with patch("core.views.resolve_staff_profile", return_value={"role": "hr_admin"}), \
+             patch("core.hr._table_get", side_effect=fake_table_get) as table_get:
+            response = self.client.get("/api/v1/hr/workspace/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(response.json()["dataset_count"], 25)
+        self.assertIn("hrPayrollEntries", response.json()["datasets"])
+        self.assertIn("hrEmployeeDocumentIndex", response.json()["datasets"])
+        self.assertEqual(table_get.call_count, response.json()["dataset_count"])
+
+    def test_hr_workspace_is_denied_to_non_hr_staff(self):
+        user_id = "00000000-0000-0000-0000-000000000014"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-user-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
+             patch("core.hr._table_get") as table_get:
+            response = self.client.get("/api/v1/hr/workspace/")
+        self.assertEqual(response.status_code, 403)
+        table_get.assert_not_called()
+
     def test_hr_dashboard_is_restricted_to_hr_administrators(self):
         user = SimpleNamespace(id="00000000-0000-0000-0000-000000000010", pk="00000000-0000-0000-0000-000000000010", is_authenticated=True)
         self.client.force_authenticate(user=user, token="verified-user-token")
