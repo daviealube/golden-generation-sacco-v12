@@ -9,6 +9,11 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 - `GET /api/v1/hr/workspace/` — reads the existing HR administration datasets in parallel for active `admin` and `hr_admin` staff. It returns the existing employee, leave, attendance, performance, recruitment/onboarding-related, payroll, scheduling, benefits, safety, talent, compliance, service-request, asset, travel and audit data sets under their existing names.\n- `GET /api/v1/hr/dashboard/` — HR administration summary. Restricted to active `admin` and `hr_admin` staff roles. Reads staff totals, HR employee profiles, pending leave, daily attendance, open HR service requests, recent leave/service requests and recent payroll periods.
 - `GET /api/v1/hr/me/` — returns only the signed-in staff member's own HR profile, leave requests, attendance and published performance reviews.
 
+## Credit data and access model
+
+
+- `GET /api/v1/credit/workspace/` — role-scoped, read-only Credit workspace data for authorised staff. It serves the existing member, balance, loan, guarantor, ledger, loan-product, assessment, document and repayment-schedule datasets, plus exact-decimal portfolio metrics. All PostgREST reads use the caller's verified Supabase JWT and remain subject to existing Supabase RLS. It does not write, approve or disburse loans.
+
 ## HR data and access model
 
 - All HR reads are sent to the existing Supabase PostgREST API using the caller's verified access token and public anon/publishable key.
