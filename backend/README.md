@@ -12,7 +12,10 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 ## Credit data and access model
 
 
-- `GET /api/v1/credit/workspace/` — role-scoped, read-only Credit workspace data for authorised staff. It serves the existing member, balance, loan, guarantor, ledger, loan-product, assessment, document and repayment-schedule datasets, plus exact-decimal portfolio metrics. All PostgREST reads use the caller's verified Supabase JWT and remain subject to existing Supabase RLS. It does not write, approve or disburse loans.
+- `GET /api/v1/credit/workspace/` — role-scoped Credit workspace datasets (members, balances, loans, guarantors, ledger, products, assessments, documents and repayment schedules) plus exact-decimal portfolio metrics. Reads use the caller's verified Supabase JWT and remain subject to existing Supabase RLS.
+- `POST /api/v1/credit/actions/<action>/` — allowlisted, role-checked staff actions for loan limits, Loans Officer application creation and assessment, document verification, Credit Officer / Board Credit decisions, and teller / administrator disbursement. Python validates the request and forwards it to the existing PostgreSQL RPC using the caller's JWT; the database procedure remains responsible for its transaction, workflow rules and audit events.
+- `POST /api/v1/credit/documents/upload/` — Loans Officer-only document upload through Python. Python stores the file in the existing `loan-documents` bucket and creates the existing metadata row using the caller's JWT; it removes the uploaded object if metadata creation fails.
+- `GET /api/v1/credit/documents/<uuid>/signed-url/` — checks the caller's role and RLS-visible document row before requesting a short-lived signed URL from Supabase Storage.
 
 ## HR data and access model
 
