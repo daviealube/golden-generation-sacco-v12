@@ -29,6 +29,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# Django uses a local SQLite database only for its framework internals and tests.
+# SACCO business data remains in the existing Supabase PostgreSQL project.
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.getenv("DJANGO_DB_NAME", ":memory:")}}
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Nairobi"
 USE_I18N = True
