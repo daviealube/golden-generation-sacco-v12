@@ -6,7 +6,7 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 
 - `GET /api/v1/health/` — public service health check.
 - `GET /api/v1/session/` — verifies the existing Supabase Bearer token and resolves the caller's staff identity under the existing staff-table RLS policy.
-- `GET /api/v1/hr/dashboard/` — HR administration summary. Restricted to active `admin` and `hr_admin` staff roles. Reads staff totals, HR employee profiles, pending leave, daily attendance, open HR service requests, recent leave/service requests and recent payroll periods.
+- `GET /api/v1/hr/workspace/` — reads the existing HR administration datasets in parallel for active `admin` and `hr_admin` staff. It returns the existing employee, leave, attendance, performance, recruitment/onboarding-related, payroll, scheduling, benefits, safety, talent, compliance, service-request, asset, travel and audit data sets under their existing names.\n- `GET /api/v1/hr/dashboard/` — HR administration summary. Restricted to active `admin` and `hr_admin` staff roles. Reads staff totals, HR employee profiles, pending leave, daily attendance, open HR service requests, recent leave/service requests and recent payroll periods.
 - `GET /api/v1/hr/me/` — returns only the signed-in staff member's own HR profile, leave requests, attendance and published performance reviews.
 
 ## HR data and access model
@@ -15,7 +15,7 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 - Supabase RLS remains the row-level authority. The Python service does not use a service-role key and does not bypass RLS.
 - The HR dashboard has an additional server-side role gate for active `admin` and `hr_admin` roles.
 - The personal HR endpoint adds the authenticated user's ID as a query filter and returns only self-service records.
-- These first HR endpoints are read-only. They do not create, update, approve, delete or pay anything.
+- All Python HR endpoints in this phase are read-only. They do not create, update, approve, delete or pay anything.
 - Payroll values are shown only to the HR dashboard roles permitted by the existing database policies. Individual payslips remain governed by the existing payroll RLS policies.
 - The HR data model already exists in Supabase; this phase does not create duplicate HR tables or alter database policies.
 
@@ -38,4 +38,4 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 
 ## Next integration milestone
 
-Connect the existing HR workspace to these read-only endpoints in shadow mode first. After the HR dashboard and self-service data are verified against real staff accounts, implement write workflows one at a time, checking the existing RLS policies and approval controls before enabling each operation.
+Connect the existing HR workspace to `/api/v1/hr/workspace/` and `/api/v1/hr/dashboard/` in shadow mode first. After the HR dashboard and self-service data are verified against real staff accounts, implement write workflows one at a time, checking the existing RLS policies and approval controls before enabling each operation.
