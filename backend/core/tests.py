@@ -30,24 +30,64 @@ class ApiFoundationTests(SimpleTestCase):
         self.assertEqual(response.status_code, 401)
 
     @patch("core.authentication.urlopen")
-    def test_session_validates_token_with_supabase_and_returns_no_token(self, mock_open):
+    @patch("core.views.urlopen")
+    def test_session_resolves_role_from_the_callers_rls_protected_staff_row(self, staff_open, auth_open):
         class FakeResponse:
+            def __init__(self, payload):
+                self.payload = payload
             def __enter__(self):
                 return self
             def __exit__(self, *args):
                 return False
             def read(self):
-                return json.dumps({
-                    "id": "00000000-0000-0000-0000-000000000001",
-                    "email": "staff@example.invalid",
-                    "aud": "authenticated",
-                    "app_metadata": {"provider": "email"},
-                }).encode()
+                return json.dumps(self.payload).encode()
 
-        mock_open.return_value = FakeResponse()
+        user_id = "00000000-0000-0000-0000-000000000001"
+        auth_open.return_value = FakeResponse({
+            "id": user_id,
+            "email": "staff@example.invalid",
+            "aud": "authenticated",
+            "app_metadata": {"provider": "email"},
+        })
+        staff_open.return_value = FakeResponse([{
+            "user_id": user_id,
+            "staff_no": "GGS-TST001",
+            "full_name": "Test Staff",
+            "role": "credit_officer",
+            "department": "Credit",
+            "employment_status": "active",
+        }])
         self.client.credentials(HTTP_AUTHORIZATION="Bearer valid-test-token")
         response = self.client.get("/api/v1/session/")
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["authenticated"])
+        self.assertEqual(response.json()["staff"]["role"], "credit_officer")
+        self.assertEqual(response.json()["staff"]["department"], "Credit")
         self.assertNotIn("access_token", response.json())
         self.assertNotIn("refresh_token", response.json())
+
+    @patch("core.authentication.urlopen")
+    @patch("core.views.urlopen")
+    def test_inactive_staff_account_is_denied(self, staff_open, auth_open):
+        class FakeResponse:
+            def __init__(self, payload):
+                self.payload = payload
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return json.dumps(self.payload).encode()
+
+        user_id = "00000000-0000-0000-0000-000000000001"
+        auth_open.return_value = FakeResponse({"id": user_id, "aud": "authenticated"})
+        staff_open.return_value = FakeResponse([{
+            "user_id": user_id,
+            "staff_no": "GGS-TST001",
+            "full_name": "Test Staff",
+            "role": "credit_officer",
+            "department": "Credit",
+            "employment_status": "suspended",
+        }])
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer valid-test-token")
+        response = self.client.get("/api/v1/session/")
+        self.assertEqual(response.status_code, 403)
