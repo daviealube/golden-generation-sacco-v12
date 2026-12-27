@@ -3876,6 +3876,18 @@ document.addEventListener("click",async function(e){
   button.disabled=false;
 });
 
+async function verifyPythonStaffSession(){
+  // Shadow verification only: the existing Supabase staff login and RLS remain authoritative.
+  // This confirms that the Python API resolves the same signed-in staff identity and role.
+  var response=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/session/",{
+    method:"GET",
+    headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}
+  });
+  var payload=await response.json().catch(function(){return {};});
+  if(!response.ok)throw new Error(payload.detail||"Python session verification returned HTTP "+response.status);
+  return payload;
+}
+
 async function start(){
   // Staff accounts retain the existing staff portal and permissions.
   var s=[],staffLookupError=null;
@@ -3887,6 +3899,16 @@ async function start(){
     
     document.body.classList.remove("member-on");
     role=String(s[0].role||"").trim().toLowerCase();
+    try{
+      var pythonSession=await verifyPythonStaffSession();
+      if(String(pythonSession.user_id)!==String(S.uid)||String(pythonSession.staff&&pythonSession.staff.role||"")!==role){
+        console.error("Python staff identity mismatch; existing Supabase session remains unchanged.");
+      }else{
+        console.info("Python staff session verified for",pythonSession.staff.staff_no);
+      }
+    }catch(pythonCheckError){
+      console.warn("Python shadow session check unavailable; continuing with existing Supabase staff access.",pythonCheckError);
+    }
     document.body.setAttribute("data-staff-role",role);
     if(!Object.prototype.hasOwnProperty.call(ROLE_WORKSPACE_ROUTES,role)){
       logout();
