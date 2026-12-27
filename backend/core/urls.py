@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import HealthView, SessionView
 from .hr import HRDashboardView, HRMyRecordsView, HRWorkspaceView
+from .credit import CreditWorkspaceView
 
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
@@ -8,4 +9,5 @@ urlpatterns = [
     path("hr/dashboard/", HRDashboardView.as_view(), name="hr-dashboard"),
     path("hr/workspace/", HRWorkspaceView.as_view(), name="hr-workspace"),
     path("hr/me/", HRMyRecordsView.as_view(), name="hr-my-records"),
+    path("credit/workspace/", CreditWorkspaceView.as_view(), name="credit-workspace"),
 ]
