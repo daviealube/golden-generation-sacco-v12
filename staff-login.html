@@ -1947,6 +1947,7 @@ async function load(){
     api("ict_support_tickets?select=id,ticket_no,title,category,priority,status,resolution_notes,created_at,resolved_at&created_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_shift_assignments?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=shift_date.desc&limit=100"),api("hr_overtime_requests?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),api("hr_employee_benefits?select=*,hr_benefit_plans(plan_name,benefit_type)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_safety_incidents?select=id,incident_date,location,incident_type,severity,status,resolution_note&reported_by=eq."+encodeURIComponent(S.uid)+"&order=incident_date.desc&limit=100"),api("hr_employee_competencies?select=*,hr_competency_catalog(competency_name,competency_category)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_career_development_plans?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_payroll_entries?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),rpc("get_my_released_payroll_periods",{}),api("hr_leave_entitlements?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=leave_year.desc&limit=100")]);
   D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];D.myHrProfile=(r[25]||[])[0]||null;try{D.myStaffProfile=(await api("staff?select=user_id,staff_no,full_name,role,department,employment_status,hired_at&user_id=eq."+encodeURIComponent(S.uid)+"&limit=1"))[0]||null;}catch(e){D.myStaffProfile=null;}D.myHrLeaves=r[26]||[];D.myHrAttendance=r[27]||[];D.myHrReviews=r[28]||[];D.myICTickets=r[29]||[];D.myShiftAssignments=r[30]||[];D.myOvertimeRequests=r[31]||[];D.myEmployeeBenefits=r[32]||[];D.mySafetyIncidents=r[33]||[];D.myCompetencies=r[34]||[];D.myCareerPlans=r[35]||[];D.myPayslips=r[36]||[];D.myPayslipPeriods=r[37]||[];D.myLeaveEntitlements=r[38]||[];D.hrStaff=[];D.hrEmployees=[];D.hrLeaves=[];D.hrAttendance=[];D.hrReviews=[];D.hrCases=[];D.hrDocuments=[];D.hrAudit=[];
  if(["admin","hr_admin"].includes(role)){
+  D.hrPythonLoaded=false;
   var h;
   try{
    var pythonHRResponse=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/hr/workspace/",{
@@ -1966,13 +1967,25 @@ async function load(){
     pythonHR.hrCompetencyCatalog,pythonHR.hrEmployeeCompetencies,pythonHR.hrCareerPlans,pythonHR.hrSuccessionPlans,
     pythonHR.hrSuccessionCandidates,pythonHR.hrComplianceObligations,pythonHR.hrLeaveEntitlements
    ];
-   if(h.some(function(rows){return !Array.isArray(rows)}))throw new Error("Python HR workspace returned an incomplete dataset.");
+   if(h.some(function(rows){return !Array.isArray(rows)})||[
+    "hrJobRequisitions","hrCandidates","hrOnboardingTasks","hrTrainingCourses","hrTrainingRecords",
+    "hrEmploymentActions","hrEmployeeClaims","hrGrievanceCases","hrExitCases","hrPolicyDocuments",
+    "hrPolicyAcknowledgements"
+   ].some(function(key){return !Array.isArray(pythonHR[key])}))throw new Error("Python HR workspace returned an incomplete dataset.");
+   D.hrPythonLoaded=true;
    console.info("Python HR workspace loaded",pythonHRPayload.dataset_count,"datasets.");
   }catch(pythonHRError){
+   D.hrPythonLoaded=false;
    console.warn("Python HR workspace unavailable; using the existing Supabase HR read path.",pythonHRError);
    var h=await Promise.all([api("staff?select=user_id,staff_no,full_name,role,department,employment_status,hired_at&order=staff_no"),api("hr_employee_records?select=*&order=department"),api("hr_leave_requests?select=*&order=created_at.desc&limit=300"),api("hr_attendance_records?select=*&order=work_date.desc&limit=500"),api("hr_performance_reviews?select=*&order=review_date.desc&limit=300"),api("hr_disciplinary_cases?select=*&order=incident_date.desc&limit=200"),api("hr_staff_documents?select=*&order=created_at.desc&limit=300"),api("hr_audit_events?select=*&order=changed_at.desc&limit=200"),api("hr_payroll_periods?select=*&order=pay_date.desc&limit=100"),api("hr_payroll_entries?select=*&order=created_at.desc&limit=1000"),api("hr_salary_components?select=*&order=effective_from.desc&limit=500"),api("hr_shift_templates?select=*&order=shift_name"),api("hr_shift_assignments?select=*&order=shift_date.desc&limit=1000"),api("hr_overtime_requests?select=*&order=work_date.desc&limit=1000"),api("hr_benefit_plans?select=*&order=plan_name"),api("hr_employee_benefits?select=*&order=created_at.desc&limit=1000"),api("hr_safety_incidents?select=*&order=incident_date.desc&limit=1000"),api("hr_safety_inspections?select=*&order=inspection_date.desc&limit=1000"),api("hr_competency_catalog?select=*&order=competency_name"),api("hr_employee_competencies?select=*&order=created_at.desc&limit=1000"),api("hr_career_development_plans?select=*&order=created_at.desc&limit=1000"),api("hr_succession_plans?select=*&order=created_at.desc&limit=500"),api("hr_succession_candidates?select=*&order=created_at.desc&limit=1000"),api("hr_compliance_obligations?select=*&order=due_date.asc&limit=1000"),api("hr_leave_entitlements?select=*&order=leave_year.desc&limit=1000")])
   }
   D.hrStaff=h[0]||[];D.hrEmployees=h[1]||[];D.hrLeaves=h[2]||[];D.hrAttendance=h[3]||[];D.hrReviews=h[4]||[];D.hrCases=h[5]||[];D.hrDocuments=h[6]||[];D.hrAudit=h[7]||[];D.hrPayrollPeriods=h[8]||[];D.hrPayrollEntries=h[9]||[];D.hrSalaryComponents=h[10]||[];D.hrShiftTemplates=h[11]||[];D.hrShiftAssignments=h[12]||[];D.hrOvertimeRequests=h[13]||[];D.hrBenefitPlans=h[14]||[];D.hrEmployeeBenefits=h[15]||[];D.hrSafetyIncidents=h[16]||[];D.hrSafetyInspections=h[17]||[];D.hrCompetencyCatalog=h[18]||[];D.hrEmployeeCompetencies=h[19]||[];D.hrCareerPlans=h[20]||[];D.hrSuccessionPlans=h[21]||[];D.hrSuccessionCandidates=h[22]||[];D.hrComplianceObligations=h[23]||[];D.hrLeaveEntitlements=h[24]||[];
+  if(D.hrPythonLoaded){
+   D.hrRequisitions=pythonHR.hrJobRequisitions;D.hrCandidates=pythonHR.hrCandidates;D.hrOnboarding=pythonHR.hrOnboardingTasks;
+   D.hrCourses=pythonHR.hrTrainingCourses;D.hrTraining=pythonHR.hrTrainingRecords;D.hrActions=pythonHR.hrEmploymentActions;
+   D.hrClaims=pythonHR.hrEmployeeClaims;D.hrGrievances=pythonHR.hrGrievanceCases;D.hrExits=pythonHR.hrExitCases;
+   D.hrPolicies=pythonHR.hrPolicyDocuments;D.hrPolicyAcks=pythonHR.hrPolicyAcknowledgements;
+  }
  }
  D.procSuppliers=[];D.procReqs=[];D.procPOs=[];D.procReceipts=[];D.procAudit=[];D.execStaff=[];
  if(["admin","procurement_officer","accountant","ceo","internal_auditor"].includes(role)){var p=await Promise.all([api("procurement_suppliers?select=*&order=supplier_name"),api("procurement_requisitions?select=*&order=created_at.desc&limit=300"),api("procurement_purchase_orders?select=*&order=created_at.desc&limit=300"),api("procurement_goods_receipts?select=*&order=received_date.desc&limit=300"),api("procurement_audit_events?select=*&order=changed_at.desc&limit=300")]);D.procSuppliers=p[0]||[];D.procReqs=p[1]||[];D.procPOs=p[2]||[];D.procReceipts=p[3]||[];D.procAudit=p[4]||[];}
@@ -4524,6 +4537,13 @@ function renderComplaintDesk(){
  async function loadExpandedHR(){
   if(hrBusy||!['admin','hr_admin'].includes(role))return;hrBusy=true;
   try{
+   if(D.hrPythonLoaded){
+    D.hrRequisitions=D.hrRequisitions||[];D.hrCandidates=D.hrCandidates||[];D.hrOnboarding=D.hrOnboarding||[];
+    D.hrCourses=D.hrCourses||[];D.hrTraining=D.hrTraining||[];D.hrActions=D.hrActions||[];D.hrClaims=D.hrClaims||[];
+    D.hrGrievances=D.hrGrievances||[];D.hrExits=D.hrExits||[];D.hrPolicies=D.hrPolicies||[];D.hrPolicyAcks=D.hrPolicyAcks||[];
+    renderExpandedHR();
+    return;
+   }
    var q=await Promise.all([
     api('hr_job_requisitions?select=*&order=created_at.desc&limit=300'),
     api('hr_candidates?select=*&order=created_at.desc&limit=500'),
