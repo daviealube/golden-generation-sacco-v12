@@ -825,6 +825,7 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
       <div class="credit-workspace-grid">
         <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerQueuePanel"><span class="credit-workspace-icon">▤</span><span class="credit-workspace-copy"><strong>Decision queue</strong><small>Review applications</small></span><span class="credit-workspace-arrow">›</span></button>
         <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerPortfolioPanel"><span class="credit-workspace-icon">◫</span><span class="credit-workspace-copy"><strong>Loan portfolio</strong><small>View loan records</small></span><span class="credit-workspace-arrow">›</span></button>
+        <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerAppraisalPanel"><span class="credit-workspace-icon">⌁</span><span class="credit-workspace-copy"><strong>Credit appraisal</strong><small>Affordability and risk</small></span><span class="credit-workspace-arrow">›</span></button>
       </div>
     </div>
     <section class="card credit-module-panel" id="creditOfficerQueuePanel" data-credit-module-panel hidden>
@@ -834,6 +835,15 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
     <section class="card credit-module-panel" id="creditOfficerPortfolioPanel" data-credit-module-panel hidden>
       <div class="credit-module-toolbar"><h3>Loan portfolio</h3><button type="button" class="btn sm" data-credit-back>← Workspaces</button></div>
       <div id="creditOfficerPortfolio"></div>
+    </section>
+    <section class="card credit-module-panel" id="creditOfficerAppraisalPanel" data-credit-module-panel hidden>
+      <div class="credit-module-toolbar"><h3>Credit appraisal</h3><button type="button" class="btn sm" data-credit-back>← Workspaces</button></div>
+      <div class="form">
+        <div><label for="creditAppraisalLoan">Select loan application</label><select id="creditAppraisalLoan"><option value="">Choose an application</option></select></div>
+        <div><button type="button" class="btn gold" id="runCreditAppraisal">Run Python appraisal</button></div>
+      </div>
+      <p class="note">Indicative decision support only. Final decisions remain with authorised officers and existing approval controls.</p>
+      <div id="creditAppraisalResult" aria-live="polite"></div>
     </section>
   </div>
   <div data-roles="admin,board_credit,ceo,teller,recovery_officer,accountant,compliance_officer,internal_auditor,board_chair">
@@ -4797,5 +4807,70 @@ window.loadExpandedHR=loadExpandedHR;
 })();
 </script>
 
+
+<script id="ggs-python-credit-appraisal-ui-v1">
+(function(){
+  function safeText(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function fillCreditAppraisalLoans(){
+    var select=document.getElementById("creditAppraisalLoan");
+    if(!select||typeof D==="undefined"||!Array.isArray(D.loans))return;
+    var current=select.value;
+    var allowed=D.loans.filter(function(loan){return !["rejected","cancelled"].includes(loan.status);});
+    select.innerHTML='<option value="">Choose an application</option>'+allowed.map(function(loan){
+      var member=loan.members&&loan.members.full_name||"Member";
+      var product=loan.loan_products&&loan.loan_products.name||loan.product_code||"Loan";
+      return '<option value="'+safeText(loan.id)+'">'+safeText(member)+' — '+safeText(product)+' — KES '+safeText(loan.principal)+' ('+safeText(loan.status)+')</option>';
+    }).join("");
+    if(current&&allowed.some(function(loan){return loan.id===current;}))select.value=current;
+  }
+  function showAppraisal(data){
+    var box=document.getElementById("creditAppraisalResult");
+    var a=data.appraisal||{},flags=a.risk_flags||[],checks=a.checks||{};
+    var checkRows=Object.keys(checks).map(function(key){return '<li>'+safeText(key.replace(/_/g," "))+' <strong>'+(checks[key]?'Pass':'Review')+'</strong></li>';}).join("");
+    var flagRows=flags.length?flags.map(function(flag){return '<li>'+safeText(flag)+'</li>';}).join(""):'<li>No automated risk flags detected. Human review is still required.</li>';
+    box.innerHTML=
+      '<div class="stats" style="margin-top:16px">'+
+      '<div class="card stat"><small>Monthly instalment</small><b>KES '+safeText(a.repayment&&a.repayment.estimated_monthly_installment)+'</b></div>'+
+      '<div class="card stat"><small>Total interest estimate</small><b>KES '+safeText(a.repayment&&a.repayment.estimated_total_interest)+'</b></div>'+
+      '<div class="card stat"><small>Product limit</small><b>KES '+safeText(a.capacity&&a.capacity.product_limit)+'</b></div>'+
+      '<div class="card stat"><small>Risk indicator</small><b>'+safeText((a.risk_level||"review").toUpperCase())+'</b></div></div>'+
+      '<div class="card"><h3>Affordability</h3><p>Gross monthly salary: KES '+safeText(a.affordability&&a.affordability.gross_monthly_salary)+'</p><p>Instalment / gross salary: '+safeText(a.affordability&&a.affordability.instalment_to_gross_salary_percent||"Unavailable")+'%</p><p>Estimated total repayment: KES '+safeText(a.repayment&&a.repayment.estimated_total_repayment)+'</p></div>'+
+      '<div class="card"><h3>Security and exposure</h3><p>Member deposits: KES '+safeText(a.capacity&&a.capacity.deposits)+'</p><p>Accepted guarantor cover: KES '+safeText(a.capacity&&a.capacity.accepted_guarantor_cover)+'</p><p>Combined security cover: KES '+safeText(a.capacity&&a.capacity.combined_security_cover)+'</p><p>Coverage: '+safeText(a.capacity&&a.capacity.security_coverage_percent)+'%</p><p>Existing loan outstanding: KES '+safeText(a.capacity&&a.capacity.existing_loan_outstanding)+'</p></div>'+
+      '<div class="card"><h3>Assessment checks</h3><ul>'+checkRows+'</ul></div>'+
+      '<div class="card"><h3>Risk flags</h3><ul>'+flagRows+'</ul><p class="note">'+safeText(a.disclaimer)+'</p></div>';
+  }
+  async function runAppraisal(){
+    var select=document.getElementById("creditAppraisalLoan"),button=document.getElementById("runCreditAppraisal"),box=document.getElementById("creditAppraisalResult");
+    if(!select||!select.value){if(typeof toast==="function")toast("Choose a loan application first.");return;}
+    if(typeof S==="undefined"||!S||!S.a){if(typeof toast==="function")toast("Please sign in again.");return;}
+    button.disabled=true;box.textContent="Calculating appraisal with Python…";
+    try{
+      if(Date.now()>S.exp-60000){var refresh=await fetch(URL_+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.r})});var refreshed=await refresh.json();if(!refresh.ok)throw new Error("Session expired. Sign in again.");setS(refreshed);}
+      var response=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/appraisal/",{method:"POST",headers:{Authorization:"Bearer "+S.a,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({loan_id:select.value})});
+      var payload=await response.json().catch(function(){return {};});
+      if(!response.ok)throw new Error(payload.detail||payload.message||"Python appraisal failed.");
+      showAppraisal(payload);
+    }catch(error){box.textContent=error.message||"Unable to calculate appraisal.";if(typeof toast==="function")toast(box.textContent);}
+    finally{button.disabled=false;}
+  }
+  document.addEventListener("click",function(event){
+    var open=event.target.closest("[data-credit-open]");
+    if(open&&document.getElementById("creditOfficerDesk")&&document.getElementById("creditOfficerDesk").contains(open)){
+      var target=open.getAttribute("data-credit-open");
+      document.getElementById("creditOfficerHome").hidden=true;
+      document.querySelectorAll("#creditOfficerDesk [data-credit-module-panel]").forEach(function(panel){panel.hidden=panel.id!==target;});
+      if(target==="creditOfficerAppraisalPanel")fillCreditAppraisalLoans();
+    }
+    var back=event.target.closest("#creditOfficerDesk [data-credit-back]");
+    if(back){document.querySelectorAll("#creditOfficerDesk [data-credit-module-panel]").forEach(function(panel){panel.hidden=true;});document.getElementById("creditOfficerHome").hidden=false;}
+  });
+  document.addEventListener("click",function(event){if(event.target.closest("#runCreditAppraisal"))runAppraisal();});
+  window.addEventListener("load",fillCreditAppraisalLoans);
+  if(typeof MutationObserver!=="undefined"){
+    var root=document.getElementById("creditOfficerDesk");
+    if(root)new MutationObserver(fillCreditAppraisalLoans).observe(root,{childList:true,subtree:true});
+  }
+})();
+</script>
 </body>
 </html>
