@@ -237,3 +237,48 @@ class ApiFoundationTests(SimpleTestCase):
         self.assertEqual(metrics["draft_assessments"], 1)
         self.assertEqual(metrics["submitted_assessments"], 1)
         self.assertEqual(metrics["active_members"], 1)
+
+    def test_credit_decision_is_forwarded_by_python_with_role_checked_and_caller_token(self):
+        user_id = "00000000-0000-0000-0000-000000000023"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-credit-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \\
+             patch("core.credit._call_rpc", return_value=None) as call_rpc:
+            response = self.client.post(
+                "/api/v1/credit/actions/decide_loan/",
+                {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 200)
+        call_rpc.assert_called_once_with(
+            "verified-credit-token", "decide_loan",
+            {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True, "p_note": None},
+        )
+
+    def test_loans_officer_cannot_use_credit_decision_action(self):
+        user_id = "00000000-0000-0000-0000-000000000024"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-loans-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "loans_officer"}), \\
+             patch("core.credit._call_rpc") as call_rpc:
+            response = self.client.post(
+                "/api/v1/credit/actions/decide_loan/",
+                {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 403)
+        call_rpc.assert_not_called()
+
+    def test_credit_action_rejects_unknown_rpc_fields_before_database_call(self):
+        user_id = "00000000-0000-0000-0000-000000000025"
+        user = SimpleNamespace(id=user_id, pk=user_id, is_authenticated=True)
+        self.client.force_authenticate(user=user, token="verified-credit-token")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \\
+             patch("core.credit._call_rpc") as call_rpc:
+            response = self.client.post(
+                "/api/v1/credit/actions/decide_loan/",
+                {"p_loan": "00000000-0000-0000-0000-000000000099", "p_approve": True, "is_admin": True},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 400)
+        call_rpc.assert_not_called()
