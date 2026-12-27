@@ -111,6 +111,14 @@ class ApiFoundationTests(SimpleTestCase):
         self.assertGreaterEqual(response.json()["dataset_count"], 25)
         self.assertIn("hrPayrollEntries", response.json()["datasets"])
         self.assertIn("hrEmployeeDocumentIndex", response.json()["datasets"])
+        for dataset in (
+            "hrJobRequisitions", "hrCandidates", "hrOnboardingTasks",
+            "hrTrainingCourses", "hrTrainingRecords", "hrEmploymentActions",
+            "hrEmployeeClaims", "hrGrievanceCases", "hrExitCases",
+            "hrPolicyDocuments", "hrPolicyAcknowledgements",
+        ):
+            self.assertIn(dataset, response.json()["datasets"])
+
         self.assertEqual(table_get.call_count, response.json()["dataset_count"])
 
     def test_hr_workspace_is_denied_to_non_hr_staff(self):
