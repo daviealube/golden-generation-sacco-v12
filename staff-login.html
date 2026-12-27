@@ -559,7 +559,90 @@ body.app-on td{font-size:13.5px}
 #hrDesk .hr-module-toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 #hrDesk .hr-module-toolbar h3{margin:0}
 @media(max-width:560px){#hrDesk .hr-workspace-grid{grid-template-columns:1fr}#hrDesk .hr-workspace-tile{min-height:76px}}
-</style></head>
+</style>
+<style id="ggs-hr-policy-acknowledgement-layout-v1">
+/* HR policy register: keep the long administrative register readable without
+   squeezing eight columns into the available width. */
+body.app-on #hrModule14 #hrPolicyList{
+  width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:0;border:1px solid var(--line);border-radius:12px;
+  scrollbar-width:thin;
+}
+body.app-on #hrModule14 #hrPolicyList table{
+  width:100%;min-width:940px;table-layout:auto;border-collapse:separate;border-spacing:0;
+}
+body.app-on #hrModule14 #hrPolicyList th,
+body.app-on #hrModule14 #hrPolicyList td{
+  padding:12px 11px;vertical-align:middle;line-height:1.45;
+}
+body.app-on #hrModule14 #hrPolicyList th{
+  white-space:nowrap;position:sticky;top:0;z-index:1;
+}
+body.app-on #hrModule14 #hrPolicyList td:first-child{
+  min-width:170px;white-space:normal;font-weight:650;
+}
+body.app-on #hrModule14 #hrPolicyList td:nth-child(2),
+body.app-on #hrModule14 #hrPolicyList td:nth-child(3),
+body.app-on #hrModule14 #hrPolicyList td:nth-child(4),
+body.app-on #hrModule14 #hrPolicyList td:nth-child(5),
+body.app-on #hrModule14 #hrPolicyList td:nth-child(6),
+body.app-on #hrModule14 #hrPolicyList td:nth-child(7){white-space:nowrap}
+body.app-on #hrModule14 #hrPolicyList td:last-child{
+  min-width:150px;white-space:normal;
+}
+body.app-on #hrModule14 #hrPolicyList td:last-child .btn{margin:2px 3px 2px 0}
+
+/* Employee policy list: a narrower six-column layout with a clear action area. */
+body.app-on #myEmploymentDesk #myHRPoliciesList{
+  width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;
+  padding:0;border:1px solid var(--line);border-radius:12px;
+  scrollbar-width:thin;
+}
+body.app-on #myEmploymentDesk #myHRPoliciesList table{
+  width:100%;min-width:760px;table-layout:auto;border-collapse:separate;border-spacing:0;
+}
+body.app-on #myEmploymentDesk #myHRPoliciesList th,
+body.app-on #myEmploymentDesk #myHRPoliciesList td{
+  padding:12px 11px;vertical-align:middle;line-height:1.45;
+}
+body.app-on #myEmploymentDesk #myHRPoliciesList th{white-space:nowrap;position:sticky;top:0;z-index:1}
+body.app-on #myEmploymentDesk #myHRPoliciesList td:first-child{
+  min-width:170px;white-space:normal;font-weight:650;
+}
+body.app-on #myEmploymentDesk #myHRPoliciesList td:nth-child(2),
+body.app-on #myEmploymentDesk #myHRPoliciesList td:nth-child(3),
+body.app-on #myEmploymentDesk #myHRPoliciesList td:nth-child(4),
+body.app-on #myEmploymentDesk #myHRPoliciesList td:nth-child(5){white-space:nowrap}
+body.app-on #myEmploymentDesk #myHRPoliciesList td:last-child{
+  min-width:130px;white-space:nowrap;
+}
+body.app-on #myEmploymentDesk #myHRPoliciesList .btn{min-height:36px;white-space:nowrap}
+
+/* Keep policy registration fields balanced at desktop and mobile widths. */
+body.app-on #hrModule14>.form{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:12px 14px;align-items:end;margin:14px 0 18px;
+}
+body.app-on #hrModule14>.form>div{min-width:0}
+body.app-on #hrModule14>.form label{margin-top:0}
+body.app-on #hrModule14>.form input{width:100%;min-width:0}
+@media(max-width:760px){
+  body.app-on #hrModule14{padding:14px}
+  body.app-on #hrModule14>.form{grid-template-columns:1fr;gap:9px}
+  body.app-on #hrModule14 #hrPolicyList table{min-width:900px}
+  body.app-on #myEmploymentDesk #myHRPoliciesList table{min-width:720px}
+  body.app-on #hrModule14 #hrPolicyList th,
+  body.app-on #hrModule14 #hrPolicyList td,
+  body.app-on #myEmploymentDesk #myHRPoliciesList th,
+  body.app-on #myEmploymentDesk #myHRPoliciesList td{padding:10px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.app-on #hrModule14 #hrPolicyList,
+  body.app-on #myEmploymentDesk #myHRPoliciesList{scroll-behavior:auto}
+}
+</style>
+
+</head>
 <body>
 <div id="login"><div class="box">
   <div class="login-brand"><div class="brandmark">G</div><div><div style="font-weight:850;letter-spacing:.04em;color:var(--brand)">GOLDEN GENERATION</div><div class="note">SAVINGS & CREDIT CO-OPERATIVE SOCIETY</div></div></div>
