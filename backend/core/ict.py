@@ -1,7 +1,7 @@
 import json
-from datetime import datetime, timezone as dt_timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from uuid import UUID, uuid4
 
 from django.conf import settings
@@ -51,11 +51,9 @@ def _ticket_request(token, method, params=None, payload=None):
     if body is not None:
         headers["Content-Type"] = "application/json"
         headers["Prefer"] = "return=representation"
-    request = __import__("urllib.request", fromlist=["Request"]).Request(
-        url, data=body, headers=headers, method=method
-    )
+    request = Request(url, data=body, headers=headers, method=method)
     try:
-        with __import__("urllib.request", fromlist=["urlopen"]).urlopen(request, timeout=12) as response:
+        with urlopen(request, timeout=12) as response:
             raw = response.read().decode("utf-8")
             data = json.loads(raw) if raw else []
     except HTTPError as exc:
@@ -183,7 +181,7 @@ class ICTTicketDetailView(APIView):
                 raise ValidationError({"status": "Choose a valid ICT ticket status."})
             payload["status"] = data["status"]
             if data["status"] == "resolved":
-                payload["resolved_at"] = datetime.now(dt_timezone.utc).isoformat()
+                payload["resolved_at"] = timezone.now().isoformat()
             elif data["status"] in {"open", "assigned", "in_progress", "waiting_user"}:
                 payload["resolved_at"] = None
         if "assigned_to" in data:
