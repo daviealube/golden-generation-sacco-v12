@@ -11,11 +11,18 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 
 ## Credit data and access model
 
+Python is the authoritative application backend for staff Credit workflows. The browser renders the workspace and collects input; Python validates requests, applies Decimal-based calculations, builds portfolio and member summaries, calculates guarantor coverage and instalment arrears, and coordinates reads and actions. The staff Credit loader does not silently fall back to direct Supabase Credit reads when Python is unavailable. It displays an unavailable state instead of presenting stale or browser-calculated figures.
 
-- `GET /api/v1/credit/workspace/` — role-scoped Credit workspace datasets (members, balances, loans, guarantors, ledger, products, assessments, documents and repayment schedules) plus exact-decimal portfolio metrics. Reads use the caller's verified Supabase JWT and remain subject to existing Supabase RLS.
-- `POST /api/v1/credit/actions/<action>/` — allowlisted, role-checked staff actions for loan limits, Loans Officer application creation and assessment, document verification, Credit Officer / Board Credit decisions, and teller / administrator disbursement. Python validates the request and forwards it to the existing PostgreSQL RPC using the caller's JWT; the database procedure remains responsible for its transaction, workflow rules and audit events.
+- `GET /api/v1/credit/workspace/` — role-scoped Credit datasets, including members, balances, loans, guarantors, ledger, products, assessments, documents, repayment schedules, recovery cases and contact history. Python returns role-specific `data_access` flags, dataset completeness, member and loan summaries, eligible recovery candidates, and instalment-level overdue loan summaries. Reads use the caller's verified Supabase JWT and remain subject to existing Supabase RLS.
+- `GET /api/v1/credit/portfolio-risk/` — Python-only, read-only portfolio monitoring for authorised executive, Credit, Recovery, Compliance and Audit roles. It calculates overdue instalment ageing, arrears, PAR30/PAR90 and product exposure from disbursed loans and repayment schedules, with bounded pagination and an explicit completeness indicator.
+- `POST /api/v1/credit/appraisal/` — Python-only, read-only appraisal calculation for authorised Credit, Loans, executive, compliance and audit roles. It reads the selected loan, member, member balance, loan product and guarantor records using the caller's Supabase JWT, applies the product's configured rate method and term/limit rules, and returns estimated instalments, indicative affordability, security coverage and risk flags. All results require human review.
+- `POST /api/v1/credit/actions/<action>/` — allowlisted, role-checked staff actions for loan-limit checks, Loans Officer application creation and assessment, document verification, Credit Officer / Board Credit decisions, teller / administrator disbursement and repayment posting. Python validates the request and forwards it to the existing PostgreSQL RPC using the caller's JWT; the database procedure remains responsible for its transaction, workflow rules and audit events.
+- `POST /api/v1/credit/recovery/cases/` and `PATCH /api/v1/credit/recovery/cases/<uuid>/` — Recovery Officer / administrator case opening and updates. Python checks that a loan is disbursed, has an outstanding balance and has overdue unpaid instalments; it validates active Recovery Officer assignments and recovery status transitions. The existing unique loan-to-case index remains authoritative against duplicates.
+- `POST /api/v1/credit/recovery/cases/<uuid>/interactions/` — validates and records contact history, including required amount and date for a promise-to-pay. Closed or resolved cases cannot receive new interactions.
 - `POST /api/v1/credit/documents/upload/` — Loans Officer-only document upload through Python. Python stores the file in the existing `loan-documents` bucket and creates the existing metadata row using the caller's JWT; it removes the uploaded object if metadata creation fails.
 - `GET /api/v1/credit/documents/<uuid>/signed-url/` — checks the caller's role and RLS-visible document row before requesting a short-lived signed URL from Supabase Storage.
+
+Supabase RLS and existing PostgreSQL RPC guardrails remain the final authority for all data access and financial writes. The Python service does not use a service-role key and does not bypass RLS. Credit approvals, board referrals, disbursement, repayments and audit events continue through the existing database procedures.
 
 ## HR data and access model
 
@@ -44,8 +51,10 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 - Do not put secrets in Git, frontend JavaScript or logs.
 - Keep HTTPS enabled in production and configure exact frontend origins and hostnames.
 
-## Next integration milestone
+## Release discipline
 
-Connect the existing HR workspace to `/api/v1/hr/workspace/` and `/api/v1/hr/dashboard/` in shadow mode first. After the HR dashboard and self-service data are verified against real staff accounts, implement write workflows one at a time, checking the existing RLS policies and approval controls before enabling each operation.
-
-- `GET /api/v1/credit/portfolio-risk/` — Python-only, read-only portfolio monitoring for authorised executive, Credit, Recovery, Compliance and Audit roles. It calculates overdue instalment ageing, arrears, PAR30/PAR90 and product exposure from disbursed loans and repayment schedules, with bounded pagination and an explicit completeness indicator. It does not change loan status or initiate recovery action.\n- `POST /api/v1/credit/appraisal/` — Python-only, read-only appraisal calculation for authorised Credit, Loans, executive, compliance and audit roles. It reads the selected loan, member, member balance, loan product and guarantor records using the caller's Supabase JWT, applies the product's configured rate method and term/limit rules, and returns estimated instalments, indicative affordability, security coverage and risk flags. It does not write loan records, approve/reject applications, or disburse funds. All results require human review.
+- Develop and test Credit features on the feature branch before integrating them into `main`.
+- Run `python manage.py check` and `python manage.py test` from `backend/`, plus the repository's static validation workflow.
+- Verify role isolation, RLS outcomes and the existing database approval controls with representative staff accounts before release.
+- Render production services are configured to build from `main`; do not deploy feature-branch work directly to production.
+- Do not add service-role credentials to the backend or browser. Keep all data operations caller-scoped and auditable.
