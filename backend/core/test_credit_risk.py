@@ -37,6 +37,24 @@ class CreditPortfolioRiskCalculationTests(SimpleTestCase):
         self.assertEqual(report["portfolio_at_risk"]["par90_outstanding"], "20000.00")
         self.assertEqual(report["portfolio_at_risk"]["par90_percent"], "13.33")
 
+    def test_exactly_30_and_90_days_late_enter_the_correct_par_bands(self):
+        from core.credit_risk import build_portfolio_risk
+        loans = [
+            {"id": "loan-30", "product_code": "development", "outstanding": "10000"},
+            {"id": "loan-90", "product_code": "emergency", "outstanding": "20000"},
+        ]
+        schedules = [
+            {"loan_id": "loan-30", "due_date": "2026-11-28", "installment_amount": "1000",
+             "principal_paid": "0", "interest_paid": "0", "status": "overdue"},
+            {"loan_id": "loan-90", "due_date": "2026-09-29", "installment_amount": "2000",
+             "principal_paid": "0", "interest_paid": "0", "status": "overdue"},
+        ]
+        report = build_portfolio_risk(loans, schedules, "2026-12-28")
+        self.assertEqual(report["portfolio_at_risk"]["par30_loan_count"], 2)
+        self.assertEqual(report["portfolio_at_risk"]["par90_loan_count"], 1)
+        self.assertEqual(report["ageing"]["1_30_days"]["overdue_amount"], "1000.00")
+        self.assertEqual(report["ageing"]["61_90_days"]["overdue_amount"], "2000.00")
+
     def test_no_outstanding_portfolio_returns_null_par_percentages(self):
         from core.credit_risk import build_portfolio_risk
         report = build_portfolio_risk([], [], "2026-12-28")
