@@ -19,8 +19,6 @@ FINANCE_ROLES = {
     "accountant", "admin", "ceo", "internal_auditor",
     "board_chair", "board_treasurer",
 }
-AUDIT_OVERSIGHT_ROLES = FINANCE_ROLES | {"supervisory_committee"}
-
 FINANCE_TABLES = {
     "accounting_trial_balance",
     "accounting_posted_ledger",
@@ -106,8 +104,9 @@ def _account_totals(rows):
         credit = _decimal(row.get("closing_credit"))
         normal = str(row.get("normal_balance") or "").strip().lower()
         balance = debit - credit if normal == "debit" else credit - debit
-        if account_type in totals:
-            totals[account_type] += balance
+        bucket = {"asset": "assets", "liability": "liabilities", "equity": "equity", "income": "income", "revenue": "income", "expense": "expenses"}.get(account_type, account_type)
+        if bucket in totals:
+            totals[bucket] += balance
     return {key: _money(value) for key, value in totals.items()} | {
         "net_surplus": _money(totals["income"] - totals["expenses"])
     }
