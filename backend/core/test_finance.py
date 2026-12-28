@@ -53,8 +53,8 @@ class FinanceWorkspaceApiTests(SimpleTestCase):
         self.assertEqual(payload["access_scope"], "finance_workspace")
         self.assertEqual(payload["summary"]["assets"], "1200.00")
         self.assertEqual(payload["summary"]["income"], "500.00")
-        self.assertEqual(payload["summary"]["expenses"], "0.00")
-        self.assertEqual(payload["summary"]["net_surplus"], "500.00")
+        self.assertEqual(payload["summary"]["expenses"], "200.00")
+        self.assertEqual(payload["summary"]["net_surplus"], "300.00")
         self.assertEqual(payload["summary"]["posted_journals_returned"], 1)
         self.assertEqual(payload["summary"]["open_bank_reconciliations"], 1)
 
@@ -106,7 +106,7 @@ class FinanceWorkspaceApiTests(SimpleTestCase):
         )
         self.assertEqual(
             params_by_table["journal_entries"]["entry_date"],
-            "gte.2026-01-01,lte.2026-12-31",
+            ["gte.2026-01-01", "lte.2026-12-31"],
         )
         self.assertEqual(
             params_by_table["cashbook_transactions"]["transaction_date"],
