@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from core.credit import (
-    CreditRecoveryCaseView, CreditRecoveryInteractionView,
+    CreditActionView, CreditRecoveryCaseView, CreditRecoveryInteractionView,
     _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule,
     _table_get_all, _validate_rpc_payload,
 )
@@ -342,3 +342,65 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
             response = CreditRecoveryCaseView.as_view()(request)
         self.assertEqual(response.status_code, 400)
         write_record.assert_not_called()
+
+
+    def test_credit_decisions_are_restricted_to_credit_decision_roles(self):
+        loan_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        factory = APIRequestFactory()
+        request = factory.post(
+            "/api/v1/credit/actions/decide_loan/",
+            {"p_loan": loan_id, "p_approve": True},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "loans_officer"}), \
+             patch("core.credit._call_rpc") as call_rpc:
+            response = CreditActionView.as_view()(request, action="decide_loan")
+        self.assertEqual(response.status_code, 403)
+        call_rpc.assert_not_called()
+
+    def test_credit_officer_decision_is_forwarded_to_existing_database_guardrails(self):
+        loan_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        factory = APIRequestFactory()
+        request = factory.post(
+            "/api/v1/credit/actions/decide_loan/",
+            {"p_loan": loan_id, "p_approve": True, "p_note": "Assessment reviewed."},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "credit_officer"}), \
+             patch("core.credit._call_rpc", return_value=None) as call_rpc:
+            response = CreditActionView.as_view()(request, action="decide_loan")
+        self.assertEqual(response.status_code, 200)
+        call_rpc.assert_called_once_with("caller-jwt", "decide_loan", {
+            "p_loan": loan_id,
+            "p_approve": True,
+            "p_note": "Assessment reviewed.",
+        })
+
+    def test_teller_cannot_use_python_loan_limit_for_another_member(self):
+        loan_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        factory = APIRequestFactory()
+        request = factory.post(
+            "/api/v1/credit/actions/loan_limit/",
+            {"p_member": loan_id, "p_product": "ORD"},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "teller"}), \
+             patch("core.credit._call_rpc") as call_rpc:
+            response = CreditActionView.as_view()(request, action="loan_limit")
+        self.assertEqual(response.status_code, 403)
+        call_rpc.assert_not_called()
