@@ -102,7 +102,7 @@ class FinanceWorkspaceApiTests(SimpleTestCase):
         }
         self.assertEqual(
             params_by_table["accounting_posted_ledger"]["entry_date"],
-            "gte.2026-01-01,lte.2026-12-31",
+            ["gte.2026-01-01", "lte.2026-12-31"],
         )
         self.assertEqual(
             params_by_table["journal_entries"]["entry_date"],
@@ -110,7 +110,7 @@ class FinanceWorkspaceApiTests(SimpleTestCase):
         )
         self.assertEqual(
             params_by_table["cashbook_transactions"]["transaction_date"],
-            "gte.2026-01-01,lte.2026-12-31",
+            ["gte.2026-01-01", "lte.2026-12-31"],
         )
 
     @patch("core.finance._finance_get")
