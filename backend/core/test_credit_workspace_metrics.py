@@ -234,6 +234,7 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
              patch("core.credit._write_credit_record") as write_record:
             table_get.side_effect = [
                 [{"id": loan_id, "status": "disbursed", "outstanding": "5000"}],
+                [],
                 [{
                     "due_date": (today - timedelta(days=5)).isoformat(),
                     "installment_amount": "900",
@@ -265,6 +266,7 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
              patch("core.credit._write_credit_record") as write_record:
             table_get.side_effect = [
                 [{"id": loan_id, "status": "disbursed", "outstanding": "5000"}],
+                [],
                 [{
                     "due_date": (today + timedelta(days=5)).isoformat(),
                     "installment_amount": "900",
