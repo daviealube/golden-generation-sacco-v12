@@ -111,6 +111,12 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
         self.assertEqual(candidates[0]["id"], "loan-1")
         self.assertEqual(candidates[0]["arrears_amount"], "700.00")
         self.assertEqual(candidates[0]["overdue_installment_count"], 1)
+        candidates_with_existing_case = _build_recovery_candidates(
+            [{"id": "loan-1", "status": "disbursed", "outstanding": "5000"}],
+            schedules,
+            [{"loan_id": "loan-1", "status": "closed"}],
+        )
+        self.assertEqual(candidates_with_existing_case, [])
 
 
     @patch("core.credit._table_get")
@@ -307,5 +313,31 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
              patch("core.credit._table_get", return_value=[{"id": case_id, "status": "closed"}]), \
              patch("core.credit._write_credit_record") as write_record:
             response = CreditRecoveryInteractionView.as_view()(request, case_id=case_id)
+        self.assertEqual(response.status_code, 400)
+        write_record.assert_not_called()
+
+
+    def test_recovery_case_creation_rejects_duplicate_loan_case(self):
+        loan_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        case_id = "4d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f24"
+        factory = APIRequestFactory()
+        request = factory.post(
+            "/api/v1/credit/recovery/cases/",
+            {"loan_id": loan_id},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "recovery_officer"}), \
+             patch("core.credit._table_get") as table_get, \
+             patch("core.credit._write_credit_record") as write_record:
+            table_get.side_effect = [
+                [{"id": loan_id, "status": "disbursed", "outstanding": "5000"}],
+                [{"id": case_id, "loan_id": loan_id, "status": "open"}],
+            ]
+            response = CreditRecoveryCaseView.as_view()(request)
         self.assertEqual(response.status_code, 400)
         write_record.assert_not_called()

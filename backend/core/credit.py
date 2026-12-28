@@ -135,8 +135,12 @@ def _enrich_repayment_schedule(rows, as_at=None):
     return enriched
 
 
-def _build_recovery_candidates(loans, schedules):
-    """Build the arrears-eligible recovery list in Python for authorised staff."""
+def _build_recovery_candidates(loans, schedules, recovery_cases=None):
+    """Build arrears-eligible loans that do not already have a recovery case."""
+    existing_case_loan_ids = {
+        str(row.get("loan_id")) for row in (recovery_cases or [])
+        if row.get("loan_id")
+    }
     arrears_by_loan = {}
     for row in schedules:
         loan_id = str(row.get("loan_id") or "")
@@ -156,7 +160,13 @@ def _build_recovery_candidates(loans, schedules):
         loan_id = str(loan.get("id") or "")
         arrears = arrears_by_loan.get(loan_id)
         outstanding = _money(loan.get("outstanding"))
-        if loan.get("status") != "disbursed" or not outstanding.is_finite() or outstanding <= 0 or not arrears:
+        if (
+            loan_id in existing_case_loan_ids
+            or loan.get("status") != "disbursed"
+            or not outstanding.is_finite()
+            or outstanding <= 0
+            or not arrears
+        ):
             continue
         candidate = dict(loan)
         candidate["arrears_amount"] = str(arrears["arrears_amount"].quantize(Decimal("0.01")))
@@ -366,7 +376,7 @@ class CreditWorkspaceView(APIView):
             datasets["repayment_schedule"]
         )
         datasets["recovery_candidates"] = _build_recovery_candidates(
-            datasets["loans"], datasets["repayment_schedule"]
+            datasets["loans"], datasets["repayment_schedule"], datasets["recovery_cases"]
         )
         return Response({
             "access_scope": "credit_workspace",
@@ -803,6 +813,14 @@ class CreditRecoveryCaseView(APIView):
         outstanding = _money(loans[0].get("outstanding"))
         if loans[0].get("status") != "disbursed" or not outstanding.is_finite() or outstanding <= 0:
             raise ValidationError("Only a disbursed loan with an outstanding balance can enter recovery.")
+        existing_cases = _table_get(request.auth, "recovery_cases", {
+            "select": "id,loan_id,status",
+            "loan_id": "eq." + loan_id,
+            "limit": "1",
+        })
+        if existing_cases:
+            raise ValidationError("A recovery case already exists for this loan. Update its follow-up or ask an administrator to reopen it if required.")
+
         today = timezone.localdate()
         overdue_rows = _enrich_repayment_schedule(_table_get(request.auth, "loan_repayment_schedule", {
             "select": "due_date,installment_amount,principal_paid,interest_paid,status",
