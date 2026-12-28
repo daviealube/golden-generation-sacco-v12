@@ -71,3 +71,6 @@ Connect the existing HR workspace to `/api/v1/hr/workspace/` and `/api/v1/hr/das
 - Supervisory Committee receives only the accounting audit-event feed, matching its narrower existing RLS permission. Other staff roles are denied.
 - Every database read uses the caller's verified Supabase JWT. Both accounting reporting views were checked and already use `security_invoker=true`; existing RLS remains authoritative.
 - This phase is read-only: it does not create or post journal entries, close accounting periods, approve vouchers, reconcile bank statements, or modify member balances. No Supabase schema or policy changes are made.
+
+- The staff portal includes a separate read-only Python reporting panel and a Supervisory Committee audit-only panel. The browser API base is supplied through `window.GGS_PYTHON_API_BASE`; it is intentionally not pointed at the protected `.vercel.app` hostname.
+- Before enabling browser calls, attach an approved public custom domain to the Vercel backend (or explicitly approve a change to deployment protection). Do not expose a Vercel automation bypass secret in browser code.
