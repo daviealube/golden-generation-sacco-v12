@@ -3468,6 +3468,10 @@ async function loadAccountantWorkspace(){
     accountantLedgerDraw();
     if(["board_treasurer","board_chair","admin"].indexOf(role)>-1)await loadTreasurerWorkspace();
   }catch(e){$("accLedger").innerHTML='<p class="note">Financial records could not be loaded: '+esc(e.message)+'</p>';accountantStats();}
+  if(window.loadPythonFinanceSnapshot){
+    try{await window.loadPythonFinanceSnapshot();}
+    catch(e){console.warn("Python finance snapshot is not available yet:",e.message);}
+  }
 }
 function exportAccountantLedger(){
   if(!ACC_LEDGER.length){toast("There are no ledger records to export.");return;}
@@ -4165,6 +4169,7 @@ async function start(){
     tab(ROLE_WORKSPACE_ROUTES[role]);
     await load();
     if(["accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)await loadAccountantWorkspace();
+    if(role==="supervisory_committee"&&window.loadPythonGovernanceAudit)await window.loadPythonGovernanceAudit();
     return;
   }
 
@@ -4937,7 +4942,7 @@ window.loadExpandedHR=loadExpandedHR;
 <script id="ggs-python-finance-snapshot-v1">
 (function(){
  if(!window.$||!window.esc)return;
- var PYTHON_FINANCE_API="https://backend-gold-six-74.vercel.app/api/v1";
+ var PYTHON_FINANCE_API=window.GGS_PYTHON_API_BASE||"https://backend-gold-six-74.vercel.app/api/v1";
  function financeMoney(value){
   var n=Number(value);return "KES "+(Number.isFinite(n)?n:0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
  }
