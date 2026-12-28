@@ -4942,7 +4942,7 @@ window.loadExpandedHR=loadExpandedHR;
 <script id="ggs-python-finance-snapshot-v1">
 (function(){
  if(!window.$||!window.esc)return;
- var PYTHON_FINANCE_API=window.GGS_PYTHON_API_BASE||"";
+ var PYTHON_FINANCE_API=window.GGS_PYTHON_API_BASE||"https://backend-gold-six-74.vercel.app/api/v1";
  function financeMoney(value){
   var n=Number(value);return "KES "+(Number.isFinite(n)?n:0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
  }
