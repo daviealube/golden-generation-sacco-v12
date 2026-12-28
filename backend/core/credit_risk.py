@@ -39,7 +39,7 @@ def _read_all(access_token, table, filters, select):
         params = {
             "select": select,
             **filters,
-            "order": "id.asc" if table == "loans" else "due_date.asc",
+            "order": "id.asc" if table == "loans" else "due_date.asc,id.asc",
             "limit": str(PAGE_SIZE),
             "offset": str(len(rows)),
         }
