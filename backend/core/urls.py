@@ -4,6 +4,7 @@ from .hr import HRDashboardView, HRMyRecordsView, HRWorkspaceView
 from .credit import CreditActionView, CreditWorkspaceView, LoanDocumentSignedUrlView, LoanDocumentUploadView
 from .credit_appraisal import CreditAppraisalView
 from .credit_risk import CreditPortfolioRiskView
+from .recovery import RecoveryWorkspaceView
 
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
@@ -14,6 +15,7 @@ urlpatterns = [
     path("credit/workspace/", CreditWorkspaceView.as_view(), name="credit-workspace"),
     path("credit/appraisal/", CreditAppraisalView.as_view(), name="credit-appraisal"),
     path("credit/portfolio-risk/", CreditPortfolioRiskView.as_view(), name="credit-portfolio-risk"),
+    path("recovery/workspace/", RecoveryWorkspaceView.as_view(), name="recovery-workspace"),
     path("credit/actions/<str:action>/", CreditActionView.as_view(), name="credit-action"),
     path("credit/documents/upload/", LoanDocumentUploadView.as_view(), name="credit-document-upload"),
     path("credit/documents/<uuid:document_id>/signed-url/", LoanDocumentSignedUrlView.as_view(), name="credit-document-signed-url"),
