@@ -171,23 +171,18 @@ class FinanceWorkspaceView(APIView):
             "order": "transaction_date.desc,created_at.desc",
             "limit": "100",
         }
-        if start_date:
-            posted_params["entry_date"] = "gte." + start_date
-            journal_params["entry_date"] = "gte." + start_date
-            cashbook_params["transaction_date"] = "gte." + start_date
-        if end_date:
-            posted_params["entry_date"] = (
-                posted_params.get("entry_date", "") +
-                ("," if "entry_date" in posted_params else "") + "lte." + end_date
-            )
-            journal_params["entry_date"] = (
-                journal_params.get("entry_date", "") +
-                ("," if "entry_date" in journal_params else "") + "lte." + end_date
-            )
-            cashbook_params["transaction_date"] = (
-                cashbook_params.get("transaction_date", "") +
-                ("," if "transaction_date" in cashbook_params else "") + "lte." + end_date
-            )
+        for params, column in (
+            (posted_params, "entry_date"),
+            (journal_params, "entry_date"),
+            (cashbook_params, "transaction_date"),
+        ):
+            filters = []
+            if start_date:
+                filters.append("gte." + start_date)
+            if end_date:
+                filters.append("lte." + end_date)
+            if filters:
+                params[column] = filters
 
         jobs = {
             "trial_balance": ("accounting_trial_balance", {
@@ -258,6 +253,7 @@ class FinanceWorkspaceView(APIView):
             "staff_role": role,
             "read_only": True,
             "date_range": {"start_date": start_date, "end_date": end_date},
+            "summary_basis": {"trial_balance": "all_posted_history", "ledger_activity": "selected_date_range"},
             "summary": {
                 **_account_totals(trial_balance),
                 "posted_debits_in_range": _money(debit_total),
