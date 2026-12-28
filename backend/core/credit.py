@@ -45,7 +45,7 @@ CREDIT_API_ROLES = (MEMBER_READERS | BALANCE_READERS | LOAN_READERS |
 CREDIT_TABLES = {
     "members", "member_balances", "loans", "loan_guarantors", "ledger",
     "loan_products", "loan_assessments", "loan_documents",
-    "loan_repayment_schedule",
+    "loan_repayment_schedule", "recovery_cases", "recovery_interactions",
 }
 
 
