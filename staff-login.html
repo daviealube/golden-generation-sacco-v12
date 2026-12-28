@@ -4974,8 +4974,11 @@ window.loadExpandedHR=loadExpandedHR;
    ["Assets",financeMoney(summary.assets)],["Liabilities",financeMoney(summary.liabilities)],
    ["Equity",financeMoney(summary.equity)],["Income",financeMoney(summary.income)],
    ["Expenses",financeMoney(summary.expenses)],["Net surplus",financeMoney(summary.net_surplus)],
+   ["Posted debits in range",financeMoney(summary.posted_debits_in_range)],
+   ["Posted credits in range",financeMoney(summary.posted_credits_in_range)],
    ["Open accounting periods",summary.open_accounting_periods||0],
-   ["Open bank reconciliations",summary.open_bank_reconciliations||0]
+   ["Open bank reconciliations",summary.open_bank_reconciliations||0],
+   ["Journal entries returned",summary.journals_returned||0]
   ];
   $("pyFinanceStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
   var tb=datasets.trial_balance||[];
