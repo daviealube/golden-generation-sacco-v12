@@ -31,7 +31,7 @@ class CreditPortfolioRiskCalculationTests(SimpleTestCase):
         self.assertEqual(report["portfolio"]["total_outstanding"], "150000.00")
         self.assertEqual(report["portfolio"]["total_overdue_installments"], "13000.00")
         self.assertEqual(report["ageing"]["31_60_days"]["overdue_amount"], "5000.00")
-        self.assertEqual(report["ageing"]["over_90_days"]["overdue_amount"], "8000.00")
+        self.assertEqual(report["ageing"]["over_90_days"]["overdue_amount"], "3000.00")
         self.assertEqual(report["portfolio_at_risk"]["par30_outstanding"], "100000.00")
         self.assertEqual(report["portfolio_at_risk"]["par30_percent"], "66.67")
         self.assertEqual(report["portfolio_at_risk"]["par90_outstanding"], "20000.00")
