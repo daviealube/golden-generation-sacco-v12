@@ -1,6 +1,8 @@
 from datetime import timedelta
 from decimal import Decimal
+from io import BytesIO
 from types import SimpleNamespace
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
@@ -187,6 +189,24 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
             _write_credit_record("caller-jwt", "loans", "PATCH", {"status": "approved"})
         with self.assertRaises(ValueError):
             _write_credit_record("caller-jwt", "recovery_cases", "DELETE", {"status": "closed"})
+
+    def test_duplicate_recovery_case_conflict_returns_http_409(self):
+        import json
+        from rest_framework.exceptions import APIException
+        from core.credit import _write_credit_record
+        body = json.dumps({
+            "code": "23505",
+            "message": "duplicate key value violates unique constraint",
+        }).encode("utf-8")
+        conflict = HTTPError("https://example.test", 409, "Conflict", {}, BytesIO(body))
+        with patch("core.credit.urlopen", side_effect=conflict):
+            with self.assertRaises(APIException) as raised:
+                _write_credit_record(
+                    "caller-jwt", "recovery_cases", "POST",
+                    {"loan_id": "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"},
+                )
+        self.assertEqual(raised.exception.status_code, 409)
+        self.assertIn("already exists", str(raised.exception.detail))
 
     def test_sensitive_credit_actions_keep_separate_role_scopes(self):
         from core.credit import RPC_ACTIONS

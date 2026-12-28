@@ -770,12 +770,19 @@ def _write_credit_record(access_token, table, method, payload, filters=None):
         try:
             detail = json.loads(raw)
             message = detail.get("message") or detail.get("details") or "Credit recovery action was rejected."
+            database_code = detail.get("code")
         except (ValueError, AttributeError):
             message = "Credit recovery action was rejected."
+            database_code = None
         if exc.code in (401, 403):
             raise PermissionDenied(message) from exc
+        if database_code == "23505":
+            message = "A recovery case already exists for this loan. Ask an administrator to review its assignment."
+            status_code = 409
+        else:
+            status_code = 400 if 400 <= exc.code < 500 else 502
         error = APIException(message)
-        error.status_code = 400 if 400 <= exc.code < 500 else 502
+        error.status_code = status_code
         raise error from exc
     except (URLError, TimeoutError, OSError) as exc:
         raise CreditDataUnavailable() from exc
