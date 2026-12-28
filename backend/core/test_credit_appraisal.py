@@ -44,6 +44,17 @@ class CreditAppraisalCalculationTests(SimpleTestCase):
         self.assertEqual(result["decision"], "human_review_required")
         self.assertEqual(result["risk_level"], "moderate")
 
+    def test_deposit_multiple_limit_deducts_existing_loan_exposure_and_fee_is_disclosed(self):
+        from core.credit_appraisal import build_appraisal
+        loan = dict(self.loan, fee_amount="1000")
+        balance = dict(self.balance, loan_outstanding="20000")
+        result = build_appraisal(loan, self.member, balance, self.product, [
+            {"pledged_amount": "60000", "status": "accepted"},
+        ])
+        self.assertEqual(result["capacity"]["product_limit"], "130000.00")
+        self.assertEqual(result["requested"]["fee_amount"], "1000.00")
+        self.assertEqual(result["repayment"]["estimated_total_cost_including_fee"], "107618.56")
+
     def test_flat_monthly_rate_is_not_mistaken_for_annual_rate(self):
         from core.credit_appraisal import _repayment
         payment, interest = _repayment(Decimal("10000"), Decimal("5"), "month", "flat", 3)
