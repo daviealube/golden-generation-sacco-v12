@@ -867,7 +867,7 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
   <div class="stats" id="roleHomeStats"></div>
   <div class="card" id="pyGovernanceAuditSnapshot" data-roles="supervisory_committee" style="margin:18px 0">
    <div class="section-head"><div><div class="eyebrow">INDEPENDENT FINANCIAL OVERSIGHT</div><h3 style="margin:5px 0">Accounting audit activity</h3><p class="note">Read-only accounting audit events available to the Supervisory Committee.</p></div><button class="btn gold" id="pyGovernanceAuditRefresh" type="button">Refresh audit feed</button></div>
-   <div id="pyGovernanceAuditMessage" class="note" aria-live="polite">Audit feed loads from the Python finance service.</div><div class="scroll" id="pyGovernanceAuditRows"></div>
+   <div id="pyGovernanceAuditMessage" class="note" aria-live="polite">Audit feed is staged until an approved public Vercel API domain is configured.</div><div class="scroll" id="pyGovernanceAuditRows"></div>
   </div>
 
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
@@ -1689,7 +1689,7 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
   <div class="card" id="pyFinanceSnapshot" data-roles="accountant,admin,ceo,internal_auditor,board_chair,board_treasurer" style="margin:18px 0">
    <div class="section-head"><div><div class="eyebrow">PYTHON FINANCIAL INTELLIGENCE</div><h3 style="margin:5px 0">Accounting performance snapshot</h3><p class="note">Read-only reporting from the Python finance service. Existing accounting controls remain separate.</p></div><button class="btn gold" id="pyFinanceRefresh" type="button">Refresh snapshot</button></div>
    <div class="form" style="margin:10px 0"><div><label for="pyFinanceFrom">Activity from</label><input id="pyFinanceFrom" type="date"></div><div><label for="pyFinanceTo">Activity to</label><input id="pyFinanceTo" type="date"></div><div><button class="btn" id="pyFinanceApply" type="button">Apply date range</button></div></div>
-   <div id="pyFinanceMessage" class="note" aria-live="polite">Python financial reporting will load when the Vercel backend is available.</div>
+   <div id="pyFinanceMessage" class="note" aria-live="polite">Python reporting is staged. An approved public Vercel API domain must be configured before browser access.</div>
    <div class="stats" id="pyFinanceStats"></div>
    <div class="card scroll"><h3>Trial balance summary</h3><div id="pyFinanceTrialBalance"></div></div>
    <div class="card scroll"><h3>Recent posted ledger activity</h3><div id="pyFinanceLedger"></div></div>
@@ -4942,7 +4942,7 @@ window.loadExpandedHR=loadExpandedHR;
 <script id="ggs-python-finance-snapshot-v1">
 (function(){
  if(!window.$||!window.esc)return;
- var PYTHON_FINANCE_API=window.GGS_PYTHON_API_BASE||"https://backend-gold-six-74.vercel.app/api/v1";
+ var PYTHON_FINANCE_API=window.GGS_PYTHON_API_BASE||"";
  function financeMoney(value){
   var n=Number(value);return "KES "+(Number.isFinite(n)?n:0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
  }
@@ -4955,6 +4955,7 @@ window.loadExpandedHR=loadExpandedHR;
   return '<table><thead><tr>'+headers.map(function(h){return '<th>'+esc(h)+'</th>';}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
  }
  async function financeRequest(path){
+  if(!PYTHON_FINANCE_API)throw new Error("The Vercel backend currently has only an SSO-protected vercel.app hostname. Configure an approved public API domain before browser access.");
   if(!S||!S.a)throw new Error("Your staff session is not available. Sign in again.");
   if(Date.now()>S.exp-60000){
    try{setS(await auth("token?grant_type=refresh_token",{refresh_token:S.r}));}
