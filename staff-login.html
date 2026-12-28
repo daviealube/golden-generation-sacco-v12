@@ -2002,7 +2002,7 @@ b.textContent="";b.appendChild(icon);b.appendChild(text);
 }
 });
 }
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoveryAssignees:[],recoveryCandidates:[],recoverySchedule:[],creditMemberSummaries:[],creditLoanSummaries:[],creditDataQuality:{complete:false,truncated_datasets:[]},complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[],creditPythonLoaded:false,creditMetrics:{}};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoveryAssignees:[],recoveryCandidates:[],recoverySchedule:[],creditMemberSummaries:[],creditLoanSummaries:[],creditOverdueLoans:[],creditDataQuality:{complete:false,truncated_datasets:[]},complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[],creditPythonLoaded:false,creditMetrics:{}};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -2090,22 +2090,22 @@ async function load(){
     employeeSelfServiceRoles.includes(role)?api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50"):Promise.resolve([]),
     api("ict_support_tickets?select=id,ticket_no,title,category,priority,status,resolution_notes,created_at,resolved_at&created_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_shift_assignments?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=shift_date.desc&limit=100"),api("hr_overtime_requests?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),api("hr_employee_benefits?select=*,hr_benefit_plans(plan_name,benefit_type)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_safety_incidents?select=id,incident_date,location,incident_type,severity,status,resolution_note&reported_by=eq."+encodeURIComponent(S.uid)+"&order=incident_date.desc&limit=100"),api("hr_employee_competencies?select=*,hr_competency_catalog(competency_name,competency_category)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_career_development_plans?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_payroll_entries?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),rpc("get_my_released_payroll_periods",{}),api("hr_leave_entitlements?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=leave_year.desc&limit=100")]);
   var creditApiRoles=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
-  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];
+  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];D.creditOverdueLoans=[];
   if(creditApiRoles.includes(role)){
    try{
     var creditResponse=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/workspace/",{method:"GET",headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}});
     var creditPayload=await creditResponse.json().catch(function(){return {};});
-    var creditKeys=["members","balances","loans","guarantors","ledger","products","assessments","documents","repayment_schedule","recovery_cases","recovery_interactions","recovery_assignees","recovery_candidates","member_credit_summaries","loan_credit_summaries"];
+    var creditKeys=["members","balances","loans","guarantors","ledger","products","assessments","documents","repayment_schedule","recovery_cases","recovery_interactions","recovery_assignees","recovery_candidates","member_credit_summaries","loan_credit_summaries","overdue_loan_summaries"];
     if(!creditResponse.ok||creditPayload.access_scope!=="credit_workspace"||!creditPayload.datasets||creditKeys.some(function(k){return !Array.isArray(creditPayload.datasets[k]);}))throw new Error(creditPayload.detail||"Python Credit workspace returned an incomplete response.");
     var cd=creditPayload.datasets;
-    r[0]=cd.members;r[1]=cd.balances;r[2]=cd.loans;r[3]=cd.guarantors;r[4]=cd.ledger;r[5]=cd.products;r[6]=cd.assessments;r[7]=cd.documents;r[11]=cd.repayment_schedule;r[9]=cd.recovery_cases;r[10]=cd.recovery_interactions;D.recoveryAssignees=cd.recovery_assignees;D.recoveryCandidates=cd.recovery_candidates;D.creditMemberSummaries=cd.member_credit_summaries;D.creditLoanSummaries=cd.loan_credit_summaries;D.creditDataQuality=creditPayload.data_quality||{complete:false,truncated_datasets:[]};
+    r[0]=cd.members;r[1]=cd.balances;r[2]=cd.loans;r[3]=cd.guarantors;r[4]=cd.ledger;r[5]=cd.products;r[6]=cd.assessments;r[7]=cd.documents;r[11]=cd.repayment_schedule;r[9]=cd.recovery_cases;r[10]=cd.recovery_interactions;D.recoveryAssignees=cd.recovery_assignees;D.recoveryCandidates=cd.recovery_candidates;D.creditMemberSummaries=cd.member_credit_summaries;D.creditLoanSummaries=cd.loan_credit_summaries;D.creditOverdueLoans=cd.overdue_loan_summaries;D.creditDataQuality=creditPayload.data_quality||{complete:false,truncated_datasets:[]};
     D.creditMetrics=creditPayload.metrics||{};D.creditPythonLoaded=true;
     console.info("Python Credit workspace loaded",creditPayload.dataset_count,"datasets.");
    }catch(creditPythonError){
     D.creditPythonError=creditPythonError&&creditPythonError.message?creditPythonError.message:"Python Credit service unavailable.";
     D.creditPythonLoaded=false;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};
     r[0]=[];r[1]=[];r[2]=[];r[3]=[];r[4]=[];r[5]=[];r[6]=[];r[7]=[];r[9]=[];r[10]=[];r[11]=[];
-    D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];
+    D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];D.creditOverdueLoans=[];
     console.error("Python Credit workspace unavailable; Credit data has not been loaded.",creditPythonError);
     toast("Credit service unavailable. Credit records were not loaded; please refresh shortly.");
    }
@@ -4282,24 +4282,23 @@ function tcDraw(){
     return '<tr><td>'+new Date(x.posted_at).toLocaleString("en-KE")+'</td><td>'+esc(x.members&&x.members.full_name)+' ('+esc(x.members&&x.members.member_no)+')</td><td>'+esc(acctName(x.account))+'</td><td>'+esc(x.mpesa_receipt)+(d?' <span class="tl-bad">duplicate</span>':'')+'</td><td class="n">'+kes(x.amount)+'</td></tr>'}).join("")||'<tr><td colspan="5" class="note">No collections in this period.</td></tr>')+'</table></div>'+(COLL.length>=1000?'<p class="note">Only the latest 1,000 entries are shown. Choose a shorter period.</p>':'');
 }
 
-/* 3. Overdue loans */
+/* 3. Overdue loans · Python-calculated instalment arrears */
 function toRow(r){
-  var l=r.l,m=memById(l.member_id)||{},g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}).map(function(x){return esc(x.members&&x.members.full_name)}).join(", ");
-  return '<tr><td>'+esc(l.members&&l.members.full_name)+'<br><small>'+esc(l.members&&l.members.member_no)+'</small></td><td>'+esc(m.phone)+'</td><td>'+esc(l.loan_products&&l.loan_products.name)+'</td><td class="n">'+kes(l.outstanding)+'</td><td>'+r.mat.toLocaleDateString("en-KE")+'</td><td class="n">'+(r.d>0?r.d+' days late':(-r.d)+' days left')+'</td><td>'+(g||"none")+'</td></tr>';
+  var m=memById(r.member_id)||{},g=D.gs.filter(function(x){return x.loan_id===r.loan_id&&x.status==="accepted"}).map(function(x){return esc(x.members&&x.members.full_name)}).join(", ");
+  return '<tr><td>'+esc(r.member_name)+'<br><small>'+esc(r.member_no)+'</small></td><td>'+esc(m.phone)+'</td><td>'+esc(r.product_name)+'</td><td class="n">'+kes(r.outstanding)+'</td><td class="n">'+kes(r.arrears_amount)+'</td><td>'+esc(r.earliest_overdue_date)+'</td><td class="n">'+esc(r.days_past_due)+' days</td><td class="n">'+esc(r.overdue_installment_count)+'</td><td>'+(g||"none")+'</td></tr>';
 }
-function toTable(rows,empty){return '<div class="card scroll"><table><tr><th>Member</th><th>Phone</th><th>Loan</th><th class="n">Outstanding</th><th>Due date</th><th class="n">Status</th><th>Guarantors</th></tr>'+(rows.map(toRow).join("")||'<tr><td colspan="7" class="note">'+empty+'</td></tr>')+'</table></div>'}
+function toTable(rows,empty){return '<div class="card scroll"><table><tr><th>Member</th><th>Phone</th><th>Loan</th><th class="n">Outstanding</th><th class="n">Arrears</th><th>Oldest overdue date</th><th class="n">Days late</th><th class="n">Instalments</th><th>Guarantors</th></tr>'+(rows.map(toRow).join("")||'<tr><td colspan="9" class="note">'+empty+'</td></tr>')+'</table></div>'}
 function toDraw(){
-  var now=new Date(),rows=[];
-  D.loans.forEach(function(l){
-    if(l.status!=="disbursed"||!(+l.outstanding>0)||!l.disbursed_at)return;
-    var mat=new Date(l.disbursed_at);mat.setMonth(mat.getMonth()+(+l.months||0));
-    rows.push({l:l,mat:mat,d:Math.floor((now-mat)/864e5)});
-  });
-  var late=rows.filter(function(r){return r.d>0}).sort(function(a,b){return b.d-a.d}),soon=rows.filter(function(r){return r.d<=0&&r.d>=-30}).sort(function(a,b){return b.d-a.d});
-  var risk=late.reduce(function(a,r){return a+(+r.l.outstanding||0)},0);
-  $("toOut").innerHTML=tStats([["Loans past their period",late.length],["Amount outstanding on them",kes(risk)],["Due in the next 30 days",soon.length]])+
-   '<h2>Past their repayment period</h2>'+toTable(late,"No overdue loans.")+'<h2>Due in the next 30 days</h2>'+toTable(soon,"None due soon.")+
-   '<p class="note">Based on the disbursement date plus the loan period. Instalment-level arrears need a repayment schedule table in the database.</p>';
+  if(!D.creditPythonLoaded){$("toOut").innerHTML='<div class="card note">Python Credit data is unavailable. Instalment arrears have not been estimated in the browser.</div>';return;}
+  var M=D.creditMetrics||{},late=D.creditOverdueLoans||[];
+  $("toOut").innerHTML=tStats([
+    ["Loans with overdue instalments",M.overdue_loan_count||0],
+    ["Outstanding on overdue loans",kes(M.overdue_loan_outstanding_total)],
+    ["Unpaid instalment arrears",kes(M.overdue_installment_amount)],
+    ["Overdue instalments",M.overdue_installment_count||0],
+    ["Instalments due next 30 days",M.repayments_due_next_30_days||0]
+  ])+'<h2>Past-due instalments by loan</h2>'+toTable(late,"No overdue unpaid instalments.")+
+  '<p class="note">Arrears are calculated from the repayment schedule, subtracting principal and interest already paid. Loan maturity dates are not used as a substitute for instalment arrears.</p>';
 }
 
 /* 4. Loan limit check */
@@ -4307,6 +4306,7 @@ var TP=null;
 async function tlProducts(){if(TP)return TP;TP=D.creditPythonLoaded?D.products:await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,needs_guarantors&order=name");return TP}
 function tlInit(){
   var limitTab=document.querySelector("#toolNav [data-tool=\"telig\"]");if(limitTab)limitTab.hidden=role==="teller";
+  var overdueTab=document.querySelector("#toolNav [data-tool=\"tover\"]");if(overdueTab)overdueTab.hidden=role==="teller";
   $("tlM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
 }
 async function tlRun(){

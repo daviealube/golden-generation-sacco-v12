@@ -13,7 +13,7 @@ from rest_framework.exceptions import ValidationError
 from core.credit import (
     CreditActionView, CreditRecoveryCaseView, CreditRecoveryInteractionView,
     _build_loan_credit_summaries, _build_member_credit_summaries,
-    _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule,
+    _build_overdue_loan_summaries, _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule,
     _table_get_all, _validate_rpc_payload,
 )
 
@@ -457,3 +457,48 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
         self.assertEqual(summaries[0]["accepted_guarantor_count"], 2)
         self.assertEqual(summaries[0]["accepted_pledged_total"], "2000.25")
         self.assertEqual(summaries[0]["total_guarantor_count"], 3)
+
+
+    def test_overdue_loan_summaries_use_actual_unpaid_instalments(self):
+        today = timezone.localdate()
+        schedules = _enrich_repayment_schedule([
+            {
+                "loan_id": "loan-1",
+                "due_date": (today - timedelta(days=14)).isoformat(),
+                "installment_amount": "1000",
+                "principal_paid": "200",
+                "interest_paid": "100",
+                "status": "partial",
+            },
+            {
+                "loan_id": "loan-1",
+                "due_date": (today - timedelta(days=4)).isoformat(),
+                "installment_amount": "500",
+                "principal_paid": "0",
+                "interest_paid": "0",
+                "status": "pending",
+            },
+            {
+                "loan_id": "loan-2",
+                "due_date": (today + timedelta(days=2)).isoformat(),
+                "installment_amount": "500",
+                "principal_paid": "0",
+                "interest_paid": "0",
+                "status": "pending",
+            },
+        ], today)
+        rows = _build_overdue_loan_summaries([
+            {
+                "id": "loan-1", "member_id": "member-1", "status": "disbursed",
+                "outstanding": "4000", "members": {"full_name": "Member One", "member_no": "GGS001"},
+                "loan_products": {"name": "Ordinary Loan"},
+            },
+            {"id": "loan-2", "status": "disbursed", "outstanding": "3000"},
+            {"id": "loan-3", "status": "approved", "outstanding": "0"},
+        ], schedules)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["loan_id"], "loan-1")
+        self.assertEqual(rows[0]["arrears_amount"], "1200.00")
+        self.assertEqual(rows[0]["overdue_installment_count"], 2)
+        self.assertEqual(rows[0]["days_past_due"], 14)
+        self.assertEqual(rows[0]["member_name"], "Member One")

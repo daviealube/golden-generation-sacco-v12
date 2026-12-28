@@ -232,6 +232,52 @@ def _build_loan_credit_summaries(loans, guarantors):
     } for loan_id, summary in by_loan.items()]
 
 
+def _build_overdue_loan_summaries(loans, schedules):
+    """Aggregate real instalment arrears by loan; never infer arrears from loan maturity."""
+    by_loan = {}
+    for row in schedules:
+        loan_id = str(row.get("loan_id") or "")
+        days_late = row.get("days_late")
+        unpaid = _money(row.get("unpaid_amount"))
+        if not loan_id or days_late is None or int(days_late) <= 0 or unpaid <= 0:
+            continue
+        item = by_loan.setdefault(loan_id, {
+            "arrears_amount": Decimal("0"),
+            "overdue_installment_count": 0,
+            "days_past_due": 0,
+            "earliest_overdue_date": str(row.get("due_date") or ""),
+        })
+        item["arrears_amount"] += unpaid
+        item["overdue_installment_count"] += 1
+        item["days_past_due"] = max(item["days_past_due"], int(days_late))
+        due_date = str(row.get("due_date") or "")
+        if due_date and (not item["earliest_overdue_date"] or due_date < item["earliest_overdue_date"]):
+            item["earliest_overdue_date"] = due_date
+
+    summaries = []
+    for loan in loans:
+        loan_id = str(loan.get("id") or "")
+        arrears = by_loan.get(loan_id)
+        outstanding = _money(loan.get("outstanding"))
+        if loan.get("status") != "disbursed" or outstanding <= 0 or not arrears:
+            continue
+        member = loan.get("members") or {}
+        product = loan.get("loan_products") or {}
+        summaries.append({
+            "loan_id": loan_id,
+            "member_id": str(loan.get("member_id") or ""),
+            "member_name": member.get("full_name") or "",
+            "member_no": member.get("member_no") or "",
+            "product_name": product.get("name") or "",
+            "outstanding": str(outstanding.quantize(Decimal("0.01"))),
+            "arrears_amount": str(arrears["arrears_amount"].quantize(Decimal("0.01"))),
+            "overdue_installment_count": arrears["overdue_installment_count"],
+            "days_past_due": arrears["days_past_due"],
+            "earliest_overdue_date": arrears["earliest_overdue_date"],
+        })
+    return sorted(summaries, key=lambda row: (-row["days_past_due"], row["earliest_overdue_date"]))
+
+
 def _credit_metrics(datasets):
     loans = datasets.get("loans", [])
     assessments = datasets.get("assessments", [])
@@ -320,6 +366,11 @@ def _credit_metrics(datasets):
         "repayments_due_next_30_days": due_soon,
         "overdue_installment_count": overdue_count,
         "overdue_installment_amount": str(overdue_amount.quantize(Decimal("0.01"))),
+        "overdue_loan_count": len(datasets.get("overdue_loan_summaries", [])),
+        "overdue_loan_outstanding_total": str(sum(
+            (_money(row.get("outstanding")) for row in datasets.get("overdue_loan_summaries", [])),
+            Decimal("0"),
+        ).quantize(Decimal("0.01"))),
         "loan_product_count": len(datasets.get("products", [])),
         "repayment_schedule_rows": len(schedules),
         "recovery_eligible_loan_count": len(recovery_candidates),
@@ -443,6 +494,9 @@ class CreditWorkspaceView(APIView):
         )
         datasets["loan_credit_summaries"] = _build_loan_credit_summaries(
             datasets["loans"], datasets["guarantors"]
+        )
+        datasets["overdue_loan_summaries"] = _build_overdue_loan_summaries(
+            datasets["loans"], datasets["repayment_schedule"]
         )
         return Response({
             "access_scope": "credit_workspace",
