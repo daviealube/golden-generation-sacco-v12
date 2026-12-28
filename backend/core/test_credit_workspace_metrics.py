@@ -1,12 +1,18 @@
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.test import SimpleTestCase
+from rest_framework.test import APIRequestFactory, force_authenticate
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from core.credit import _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule, _table_get_all, _validate_rpc_payload
+from core.credit import (
+    CreditRecoveryCaseView, CreditRecoveryInteractionView,
+    _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule,
+    _table_get_all, _validate_rpc_payload,
+)
 
 
 class CreditWorkspaceMetricsTests(SimpleTestCase):
@@ -182,3 +188,83 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
         self.assertEqual(RPC_ACTIONS["disburse_loan"]["roles"], {"admin", "teller"})
         self.assertEqual(RPC_ACTIONS["record_repayment"]["roles"], {"admin", "teller"})
         self.assertEqual(RPC_ACTIONS["verify_loan_document"]["roles"], {"loans_officer"})
+
+
+    def test_recovery_officer_can_open_only_an_overdue_disbursed_case(self):
+        today = timezone.localdate()
+        loan_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        user_id = "3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23"
+        factory = APIRequestFactory()
+        request = factory.post("/api/v1/credit/recovery/cases/", {
+            "loan_id": loan_id,
+            "risk_level": "high",
+            "case_notes": "Follow up on missed instalment.",
+        }, format="json")
+        force_authenticate(request, user=SimpleNamespace(id=user_id, is_authenticated=True), token="caller-jwt")
+        with patch("core.views.resolve_staff_profile", return_value={"role": "recovery_officer"}), \
+             patch("core.credit._table_get") as table_get, \
+             patch("core.credit._write_credit_record") as write_record:
+            table_get.side_effect = [
+                [{"id": loan_id, "status": "disbursed", "outstanding": "5000"}],
+                [{
+                    "due_date": (today - timedelta(days=5)).isoformat(),
+                    "installment_amount": "900",
+                    "principal_paid": "100",
+                    "interest_paid": "100",
+                    "status": "partial",
+                }],
+            ]
+            write_record.return_value = {"id": "4d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f24"}
+            response = CreditRecoveryCaseView.as_view()(request)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(write_record.call_args.args[3]["assigned_to"], user_id)
+        self.assertEqual(write_record.call_args.args[3]["opened_by"], user_id)
+
+    def test_recovery_case_cannot_open_without_overdue_unpaid_instalment(self):
+        today = timezone.localdate()
+        loan_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        factory = APIRequestFactory()
+        request = factory.post("/api/v1/credit/recovery/cases/", {
+            "loan_id": loan_id,
+        }, format="json")
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "recovery_officer"}), \
+             patch("core.credit._table_get") as table_get, \
+             patch("core.credit._write_credit_record") as write_record:
+            table_get.side_effect = [
+                [{"id": loan_id, "status": "disbursed", "outstanding": "5000"}],
+                [{
+                    "due_date": (today + timedelta(days=5)).isoformat(),
+                    "installment_amount": "900",
+                    "principal_paid": "0",
+                    "interest_paid": "0",
+                    "status": "pending",
+                }],
+            ]
+            response = CreditRecoveryCaseView.as_view()(request)
+        self.assertEqual(response.status_code, 400)
+        write_record.assert_not_called()
+
+    def test_recovery_interaction_requires_valid_promise_details(self):
+        case_id = "4d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f24"
+        factory = APIRequestFactory()
+        request = factory.post(
+            "/api/v1/credit/recovery/cases/" + case_id + "/interactions/",
+            {"channel": "phone", "outcome": "promise_to_pay", "summary": "Member promises to pay."},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "recovery_officer"}), \
+             patch("core.credit._table_get", return_value=[{"id": case_id}]), \
+             patch("core.credit._write_credit_record") as write_record:
+            response = CreditRecoveryInteractionView.as_view()(request, case_id=case_id)
+        self.assertEqual(response.status_code, 400)
+        write_record.assert_not_called()
