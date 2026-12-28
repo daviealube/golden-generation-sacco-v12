@@ -182,7 +182,7 @@ class ApiFoundationTests(SimpleTestCase):
             self.assertIn(table, {
                 "members", "member_balances", "loans", "loan_guarantors",
                 "ledger", "loan_products", "loan_assessments", "loan_documents",
-                "loan_repayment_schedule",
+                "loan_repayment_schedule", "recovery_cases", "recovery_interactions",
             })
             return []
 
@@ -193,8 +193,11 @@ class ApiFoundationTests(SimpleTestCase):
         payload = response.json()
         self.assertEqual(payload["access_scope"], "credit_workspace")
         self.assertEqual(payload["staff_role"], "credit_officer")
-        self.assertEqual(payload["dataset_count"], 8)
-        self.assertEqual(table_get.call_count, 8)
+        self.assertEqual(payload["dataset_count"], 11)
+        self.assertEqual(table_get.call_count, 11)
+        self.assertTrue(payload["data_quality"]["complete"])
+        self.assertEqual(payload["datasets"]["recovery_cases"], [])
+        self.assertEqual(payload["datasets"]["recovery_interactions"], [])
         self.assertEqual(payload["metrics"]["applications_needing_review"], 0)
 
     def test_credit_workspace_is_denied_to_unrelated_staff_roles(self):
@@ -223,8 +226,8 @@ class ApiFoundationTests(SimpleTestCase):
             "members": [{"status": "active"}, {"status": "pending"}],
         })
         self.assertEqual(metrics["outstanding_disbursed_total"], "1250.30")
-        self.assertEqual(metrics["applications_needing_review"], 1)
-        self.assertEqual(metrics["applications_to_assess"], 2)
+        self.assertEqual(metrics["applications_needing_review"], 2)
+        self.assertEqual(metrics["applications_to_assess"], 1)
         self.assertEqual(metrics["approved_for_disbursement"], 1)
         self.assertEqual(metrics["board_review_queue"], 1)
         self.assertEqual(metrics["draft_assessments"], 1)
