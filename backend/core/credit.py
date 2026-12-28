@@ -20,7 +20,7 @@ from rest_framework.views import APIView
 # These role groups mirror the existing Credit-related Supabase read scopes.
 # Supabase RLS remains authoritative for every row returned by PostgREST.
 MEMBER_READERS = {"admin", "ceo", "teller", "loans_officer", "credit_officer",
-                  "board_credit", "member_services", "compliance_officer",
+                  "board_credit", "member_services", "recovery_officer", "compliance_officer",
                   "internal_auditor", "board_chair"}
 BALANCE_READERS = {"admin", "ceo", "teller", "loans_officer", "credit_officer",
                    "board_credit", "compliance_officer", "internal_auditor",
@@ -39,15 +39,17 @@ ASSESSMENT_READERS = {"admin", "loans_officer", "credit_officer", "board_credit"
                       "ceo", "compliance_officer", "internal_auditor"}
 SCHEDULE_READERS = {"recovery_officer", "admin", "ceo", "credit_officer",
                     "compliance_officer", "internal_auditor"}
+RECOVERY_READERS = {"recovery_officer", "admin", "ceo", "credit_officer",
+                    "compliance_officer", "internal_auditor"}
 
 CREDIT_API_ROLES = (MEMBER_READERS | BALANCE_READERS | LOAN_READERS |
                     GUARANTOR_READERS | LEDGER_READERS | PRODUCT_READERS |
-                    ASSESSMENT_READERS | SCHEDULE_READERS)
+                    ASSESSMENT_READERS | SCHEDULE_READERS | RECOVERY_READERS)
 
 CREDIT_TABLES = {
     "members", "member_balances", "loans", "loan_guarantors", "ledger",
     "loan_products", "loan_assessments", "loan_documents",
-    "loan_repayment_schedule",
+    "loan_repayment_schedule", "recovery_cases", "recovery_interactions", "staff",
 }
 
 
@@ -92,6 +94,77 @@ def _money(value):
         return Decimal("0")
 
 
+def _table_get_all(access_token, table, params, page_size=1000, max_rows=20000):
+    """Read a bounded, deterministically ordered dataset through caller-scoped RLS."""
+    rows = []
+    while len(rows) < max_rows:
+        page_params = dict(params)
+        requested = min(page_size, max_rows - len(rows))
+        page_params["limit"] = str(requested)
+        page_params["offset"] = str(len(rows))
+        page = _table_get(access_token, table, page_params)
+        rows.extend(page)
+        if len(page) < requested:
+            return rows, False
+    probe_params = dict(params)
+    probe_params["limit"] = "1"
+    probe_params["offset"] = str(max_rows)
+    return rows, bool(_table_get(access_token, table, probe_params))
+
+
+def _enrich_repayment_schedule(rows, as_at=None):
+    """Attach authoritative Python-calculated repayment values for presentation."""
+    today = as_at or timezone.localdate()
+    enriched = []
+    for source in rows:
+        row = dict(source)
+        try:
+            due_date = date.fromisoformat(str(row.get("due_date"))[:10])
+            days_late = (today - due_date).days
+        except (TypeError, ValueError):
+            days_late = None
+        unpaid = max(
+            Decimal("0"),
+            _money(row.get("installment_amount"))
+            - _money(row.get("principal_paid"))
+            - _money(row.get("interest_paid")),
+        )
+        row["unpaid_amount"] = str(unpaid.quantize(Decimal("0.01")))
+        row["days_late"] = max(0, days_late) if days_late is not None else None
+        enriched.append(row)
+    return enriched
+
+
+def _build_recovery_candidates(loans, schedules):
+    """Build the arrears-eligible recovery list in Python for authorised staff."""
+    arrears_by_loan = {}
+    for row in schedules:
+        loan_id = str(row.get("loan_id") or "")
+        days_late = row.get("days_late")
+        unpaid = _money(row.get("unpaid_amount"))
+        if not loan_id or days_late is None or int(days_late) <= 0 or unpaid <= 0:
+            continue
+        item = arrears_by_loan.setdefault(loan_id, {
+            "arrears_amount": Decimal("0"),
+            "overdue_installment_count": 0,
+        })
+        item["arrears_amount"] += unpaid
+        item["overdue_installment_count"] += 1
+
+    candidates = []
+    for loan in loans:
+        loan_id = str(loan.get("id") or "")
+        arrears = arrears_by_loan.get(loan_id)
+        outstanding = _money(loan.get("outstanding"))
+        if loan.get("status") != "disbursed" or not outstanding.is_finite() or outstanding <= 0 or not arrears:
+            continue
+        candidate = dict(loan)
+        candidate["arrears_amount"] = str(arrears["arrears_amount"].quantize(Decimal("0.01")))
+        candidate["overdue_installment_count"] = arrears["overdue_installment_count"]
+        candidates.append(candidate)
+    return candidates
+
+
 def _credit_metrics(datasets):
     loans = datasets.get("loans", [])
     assessments = datasets.get("assessments", [])
@@ -99,8 +172,8 @@ def _credit_metrics(datasets):
     guarantors = datasets.get("guarantors", [])
     documents = datasets.get("documents", [])
     schedules = datasets.get("repayment_schedule", [])
-    pending = {"pending", "submitted", "under_review"}
-    assessment_queue = {"guarantors_pending", "under_review", "board_review"}
+    pending = {"draft", "guarantors_pending", "under_review", "board_review"}
+    assessment_queue = {"guarantors_pending", "under_review"}
     disbursed = [row for row in loans if row.get("status") == "disbursed"]
     today = timezone.localdate()
     due_soon = 0
@@ -113,7 +186,7 @@ def _credit_metrics(datasets):
             due_date = date.fromisoformat(str(row.get("due_date"))[:10])
         except (TypeError, ValueError):
             continue
-        unpaid = max(
+        unpaid = _money(row.get("unpaid_amount")) if "unpaid_amount" in row else max(
             Decimal("0"),
             _money(row.get("installment_amount"))
             - _money(row.get("principal_paid"))
@@ -128,15 +201,34 @@ def _credit_metrics(datasets):
             overdue_amount += unpaid
 
     assessment_loan_ids = {str(row.get("loan_id")) for row in assessments}
+    submitted_assessment_loan_ids = {
+        str(row.get("loan_id")) for row in assessments
+        if row.get("assessment_status") == "submitted"
+    }
     documented_loan_ids = {str(row.get("loan_id")) for row in documents}
     loan_status_counts = {}
     for row in loans:
         status = str(row.get("status") or "unknown")
         loan_status_counts[status] = loan_status_counts.get(status, 0) + 1
 
+    recovery_candidates = datasets.get("recovery_candidates", [])
+    recovery_exposure = sum(
+        (_money(row.get("outstanding")) for row in recovery_candidates),
+        Decimal("0"),
+    )
     return {
         "applications_needing_review": sum(row.get("status") in pending for row in loans),
         "applications_to_assess": sum(row.get("status") in assessment_queue for row in loans),
+        "credit_officer_decision_queue": sum(row.get("status") == "under_review" for row in loans),
+        "awaiting_assessment_handover": sum(
+            row.get("status") in assessment_queue and str(row.get("id")) not in submitted_assessment_loan_ids
+            for row in loans
+        ),
+        "board_assessments_missing": sum(
+            row.get("status") == "board_review" and str(row.get("id")) not in submitted_assessment_loan_ids
+            for row in loans
+        ),
+        "completed_credit_decisions": sum(row.get("status") in {"approved", "rejected"} for row in loans),
         "approved_for_disbursement": sum(row.get("status") == "approved" for row in loans),
         "board_review_queue": sum(row.get("status") == "board_review" for row in loans),
         "disbursed_loan_count": len(disbursed),
@@ -146,7 +238,7 @@ def _credit_metrics(datasets):
         "submitted_assessments": sum(row.get("assessment_status") == "submitted" for row in assessments),
         "loan_status_counts": loan_status_counts,
         "guarantor_responses_pending": sum(
-            str(row.get("status") or "").lower() not in {"accepted", "confirmed", "approved"}
+            str(row.get("status") or "").lower() not in {"accepted", "declined", "released"}
             for row in guarantors
         ),
         "documents_pending_verification": sum(
@@ -160,6 +252,19 @@ def _credit_metrics(datasets):
         "overdue_installment_amount": str(overdue_amount.quantize(Decimal("0.01"))),
         "loan_product_count": len(datasets.get("products", [])),
         "repayment_schedule_rows": len(schedules),
+        "recovery_eligible_loan_count": len(recovery_candidates),
+        "recovery_exposure_outstanding": str(recovery_exposure.quantize(Decimal("0.01"))),
+        "recovery_open_cases": sum(
+            str(row.get("status") or "").lower() not in {"resolved", "closed"}
+            for row in datasets.get("recovery_cases", [])
+        ),
+        "recovery_followups_due": sum(
+            1 for row in datasets.get("recovery_cases", [])
+            if row.get("status") not in {"resolved", "closed"}
+            and row.get("next_follow_up")
+            and str(row.get("next_follow_up"))[:10] <= today.isoformat()
+        ),
+        "recovery_interactions_logged": len(datasets.get("recovery_interactions", [])),
     }
 
 class CreditWorkspaceView(APIView):
@@ -177,18 +282,19 @@ class CreditWorkspaceView(APIView):
         if role in MEMBER_READERS:
             jobs["members"] = ("members", {
                 "select": "id,member_no,full_name,phone,national_id,status,auth_user_id",
-                "order": "member_no",
+                "order": "member_no.asc",
             })
         if role in BALANCE_READERS:
-            jobs["balances"] = ("member_balances", {"select": "*"})
+            jobs["balances"] = ("member_balances", {"select": "*", "order": "member_id.asc"})
         if role in LOAN_READERS:
             jobs["loans"] = ("loans", {
                 "select": "*,members(full_name,member_no),loan_products(name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months)",
-                "order": "requested_at.desc",
+                "order": "requested_at.desc,id.asc",
             })
         if role in GUARANTOR_READERS:
             jobs["guarantors"] = ("loan_guarantors", {
-                "select": "loan_id,pledged_amount,status,members(full_name)",
+                "select": "loan_id,guarantor_id,pledged_amount,status,members(full_name)",
+                "order": "loan_id.asc,guarantor_id.asc",
             })
         if role in LEDGER_READERS:
             jobs["ledger"] = ("ledger", {
@@ -197,37 +303,80 @@ class CreditWorkspaceView(APIView):
             })
         if role in PRODUCT_READERS:
             jobs["products"] = ("loan_products", {
-                "select": "code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months",
+                "select": "code,name,rate_pct,rate_period,rate_type,limit_basis,limit_factor,cap_amount,max_months,fee_pct,needs_guarantors,auto_approve,rules",
                 "order": "name",
             })
         if role in ASSESSMENT_READERS:
-            jobs["assessments"] = ("loan_assessments", {"select": "*"})
+            jobs["assessments"] = ("loan_assessments", {"select": "*", "order": "updated_at.desc,loan_id.asc"})
             jobs["documents"] = ("loan_documents", {
-                "select": "*", "order": "uploaded_at.desc",
+                "select": "*", "order": "uploaded_at.desc,id.asc",
             })
         if role in SCHEDULE_READERS:
             jobs["repayment_schedule"] = ("loan_repayment_schedule", {
-                "select": "loan_id,due_date,installment_amount,principal_due,interest_due,principal_paid,interest_paid,status",
-                "status": "neq.paid", "order": "due_date.asc", "limit": "2000",
+                "select": "loan_id,installment_no,due_date,installment_amount,principal_due,interest_due,principal_paid,interest_paid,status",
+                "status": "neq.paid", "order": "due_date.asc,loan_id.asc,installment_no.asc",
+            })
+        if role in RECOVERY_READERS:
+            jobs["recovery_cases"] = ("recovery_cases", {
+                "select": "id,loan_id,assigned_to,status,risk_level,next_follow_up,case_notes,opened_at,updated_at,closed_at",
+                "order": "updated_at.desc,id.asc",
+            })
+            jobs["recovery_interactions"] = ("recovery_interactions", {
+                "select": "id,case_id,channel,outcome,summary,promise_amount,promise_date,created_by,created_at",
+                "order": "created_at.desc,id.asc",
+            })
+        if role == "admin":
+            jobs["recovery_assignees"] = ("staff", {
+                "select": "user_id,staff_no,full_name,role",
+                "role": "eq.recovery_officer",
+                "employment_status": "eq.active",
+                "order": "staff_no",
             })
 
         datasets = {
             "members": [], "balances": [], "loans": [], "guarantors": [],
             "ledger": [], "products": [], "assessments": [], "documents": [],
-            "repayment_schedule": [],
+            "repayment_schedule": [], "recovery_cases": [], "recovery_interactions": [],
+            "recovery_assignees": [], "recovery_candidates": [],
         }
+        paged_datasets = {
+            "members", "balances", "loans", "guarantors", "assessments",
+            "documents", "repayment_schedule", "recovery_cases", "recovery_interactions",
+        }
+        truncated_datasets = []
         with ThreadPoolExecutor(max_workers=8) as executor:
             futures = {
-                executor.submit(_table_get, request.auth, table, params): key
+                executor.submit(
+                    _table_get_all if key in paged_datasets else _table_get,
+                    request.auth, table, params,
+                ): key
                 for key, (table, params) in jobs.items()
             }
             for future in as_completed(futures):
-                datasets[futures[future]] = future.result()
+                key = futures[future]
+                result = future.result()
+                if key in paged_datasets:
+                    datasets[key], truncated = result
+                    if truncated:
+                        truncated_datasets.append(key)
+                else:
+                    datasets[key] = result
 
+        datasets["repayment_schedule"] = _enrich_repayment_schedule(
+            datasets["repayment_schedule"]
+        )
+        datasets["recovery_candidates"] = _build_recovery_candidates(
+            datasets["loans"], datasets["repayment_schedule"]
+        )
         return Response({
             "access_scope": "credit_workspace",
             "staff_role": role,
             "dataset_count": len(jobs),
+            "data_quality": {
+                "complete": not truncated_datasets,
+                "truncated_datasets": sorted(truncated_datasets),
+                "maximum_rows_per_dataset": 20000,
+            },
             "datasets": datasets,
             "metrics": _credit_metrics(datasets),
         })
@@ -240,6 +389,7 @@ RPC_ACTIONS = {
     "verify_loan_document": {"roles": {"loans_officer"}, "required": {"p_document", "p_status"}, "optional": {"p_note"}},
     "decide_loan": {"roles": {"credit_officer", "board_credit"}, "required": {"p_loan", "p_approve"}, "optional": {"p_note"}},
     "disburse_loan": {"roles": {"admin", "teller"}, "required": {"p_loan"}, "optional": set()},
+    "record_repayment": {"roles": {"admin", "teller"}, "required": {"p_loan", "p_amount", "p_receipt"}, "optional": set()},
 }
 
 
@@ -264,6 +414,19 @@ def _validate_rpc_payload(action, payload):
                 raise ValidationError(key + " must be a valid record ID.") from exc
     if "p_product" in payload and (not isinstance(payload["p_product"], str) or not payload["p_product"].strip()):
         raise ValidationError("Choose a valid loan product.")
+    if "p_amount" in payload:
+        try:
+            amount = Decimal(str(payload["p_amount"]))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValidationError("Repayment amount must be a valid number.") from exc
+        if not amount.is_finite() or amount <= 0:
+            raise ValidationError("Repayment amount must be greater than zero.")
+    if "p_receipt" in payload and (
+        not isinstance(payload["p_receipt"], str)
+        or not payload["p_receipt"].strip()
+        or len(payload["p_receipt"].strip()) > 120
+    ):
+        raise ValidationError("A valid M-Pesa receipt reference is required.")
     if "p_principal" in payload:
         try:
             amount = Decimal(str(payload["p_principal"]))
@@ -515,4 +678,284 @@ class LoanDocumentSignedUrlView(APIView):
         signed_url = signed.get("signedURL") or signed.get("signedUrl")
         if not signed_url:
             raise CreditDataUnavailable("A secure document link could not be created.")
+        if not signed_url.startswith(("http://", "https://")):
+            base_url = settings.SUPABASE_URL.rstrip("/")
+            if signed_url.startswith("/storage/v1/"):
+                signed_url = base_url + signed_url
+            elif signed_url.startswith("/"):
+                signed_url = base_url + "/storage/v1" + signed_url
+            else:
+                signed_url = base_url + "/storage/v1/" + signed_url.lstrip("/")
         return Response({"signed_url": signed_url})
+
+
+CREDIT_WRITE_TABLES = {"recovery_cases", "recovery_interactions"}
+RECOVERY_ACTION_ROLES = {"recovery_officer", "admin"}
+RECOVERY_CASE_STATUSES = {"open", "contacted", "promise_to_pay", "escalated", "resolved", "closed"}
+RECOVERY_RISK_LEVELS = {"low", "medium", "high", "critical"}
+RECOVERY_CHANNELS = {"phone", "sms", "whatsapp", "visit", "email", "other"}
+RECOVERY_OUTCOMES = {
+    "no_answer", "contacted", "promise_to_pay", "dispute", "hardship",
+    "refused", "wrong_contact", "other",
+}
+
+
+def _recovery_date(value, field_name, required=False):
+    from rest_framework.exceptions import ValidationError
+
+    if value in (None, ""):
+        if required:
+            raise ValidationError(field_name + " is required.")
+        return None
+    try:
+        return date.fromisoformat(str(value)[:10]).isoformat()
+    except (TypeError, ValueError) as exc:
+        raise ValidationError(field_name + " must be a valid ISO date.") from exc
+
+
+def _recovery_assignee(access_token, user_id):
+    from rest_framework.exceptions import ValidationError
+
+    try:
+        UUID(str(user_id))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise ValidationError("Choose a valid Recovery Officer.") from exc
+    rows = _table_get(access_token, "staff", {
+        "select": "user_id,role,employment_status",
+        "user_id": "eq." + str(user_id),
+        "role": "eq.recovery_officer",
+        "employment_status": "eq.active",
+        "limit": "1",
+    })
+    if not rows:
+        raise ValidationError("The assigned user must be an active Recovery Officer.")
+    return str(user_id)
+
+
+def _write_credit_record(access_token, table, method, payload, filters=None):
+    from rest_framework.exceptions import APIException
+
+    if table not in CREDIT_WRITE_TABLES or method not in {"POST", "PATCH"}:
+        raise ValueError("Unsupported Credit record write.")
+    query = "?" + urlencode(filters or {}, doseq=True) if filters else ""
+    req = Request(
+        settings.SUPABASE_URL + "/rest/v1/" + table + query,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "apikey": settings.SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + access_token,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Prefer": "return=representation",
+        },
+        method=method,
+    )
+    try:
+        with urlopen(req, timeout=12) as response:
+            raw = response.read().decode("utf-8")
+            rows = json.loads(raw) if raw else []
+            return rows[0] if isinstance(rows, list) and rows else None
+    except HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        try:
+            detail = json.loads(raw)
+            message = detail.get("message") or detail.get("details") or "Credit recovery action was rejected."
+        except (ValueError, AttributeError):
+            message = "Credit recovery action was rejected."
+        if exc.code in (401, 403):
+            raise PermissionDenied(message) from exc
+        error = APIException(message)
+        error.status_code = 400 if 400 <= exc.code < 500 else 502
+        raise error from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise CreditDataUnavailable() from exc
+
+
+class CreditRecoveryCaseView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from .views import resolve_staff_profile
+        from rest_framework.exceptions import NotFound, ValidationError
+
+        profile = resolve_staff_profile(request.user.id, request.auth)
+        role = profile["role"]
+        if role not in RECOVERY_ACTION_ROLES:
+            raise PermissionDenied("Only a Recovery Officer or administrator can open a recovery case.")
+
+        supplied = request.data.copy()
+        allowed = {"loan_id", "risk_level", "next_follow_up", "case_notes", "assigned_to"}
+        unknown = set(supplied) - allowed
+        if unknown:
+            raise ValidationError("Unsupported recovery case fields: " + ", ".join(sorted(unknown)))
+
+        try:
+            loan_id = str(UUID(str(supplied.get("loan_id", ""))))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValidationError("A valid loan_id is required.") from exc
+        loans = _table_get(request.auth, "loans", {
+            "select": "id,status,outstanding",
+            "id": "eq." + loan_id,
+            "limit": "1",
+        })
+        if not loans:
+            raise NotFound("The loan was not found or is outside your recovery access scope.")
+        outstanding = _money(loans[0].get("outstanding"))
+        if loans[0].get("status") != "disbursed" or not outstanding.is_finite() or outstanding <= 0:
+            raise ValidationError("Only a disbursed loan with an outstanding balance can enter recovery.")
+        today = timezone.localdate()
+        overdue_rows = _enrich_repayment_schedule(_table_get(request.auth, "loan_repayment_schedule", {
+            "select": "due_date,installment_amount,principal_paid,interest_paid,status",
+            "loan_id": "eq." + loan_id,
+            "due_date": "lt." + today.isoformat(),
+            "status": "neq.paid",
+            "order": "due_date.asc",
+            "limit": "500",
+        }), today)
+        if not any(
+            int(row.get("days_late") or 0) > 0 and _money(row.get("unpaid_amount")) > 0
+            for row in overdue_rows
+        ):
+            raise ValidationError("A recovery case requires at least one overdue unpaid instalment.")
+
+        risk_level = supplied.get("risk_level") or "medium"
+        if risk_level not in RECOVERY_RISK_LEVELS:
+            raise ValidationError("Choose a valid recovery risk level.")
+        notes = supplied.get("case_notes")
+        if notes is not None and (not isinstance(notes, str) or len(notes) > 5000):
+            raise ValidationError("Recovery notes must be text of no more than 5,000 characters.")
+        if role == "recovery_officer":
+            assigned_to = str(request.user.id)
+            if supplied.get("assigned_to") not in (None, "", assigned_to):
+                raise PermissionDenied("Recovery Officers can only assign cases to themselves.")
+        else:
+            if not supplied.get("assigned_to"):
+                raise ValidationError("An administrator must select an active Recovery Officer.")
+            assigned_to = _recovery_assignee(request.auth, supplied["assigned_to"])
+
+        payload = {
+            "loan_id": loan_id,
+            "assigned_to": assigned_to,
+            "opened_by": str(request.user.id),
+            "risk_level": risk_level,
+            "next_follow_up": _recovery_date(supplied.get("next_follow_up"), "Next follow-up date"),
+            "case_notes": notes,
+        }
+        saved = _write_credit_record(request.auth, "recovery_cases", "POST", payload)
+        if not saved:
+            raise CreditDataUnavailable("The recovery case was not returned after saving.")
+        return Response({"ok": True, "case": saved}, status=201)
+
+    def patch(self, request, case_id=None):
+        from .views import resolve_staff_profile
+        from rest_framework.exceptions import NotFound, ValidationError
+
+        profile = resolve_staff_profile(request.user.id, request.auth)
+        role = profile["role"]
+        if role not in RECOVERY_ACTION_ROLES:
+            raise PermissionDenied("Only a Recovery Officer or administrator can update a recovery case.")
+        if case_id is None:
+            raise ValidationError("A recovery case ID is required for updates.")
+        existing = _table_get(request.auth, "recovery_cases", {
+            "select": "id,assigned_to,status",
+            "id": "eq." + str(case_id),
+            "limit": "1",
+        })
+        if not existing:
+            raise NotFound("Recovery case not found or not assigned to your account.")
+
+        supplied = request.data.copy()
+        allowed = {"status", "risk_level", "next_follow_up", "case_notes", "assigned_to"}
+        unknown = set(supplied) - allowed
+        if unknown:
+            raise ValidationError("Unsupported recovery case fields: " + ", ".join(sorted(unknown)))
+        changes = {}
+        if "status" in supplied:
+            if supplied["status"] not in RECOVERY_CASE_STATUSES:
+                raise ValidationError("Choose a valid recovery case status.")
+            changes["status"] = supplied["status"]
+            changes["closed_at"] = timezone.now().isoformat() if supplied["status"] in {"resolved", "closed"} else None
+        if "risk_level" in supplied:
+            if supplied["risk_level"] not in RECOVERY_RISK_LEVELS:
+                raise ValidationError("Choose a valid recovery risk level.")
+            changes["risk_level"] = supplied["risk_level"]
+        if "next_follow_up" in supplied:
+            changes["next_follow_up"] = _recovery_date(supplied["next_follow_up"], "Next follow-up date")
+        if "case_notes" in supplied:
+            if supplied["case_notes"] is not None and (not isinstance(supplied["case_notes"], str) or len(supplied["case_notes"]) > 5000):
+                raise ValidationError("Recovery notes must be text of no more than 5,000 characters.")
+            changes["case_notes"] = supplied["case_notes"]
+        if "assigned_to" in supplied:
+            if role != "admin":
+                raise PermissionDenied("Only an administrator can reassign a recovery case.")
+            changes["assigned_to"] = _recovery_assignee(request.auth, supplied["assigned_to"])
+        if not changes:
+            raise ValidationError("Provide at least one recovery case field to update.")
+        changes["updated_at"] = timezone.now().isoformat()
+        saved = _write_credit_record(
+            request.auth, "recovery_cases", "PATCH", changes,
+            {"id": "eq." + str(case_id)},
+        )
+        if not saved:
+            raise NotFound("The recovery case could not be updated in your access scope.")
+        return Response({"ok": True, "case": saved})
+
+
+class CreditRecoveryInteractionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, case_id):
+        from .views import resolve_staff_profile
+        from rest_framework.exceptions import NotFound, ValidationError
+
+        profile = resolve_staff_profile(request.user.id, request.auth)
+        if profile["role"] not in RECOVERY_ACTION_ROLES:
+            raise PermissionDenied("Only a Recovery Officer or administrator can log recovery interactions.")
+        cases = _table_get(request.auth, "recovery_cases", {
+            "select": "id",
+            "id": "eq." + str(case_id),
+            "limit": "1",
+        })
+        if not cases:
+            raise NotFound("Recovery case not found or not assigned to your account.")
+
+        supplied = request.data.copy()
+        allowed = {"channel", "outcome", "summary", "promise_amount", "promise_date"}
+        unknown = set(supplied) - allowed
+        if unknown:
+            raise ValidationError("Unsupported recovery interaction fields: " + ", ".join(sorted(unknown)))
+        channel = supplied.get("channel")
+        outcome = supplied.get("outcome")
+        summary = supplied.get("summary")
+        if channel not in RECOVERY_CHANNELS:
+            raise ValidationError("Choose a valid contact channel.")
+        if outcome not in RECOVERY_OUTCOMES:
+            raise ValidationError("Choose a valid contact outcome.")
+        if not isinstance(summary, str) or len(summary.strip()) < 5 or len(summary) > 3000:
+            raise ValidationError("Enter an interaction summary of 5 to 3,000 characters.")
+
+        promise_amount = supplied.get("promise_amount")
+        if promise_amount in (None, ""):
+            promise_amount = None
+        else:
+            promise_amount = _money(promise_amount)
+            if not promise_amount.is_finite() or promise_amount <= 0:
+                raise ValidationError("A promised payment amount must be a valid amount greater than zero.")
+            promise_amount = str(promise_amount)
+        promise_date = _recovery_date(supplied.get("promise_date"), "Promise date")
+        if outcome == "promise_to_pay" and (promise_amount is None or promise_date is None):
+            raise ValidationError("A promise-to-pay outcome requires both an amount and a promise date.")
+
+        payload = {
+            "case_id": str(case_id),
+            "channel": channel,
+            "outcome": outcome,
+            "summary": summary.strip(),
+            "promise_amount": promise_amount,
+            "promise_date": promise_date,
+            "created_by": str(request.user.id),
+        }
+        saved = _write_credit_record(request.auth, "recovery_interactions", "POST", payload)
+        if not saved:
+            raise CreditDataUnavailable("The recovery interaction was not returned after saving.")
+        return Response({"ok": True, "interaction": saved}, status=201)

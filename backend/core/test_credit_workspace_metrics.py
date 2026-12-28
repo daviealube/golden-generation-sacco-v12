@@ -1,10 +1,12 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.test import SimpleTestCase
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
-from core.credit import _credit_metrics
+from core.credit import _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule, _table_get_all, _validate_rpc_payload
 
 
 class CreditWorkspaceMetricsTests(SimpleTestCase):
@@ -13,14 +15,20 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
         metrics = _credit_metrics({
             "loans": [
                 {"id": "loan-1", "status": "disbursed", "outstanding": "12000"},
-                {"id": "loan-2", "status": "submitted", "outstanding": "0"},
+                {"id": "loan-2", "status": "under_review", "outstanding": "0"},
                 {"id": "loan-3", "status": "board_review", "outstanding": "0"},
             ],
             "members": [{"status": "active"}, {"status": "pending"}],
             "assessments": [{"loan_id": "loan-1", "assessment_status": "submitted"}],
-            "guarantors": [{"status": "pending"}, {"status": "accepted"}],
+            "guarantors": [{"status": "invited"}, {"status": "declined"}, {"status": "accepted"}],
             "documents": [{"loan_id": "loan-1", "verification_status": "uploaded"}],
             "products": [{"code": "ORD"}],
+            "recovery_candidates": [{"id": "loan-1", "outstanding": "12000"}],
+            "recovery_cases": [
+                {"status": "open", "next_follow_up": today.isoformat()},
+                {"status": "closed", "next_follow_up": today.isoformat()},
+            ],
+            "recovery_interactions": [{"outcome": "contacted"}],
             "repayment_schedule": [
                 {"due_date": (today - timedelta(days=5)).isoformat(),
                  "installment_amount": "1000", "principal_paid": "200",
@@ -34,8 +42,12 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
             ],
         })
 
-        self.assertEqual(metrics["applications_needing_review"], 1)
+        self.assertEqual(metrics["applications_needing_review"], 2)
         self.assertEqual(metrics["applications_to_assess"], 1)
+        self.assertEqual(metrics["credit_officer_decision_queue"], 1)
+        self.assertEqual(metrics["awaiting_assessment_handover"], 1)
+        self.assertEqual(metrics["board_assessments_missing"], 1)
+        self.assertEqual(metrics["completed_credit_decisions"], 0)
         self.assertEqual(metrics["board_review_queue"], 1)
         self.assertEqual(metrics["disbursed_loan_count"], 1)
         self.assertEqual(metrics["outstanding_disbursed_total"], "12000")
@@ -46,4 +58,94 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
         self.assertEqual(metrics["repayments_due_next_30_days"], 1)
         self.assertEqual(metrics["overdue_installment_count"], 1)
         self.assertEqual(metrics["overdue_installment_amount"], "700.00")
+        self.assertEqual(metrics["recovery_eligible_loan_count"], 1)
+        self.assertEqual(metrics["recovery_exposure_outstanding"], "12000.00")
+        self.assertEqual(metrics["recovery_open_cases"], 1)
+        self.assertEqual(metrics["recovery_followups_due"], 1)
+        self.assertEqual(metrics["recovery_interactions_logged"], 1)
         self.assertEqual(metrics["loan_product_count"], 1)
+
+
+    def test_python_enriches_repayment_rows_for_workspace_display(self):
+        today = timezone.localdate()
+        rows = _enrich_repayment_schedule([{
+            "due_date": (today - timedelta(days=12)).isoformat(),
+            "installment_amount": "1000",
+            "principal_paid": "200",
+            "interest_paid": "100",
+            "status": "partial",
+        }], today)
+        self.assertEqual(rows[0]["unpaid_amount"], "700.00")
+        self.assertEqual(rows[0]["days_late"], 12)
+
+
+    def test_python_builds_only_overdue_disbursed_recovery_candidates(self):
+        today = timezone.localdate()
+        schedules = _enrich_repayment_schedule([{
+            "loan_id": "loan-1",
+            "due_date": (today - timedelta(days=8)).isoformat(),
+            "installment_amount": "900",
+            "principal_paid": "100",
+            "interest_paid": "100",
+            "status": "partial",
+        }, {
+            "loan_id": "loan-2",
+            "due_date": (today + timedelta(days=8)).isoformat(),
+            "installment_amount": "500",
+            "principal_paid": "0",
+            "interest_paid": "0",
+            "status": "pending",
+        }], today)
+        candidates = _build_recovery_candidates([
+            {"id": "loan-1", "status": "disbursed", "outstanding": "5000"},
+            {"id": "loan-2", "status": "disbursed", "outstanding": "3000"},
+            {"id": "loan-3", "status": "approved", "outstanding": "0"},
+        ], schedules)
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["id"], "loan-1")
+        self.assertEqual(candidates[0]["arrears_amount"], "700.00")
+        self.assertEqual(candidates[0]["overdue_installment_count"], 1)
+
+
+    @patch("core.credit._table_get")
+    def test_workspace_reader_paginates_and_checks_exact_limit(self, table_get):
+        table_get.side_effect = [
+            [{"id": "one"}, {"id": "two"}],
+            [],
+        ]
+        rows, truncated = _table_get_all(
+            "caller-jwt", "loans", {"select": "id", "order": "id.asc"},
+            page_size=2, max_rows=2,
+        )
+        self.assertEqual([row["id"] for row in rows], ["one", "two"])
+        self.assertFalse(truncated)
+        self.assertEqual(table_get.call_args_list[0].args[2]["offset"], "0")
+        self.assertEqual(table_get.call_args_list[1].args[2]["offset"], "2")
+
+    @patch("core.credit._table_get")
+    def test_workspace_reader_reports_truncation_after_maximum(self, table_get):
+        table_get.side_effect = [
+            [{"id": "one"}, {"id": "two"}],
+            [{"id": "three"}],
+        ]
+        rows, truncated = _table_get_all(
+            "caller-jwt", "loans", {"select": "id", "order": "id.asc"},
+            page_size=2, max_rows=2,
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(truncated)
+
+
+    def test_repayment_rpc_payload_is_validated_before_database_call(self):
+        payload = _validate_rpc_payload("record_repayment", {
+            "p_loan": "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22",
+            "p_amount": "2500.00",
+            "p_receipt": "QW123ABC",
+        })
+        self.assertEqual(payload["p_amount"], "2500.00")
+        with self.assertRaises(ValidationError):
+            _validate_rpc_payload("record_repayment", {
+                "p_loan": "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22",
+                "p_amount": "0",
+                "p_receipt": "QW123ABC",
+            })
