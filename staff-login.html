@@ -826,6 +826,7 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
         <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerQueuePanel"><span class="credit-workspace-icon">▤</span><span class="credit-workspace-copy"><strong>Decision queue</strong><small>Review applications</small></span><span class="credit-workspace-arrow">›</span></button>
         <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerPortfolioPanel"><span class="credit-workspace-icon">◫</span><span class="credit-workspace-copy"><strong>Loan portfolio</strong><small>View loan records</small></span><span class="credit-workspace-arrow">›</span></button>
         <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerAppraisalPanel"><span class="credit-workspace-icon">⌁</span><span class="credit-workspace-copy"><strong>Credit appraisal</strong><small>Affordability and risk</small></span><span class="credit-workspace-arrow">›</span></button>
+        <button type="button" class="credit-workspace-tile" data-credit-open="creditOfficerRiskPanel"><span class="credit-workspace-icon">▥</span><span class="credit-workspace-copy"><strong>Portfolio risk</strong><small>Arrears and PAR monitoring</small></span><span class="credit-workspace-arrow">›</span></button>
       </div>
     </div>
     <section class="card credit-module-panel" id="creditOfficerQueuePanel" data-credit-module-panel hidden>
@@ -845,9 +846,18 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
       <p class="note">Indicative decision support only. Final decisions remain with authorised officers and existing approval controls.</p>
       <div id="creditAppraisalResult" aria-live="polite"></div>
     </section>
+    <section class="card credit-module-panel" id="creditOfficerRiskPanel" data-credit-module-panel hidden>
+      <div class="credit-module-toolbar"><h3>Portfolio risk monitor</h3><button type="button" class="btn sm" data-credit-back>← Workspaces</button></div>
+      <button type="button" class="btn gold" id="runCreditPortfolioRisk">Refresh Python risk report</button>
+      <div id="creditPortfolioRiskResult" aria-live="polite" style="margin-top:14px"></div>
+    </section>
   </div>
   <div data-roles="admin,board_credit,ceo,teller,recovery_officer,accountant,compliance_officer,internal_auditor,board_chair">
     <div class="section-head"><div><div class="eyebrow">CREDIT CONTROL & PORTFOLIO</div><h2 id="creditQueueHeading">Loan decision queue</h2><p class="note" id="creditQueueIntro">Applications are shown according to your authorised credit role.</p></div></div>
+    <div class="card" data-roles="admin,ceo,recovery_officer,compliance_officer,internal_auditor" style="margin:14px 0">
+      <div class="section-head"><div><h3 style="margin:0">Portfolio Risk Monitor</h3><p class="note">Python arrears ageing, PAR30, PAR90 and product exposure.</p></div><button type="button" class="btn gold" id="runCreditPortfolioRiskGeneral">Refresh report</button></div>
+      <div id="creditPortfolioRiskGeneralResult" aria-live="polite"></div>
+    </div>
     <h3 id="creditPendingHeading">Needs a decision</h3><div id="pend"></div>
     <h3>Loan portfolio records</h3><div id="rest"></div>
   </div>
@@ -4853,18 +4863,48 @@ window.loadExpandedHR=loadExpandedHR;
     }catch(error){box.textContent=error.message||"Unable to calculate appraisal.";if(typeof toast==="function")toast(box.textContent);}
     finally{button.disabled=false;}
   }
+  async function runPortfolioRisk(resultId,buttonId){
+    var box=document.getElementById(resultId),button=document.getElementById(buttonId);
+    if(!box||!button)return;
+    if(typeof S==="undefined"||!S||!S.a){if(typeof toast==="function")toast("Please sign in again.");return;}
+    button.disabled=true;box.textContent="Calculating portfolio risk with Python…";
+    try{
+      if(Date.now()>S.exp-60000){var refresh=await fetch(URL_+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.r})});var refreshed=await refresh.json();if(!refresh.ok)throw new Error("Session expired. Sign in again.");setS(refreshed);}
+      var response=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/portfolio-risk/",{method:"GET",headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}});
+      var payload=await response.json().catch(function(){return {};});
+      if(!response.ok)throw new Error(payload.detail||payload.message||"Python portfolio risk report failed.");
+      var r=payload.risk_report||{},p=r.portfolio||{},par=r.portfolio_at_risk||{},age=r.ageing||{};
+      var cards=[
+        ["Disbursed outstanding","KES "+safeText(p.total_outstanding)],
+        ["Overdue instalments","KES "+safeText(p.total_overdue_installments)],
+        ["PAR 30",safeText(par.par30_percent==null?"Unavailable":par.par30_percent+"%")],
+        ["PAR 90",safeText(par.par90_percent==null?"Unavailable":par.par90_percent+"%")]
+      ];
+      var cardHtml=cards.map(function(item){return '<div class="card stat"><small>'+item[0]+'</small><b>'+item[1]+'</b></div>';}).join("");
+      var labels={"1_30_days":"1–30 days","31_60_days":"31–60 days","61_90_days":"61–90 days","over_90_days":"Over 90 days"};
+      var ageingHtml=Object.keys(labels).map(function(key){var item=age[key]||{};return '<tr><td>'+labels[key]+'</td><td>KES '+safeText(item.overdue_amount)+'</td><td>'+safeText(item.loan_count)+'</td><td>'+safeText(item.installment_count)+'</td></tr>';}).join("");
+      var products=(r.product_exposure||[]).map(function(item){return '<tr><td>'+safeText(item.product_code)+'</td><td>'+safeText(item.loan_count)+'</td><td>KES '+safeText(item.outstanding)+'</td></tr>';}).join("");
+      var complete=!(r.data_quality&&r.data_quality.complete===false);
+      box.innerHTML='<div class="stats" style="margin-top:12px">'+cardHtml+'</div>'+
+        '<div class="card"><h3>Arrears ageing</h3><div class="scroll"><table><thead><tr><th>Age</th><th>Overdue instalments</th><th>Loans</th><th>Instalments</th></tr></thead><tbody>'+ageingHtml+'</tbody></table></div></div>'+
+        '<div class="card"><h3>Portfolio at risk</h3><p>PAR 30 exposure: KES '+safeText(par.par30_outstanding)+' ('+safeText(par.par30_loan_count)+' loans)</p><p>PAR 90 exposure: KES '+safeText(par.par90_outstanding)+' ('+safeText(par.par90_loan_count)+' loans)</p><p>Loans with arrears: '+safeText(p.loans_with_arrears)+'</p></div>'+
+        '<div class="card"><h3>Product exposure</h3><div class="scroll"><table><thead><tr><th>Product</th><th>Loans</th><th>Outstanding</th></tr></thead><tbody>'+products+'</tbody></table></div></div>'+
+        '<p class="note">'+(complete?'Data retrieved across all available pages.':'Warning: report reached its safe retrieval limit; totals may be incomplete.')+' As at '+safeText(r.as_at)+'. This report is read-only and does not trigger recovery or change loan records.</p>';
+    }catch(error){box.textContent=error.message||"Unable to load portfolio risk.";if(typeof toast==="function")toast(box.textContent);}
+    finally{button.disabled=false;}
+  }
   document.addEventListener("click",function(event){
     var open=event.target.closest("[data-credit-open]");
     if(open&&document.getElementById("creditOfficerDesk")&&document.getElementById("creditOfficerDesk").contains(open)){
       var target=open.getAttribute("data-credit-open");
       document.getElementById("creditOfficerHome").hidden=true;
       document.querySelectorAll("#creditOfficerDesk [data-credit-module-panel]").forEach(function(panel){panel.hidden=panel.id!==target;});
-      if(target==="creditOfficerAppraisalPanel")fillCreditAppraisalLoans();
+      if(target==="creditOfficerAppraisalPanel")fillCreditAppraisalLoans();\n      if(target==="creditOfficerRiskPanel")runPortfolioRisk("creditPortfolioRiskResult","runCreditPortfolioRisk");
     }
     var back=event.target.closest("#creditOfficerDesk [data-credit-back]");
     if(back){document.querySelectorAll("#creditOfficerDesk [data-credit-module-panel]").forEach(function(panel){panel.hidden=true;});document.getElementById("creditOfficerHome").hidden=false;}
   });
-  document.addEventListener("click",function(event){if(event.target.closest("#runCreditAppraisal"))runAppraisal();});
+  document.addEventListener("click",function(event){if(event.target.closest("#runCreditAppraisal"))runAppraisal();});\n  document.addEventListener("click",function(event){if(event.target.closest("#runCreditPortfolioRisk"))runPortfolioRisk("creditPortfolioRiskResult","runCreditPortfolioRisk");if(event.target.closest("#runCreditPortfolioRiskGeneral"))runPortfolioRisk("creditPortfolioRiskGeneralResult","runCreditPortfolioRiskGeneral");});
   window.addEventListener("load",fillCreditAppraisalLoans);
   if(typeof window.load==="function"){
     var originalWorkspaceLoad=window.load;
