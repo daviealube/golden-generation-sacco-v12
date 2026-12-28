@@ -393,7 +393,7 @@ class CreditWorkspaceView(APIView):
 
 
 RPC_ACTIONS = {
-    "loan_limit": {"roles": {"admin", "ceo", "loans_officer", "credit_officer", "board_credit"}, "required": {"p_member", "p_product"}, "optional": {"p_asset"}},
+    "loan_limit": {"roles": {"admin", "ceo", "teller", "loans_officer", "credit_officer", "board_credit"}, "required": {"p_member", "p_product"}, "optional": {"p_asset"}},
     "create_staff_loan_application": {"roles": {"loans_officer"}, "required": {"p_member", "p_product", "p_principal", "p_months", "p_purpose"}, "optional": {"p_asset"}},
     "save_loan_assessment": {"roles": {"loans_officer"}, "required": {"p_loan", "p_recommendation", "p_notes", "p_checks", "p_submit"}, "optional": set()},
     "verify_loan_document": {"roles": {"loans_officer"}, "required": {"p_document", "p_status"}, "optional": {"p_note"}},

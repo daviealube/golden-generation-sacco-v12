@@ -4305,6 +4305,7 @@ function toDraw(){
 var TP=null;
 async function tlProducts(){if(TP)return TP;TP=D.creditPythonLoaded?D.products:await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,needs_guarantors&order=name");return TP}
 function tlInit(){
+  var limitTab=document.querySelector("#toolNav [data-tool=\"telig\"]");if(limitTab)limitTab.hidden=role==="teller";
   $("tlM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
 }
 async function tlRun(){
@@ -4316,7 +4317,7 @@ async function tlRun(){
     var out=D.loans.filter(function(l){return l.member_id===id&&l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
     var res=await Promise.allSettled(P.map(function(p){
       if(p.limit_basis==="asset_value_pct"&&!(asset>0))return Promise.resolve("asset");
-      return rpc("loan_limit",{p_member:id,p_product:p.code,p_asset:asset})}));
+      return creditAction("loan_limit",{p_member:id,p_product:p.code,p_asset:asset})}));
     var failed=res.filter(function(r){return r.status==="rejected"});
     var h=tStats([["Member",esc(m.full_name)],["Deposits",kes(b.deposits)],["Outstanding loans",kes(out)]]);
     h+='<div class="card scroll" style="margin-top:14px"><table><tr><th>Loan type</th><th>Terms</th><th>Guarantors</th><th class="n">Limit</th></tr>'+P.map(function(p,i){

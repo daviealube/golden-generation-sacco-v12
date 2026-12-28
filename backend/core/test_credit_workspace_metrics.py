@@ -193,6 +193,7 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
         self.assertEqual(RPC_ACTIONS["decide_loan"]["roles"], {"credit_officer", "board_credit"})
         self.assertEqual(RPC_ACTIONS["disburse_loan"]["roles"], {"admin", "teller"})
         self.assertEqual(RPC_ACTIONS["record_repayment"]["roles"], {"admin", "teller"})
+        self.assertNotIn("teller", RPC_ACTIONS["loan_limit"]["roles"])
         self.assertEqual(RPC_ACTIONS["verify_loan_document"]["roles"], {"loans_officer"})
 
 
