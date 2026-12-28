@@ -123,6 +123,8 @@ class ICTTicketListCreateView(APIView):
         if profile["role"] not in STAFF_ROLES:
             raise PermissionDenied("Only active SACCO staff may submit ICT support requests.")
         data = request.data
+        if not isinstance(data, dict):
+            raise ValidationError("Submit the ICT request as a JSON object.")
         allowed = {"title", "category", "priority", "description"}
         unknown = set(data.keys()) - allowed
         if unknown:
@@ -131,9 +133,9 @@ class ICTTicketListCreateView(APIView):
         description = _text(data.get("description"), "description", 5000, minimum=10)
         category = data.get("category")
         priority = data.get("priority", "normal")
-        if category not in TICKET_CATEGORIES:
+        if not isinstance(category, str) or category not in TICKET_CATEGORIES:
             raise ValidationError({"category": "Choose a valid ICT category."})
-        if priority not in TICKET_PRIORITIES:
+        if not isinstance(priority, str) or priority not in TICKET_PRIORITIES:
             raise ValidationError({"priority": "Choose low, normal, high or critical."})
 
         now = timezone.now()
@@ -168,6 +170,8 @@ class ICTTicketDetailView(APIView):
             raise NotFound("ICT ticket not found.") from exc
 
         data = request.data
+        if not isinstance(data, dict):
+            raise ValidationError("Submit ticket updates as a JSON object.")
         allowed = {"status", "assigned_to", "resolution_notes"}
         unknown = set(data.keys()) - allowed
         if unknown:
@@ -177,7 +181,7 @@ class ICTTicketDetailView(APIView):
 
         payload = {"updated_by": str(request.user.id)}
         if "status" in data:
-            if data["status"] not in TICKET_STATUSES:
+            if not isinstance(data["status"], str) or data["status"] not in TICKET_STATUSES:
                 raise ValidationError({"status": "Choose a valid ICT ticket status."})
             payload["status"] = data["status"]
             if data["status"] == "resolved":
