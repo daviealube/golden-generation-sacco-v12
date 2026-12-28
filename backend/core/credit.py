@@ -857,7 +857,7 @@ class CreditRecoveryCaseView(APIView):
         if case_id is None:
             raise ValidationError("A recovery case ID is required for updates.")
         existing = _table_get(request.auth, "recovery_cases", {
-            "select": "id,assigned_to,status",
+            "select": "id,assigned_to,status,loan_id",
             "id": "eq." + str(case_id),
             "limit": "1",
         })
@@ -873,6 +873,8 @@ class CreditRecoveryCaseView(APIView):
         if "status" in supplied:
             if supplied["status"] not in RECOVERY_CASE_STATUSES:
                 raise ValidationError("Choose a valid recovery case status.")
+            if existing[0].get("status") in {"resolved", "closed"} and supplied["status"] not in {"resolved", "closed"} and role != "admin":
+                raise PermissionDenied("Only an administrator can reopen a resolved or closed recovery case.")
             changes["status"] = supplied["status"]
             changes["closed_at"] = timezone.now().isoformat() if supplied["status"] in {"resolved", "closed"} else None
         if "risk_level" in supplied:
@@ -912,12 +914,14 @@ class CreditRecoveryInteractionView(APIView):
         if profile["role"] not in RECOVERY_ACTION_ROLES:
             raise PermissionDenied("Only a Recovery Officer or administrator can log recovery interactions.")
         cases = _table_get(request.auth, "recovery_cases", {
-            "select": "id",
+            "select": "id,status",
             "id": "eq." + str(case_id),
             "limit": "1",
         })
         if not cases:
             raise NotFound("Recovery case not found or not assigned to your account.")
+        if cases[0].get("status") in {"resolved", "closed"}:
+            raise ValidationError("A resolved or closed recovery case cannot receive new contact records.")
 
         supplied = request.data.copy()
         allowed = {"channel", "outcome", "summary", "promise_amount", "promise_date"}
@@ -943,6 +947,8 @@ class CreditRecoveryInteractionView(APIView):
                 raise ValidationError("A promised payment amount must be a valid amount greater than zero.")
             promise_amount = str(promise_amount)
         promise_date = _recovery_date(supplied.get("promise_date"), "Promise date")
+        if promise_date and date.fromisoformat(promise_date) < timezone.localdate():
+            raise ValidationError("A payment promise date cannot be in the past.")
         if outcome == "promise_to_pay" and (promise_amount is None or promise_date is None):
             raise ValidationError("A promise-to-pay outcome requires both an amount and a promise date.")
 

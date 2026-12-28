@@ -268,3 +268,44 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
             response = CreditRecoveryInteractionView.as_view()(request, case_id=case_id)
         self.assertEqual(response.status_code, 400)
         write_record.assert_not_called()
+
+
+    def test_recovery_officer_cannot_reopen_a_closed_case(self):
+        case_id = "4d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f24"
+        factory = APIRequestFactory()
+        request = factory.patch(
+            "/api/v1/credit/recovery/cases/" + case_id + "/",
+            {"status": "open"},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "recovery_officer"}), \
+             patch("core.credit._table_get", return_value=[{"id": case_id, "status": "closed"}]), \
+             patch("core.credit._write_credit_record") as write_record:
+            response = CreditRecoveryCaseView.as_view()(request, case_id=case_id)
+        self.assertEqual(response.status_code, 403)
+        write_record.assert_not_called()
+
+    def test_closed_recovery_case_rejects_new_contact_history(self):
+        case_id = "4d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f24"
+        factory = APIRequestFactory()
+        request = factory.post(
+            "/api/v1/credit/recovery/cases/" + case_id + "/interactions/",
+            {"channel": "phone", "outcome": "contacted", "summary": "Called member for follow up."},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=SimpleNamespace(id="3d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f23", is_authenticated=True),
+            token="caller-jwt",
+        )
+        with patch("core.views.resolve_staff_profile", return_value={"role": "recovery_officer"}), \
+             patch("core.credit._table_get", return_value=[{"id": case_id, "status": "closed"}]), \
+             patch("core.credit._write_credit_record") as write_record:
+            response = CreditRecoveryInteractionView.as_view()(request, case_id=case_id)
+        self.assertEqual(response.status_code, 400)
+        write_record.assert_not_called()
