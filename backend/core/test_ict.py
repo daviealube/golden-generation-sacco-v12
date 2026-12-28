@@ -50,7 +50,6 @@ class ICTTicketApiTests(SimpleTestCase):
         self.assertEqual(payload["created_by"], self.user_id)
         self.assertEqual(payload["requester_name"], "Test Credit Officer")
         self.assertTrue(payload["ticket_no"].startswith("GGS-ICT-"))
-        self.assertNotIn("created_by", self.client.post if False else {})
 
     @patch("core.ict._ticket_request")
     @patch("core.ict.resolve_staff_profile")
