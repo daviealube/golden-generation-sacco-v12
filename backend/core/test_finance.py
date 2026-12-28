@@ -31,7 +31,7 @@ class FinanceWorkspaceApiTests(SimpleTestCase):
             "accounting_trial_balance": [
                 {"account_type": "asset", "normal_balance": "debit", "closing_debit": "1200", "closing_credit": "0"},
                 {"account_type": "income", "normal_balance": "credit", "closing_debit": "0", "closing_credit": "500"},
-                {"account_type": "expenses", "normal_balance": "debit", "closing_debit": "200", "closing_credit": "0"},
+                {"account_type": "expense", "normal_balance": "debit", "closing_debit": "200", "closing_credit": "0"},
             ],
             "accounting_posted_ledger": [
                 {"journal_entry_id": "entry-1", "debit": "200", "credit": "200"}
