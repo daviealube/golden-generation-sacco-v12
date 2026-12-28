@@ -11,6 +11,11 @@ if not SECRET_KEY:
     SECRET_KEY = "local-development-only-change-me"
 
 ALLOWED_HOSTS = [x.strip() for x in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if x.strip()]
+# Vercel assigns a unique hostname to each preview deployment. Trust only the
+# hostname supplied by the platform for this running deployment.
+VERCEL_URL = os.getenv("VERCEL_URL", "").strip()
+if VERCEL_URL and VERCEL_URL not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(VERCEL_URL)
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
