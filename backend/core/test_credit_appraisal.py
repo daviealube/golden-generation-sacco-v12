@@ -36,10 +36,13 @@ class CreditAppraisalCalculationTests(SimpleTestCase):
         ])
         self.assertEqual(result["capacity"]["product_limit"], "150000.00")
         self.assertEqual(result["capacity"]["accepted_guarantor_cover"], "60000.00")
+        self.assertEqual(result["capacity"]["combined_security_cover"], "90000.00")
+        self.assertEqual(result["capacity"]["security_coverage_percent"], "90.00")
         self.assertEqual(result["repayment"]["estimated_monthly_installment"], "8884.88")
         self.assertEqual(result["affordability"]["instalment_to_gross_salary_percent"], "14.81")
+        self.assertIn("Available member deposits and accepted guarantor cover are below the requested principal.", result["risk_flags"])
         self.assertEqual(result["decision"], "human_review_required")
-        self.assertEqual(result["risk_level"], "low")
+        self.assertEqual(result["risk_level"], "moderate")
 
     def test_flat_monthly_rate_is_not_mistaken_for_annual_rate(self):
         from core.credit_appraisal import _repayment
