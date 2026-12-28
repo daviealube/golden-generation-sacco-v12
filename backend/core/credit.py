@@ -175,6 +175,63 @@ def _build_recovery_candidates(loans, schedules, recovery_cases=None):
     return candidates
 
 
+def _build_member_credit_summaries(balances, loans):
+    """Aggregate member-level Credit totals with Decimal arithmetic in Python."""
+    summaries = {}
+    for row in balances:
+        member_id = str(row.get("member_id") or "")
+        if not member_id:
+            continue
+        summaries[member_id] = {
+            "member_id": member_id,
+            "deposits": str(_money(row.get("deposits")).quantize(Decimal("0.01"))),
+            "share_capital": str(_money(row.get("share_capital")).quantize(Decimal("0.01"))),
+            "outstanding_disbursed_total": "0.00",
+            "disbursed_loan_count": 0,
+        }
+    for loan in loans:
+        member_id = str(loan.get("member_id") or "")
+        if not member_id:
+            continue
+        summary = summaries.setdefault(member_id, {
+            "member_id": member_id,
+            "deposits": "0.00",
+            "share_capital": "0.00",
+            "outstanding_disbursed_total": "0.00",
+            "disbursed_loan_count": 0,
+        })
+        if loan.get("status") == "disbursed":
+            total = _money(summary["outstanding_disbursed_total"]) + _money(loan.get("outstanding"))
+            summary["outstanding_disbursed_total"] = str(total.quantize(Decimal("0.01")))
+            summary["disbursed_loan_count"] += 1
+    return list(summaries.values())
+
+
+def _build_loan_credit_summaries(loans, guarantors):
+    """Aggregate guarantor coverage for each loan in Python."""
+    by_loan = {}
+    for row in guarantors:
+        loan_id = str(row.get("loan_id") or "")
+        if not loan_id:
+            continue
+        summary = by_loan.setdefault(loan_id, {
+            "loan_id": loan_id,
+            "accepted_guarantor_count": 0,
+            "accepted_pledged_total": Decimal("0"),
+            "total_guarantor_count": 0,
+        })
+        summary["total_guarantor_count"] += 1
+        if str(row.get("status") or "").lower() == "accepted":
+            summary["accepted_guarantor_count"] += 1
+            summary["accepted_pledged_total"] += _money(row.get("pledged_amount"))
+    return [{
+        "loan_id": loan_id,
+        "accepted_guarantor_count": summary["accepted_guarantor_count"],
+        "accepted_pledged_total": str(summary["accepted_pledged_total"].quantize(Decimal("0.01"))),
+        "total_guarantor_count": summary["total_guarantor_count"],
+    } for loan_id, summary in by_loan.items()]
+
+
 def _credit_metrics(datasets):
     loans = datasets.get("loans", [])
     assessments = datasets.get("assessments", [])
@@ -229,6 +286,7 @@ def _credit_metrics(datasets):
     return {
         "applications_needing_review": sum(row.get("status") in pending for row in loans),
         "applications_to_assess": sum(row.get("status") in assessment_queue for row in loans),
+        "awaiting_credit_decision": sum(row.get("status") in {"under_review", "board_review"} for row in loans),
         "credit_officer_decision_queue": sum(row.get("status") == "under_review" for row in loans),
         "awaiting_assessment_handover": sum(
             row.get("status") in assessment_queue and str(row.get("id")) not in submitted_assessment_loan_ids
@@ -243,6 +301,8 @@ def _credit_metrics(datasets):
         "board_review_queue": sum(row.get("status") == "board_review" for row in loans),
         "disbursed_loan_count": len(disbursed),
         "outstanding_disbursed_total": str(sum((_money(row.get("outstanding")) for row in disbursed), Decimal("0"))),
+        "total_member_deposits": str(sum((_money(row.get("deposits")) for row in datasets.get("balances", [])), Decimal("0")).quantize(Decimal("0.01"))),
+        "total_share_capital": str(sum((_money(row.get("share_capital")) for row in datasets.get("balances", [])), Decimal("0")).quantize(Decimal("0.01"))),
         "active_members": sum(row.get("status") == "active" for row in members),
         "draft_assessments": sum(row.get("assessment_status") == "draft" for row in assessments),
         "submitted_assessments": sum(row.get("assessment_status") == "submitted" for row in assessments),
@@ -377,6 +437,12 @@ class CreditWorkspaceView(APIView):
         )
         datasets["recovery_candidates"] = _build_recovery_candidates(
             datasets["loans"], datasets["repayment_schedule"], datasets["recovery_cases"]
+        )
+        datasets["member_credit_summaries"] = _build_member_credit_summaries(
+            datasets["balances"], datasets["loans"]
+        )
+        datasets["loan_credit_summaries"] = _build_loan_credit_summaries(
+            datasets["loans"], datasets["guarantors"]
         )
         return Response({
             "access_scope": "credit_workspace",

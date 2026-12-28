@@ -2002,7 +2002,7 @@ b.textContent="";b.appendChild(icon);b.appendChild(text);
 }
 });
 }
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoveryAssignees:[],recoveryCandidates:[],recoverySchedule:[],creditDataQuality:{complete:false,truncated_datasets:[]},complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[],creditPythonLoaded:false,creditMetrics:{}};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoveryAssignees:[],recoveryCandidates:[],recoverySchedule:[],creditMemberSummaries:[],creditLoanSummaries:[],creditDataQuality:{complete:false,truncated_datasets:[]},complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[],creditPythonLoaded:false,creditMetrics:{}};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -2090,22 +2090,22 @@ async function load(){
     employeeSelfServiceRoles.includes(role)?api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50"):Promise.resolve([]),
     api("ict_support_tickets?select=id,ticket_no,title,category,priority,status,resolution_notes,created_at,resolved_at&created_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_shift_assignments?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=shift_date.desc&limit=100"),api("hr_overtime_requests?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),api("hr_employee_benefits?select=*,hr_benefit_plans(plan_name,benefit_type)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_safety_incidents?select=id,incident_date,location,incident_type,severity,status,resolution_note&reported_by=eq."+encodeURIComponent(S.uid)+"&order=incident_date.desc&limit=100"),api("hr_employee_competencies?select=*,hr_competency_catalog(competency_name,competency_category)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_career_development_plans?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_payroll_entries?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),rpc("get_my_released_payroll_periods",{}),api("hr_leave_entitlements?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=leave_year.desc&limit=100")]);
   var creditApiRoles=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
-  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];
+  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];
   if(creditApiRoles.includes(role)){
    try{
     var creditResponse=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/workspace/",{method:"GET",headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}});
     var creditPayload=await creditResponse.json().catch(function(){return {};});
-    var creditKeys=["members","balances","loans","guarantors","ledger","products","assessments","documents","repayment_schedule","recovery_cases","recovery_interactions","recovery_assignees","recovery_candidates"];
+    var creditKeys=["members","balances","loans","guarantors","ledger","products","assessments","documents","repayment_schedule","recovery_cases","recovery_interactions","recovery_assignees","recovery_candidates","member_credit_summaries","loan_credit_summaries"];
     if(!creditResponse.ok||creditPayload.access_scope!=="credit_workspace"||!creditPayload.datasets||creditKeys.some(function(k){return !Array.isArray(creditPayload.datasets[k]);}))throw new Error(creditPayload.detail||"Python Credit workspace returned an incomplete response.");
     var cd=creditPayload.datasets;
-    r[0]=cd.members;r[1]=cd.balances;r[2]=cd.loans;r[3]=cd.guarantors;r[4]=cd.ledger;r[5]=cd.products;r[6]=cd.assessments;r[7]=cd.documents;r[11]=cd.repayment_schedule;r[9]=cd.recovery_cases;r[10]=cd.recovery_interactions;D.recoveryAssignees=cd.recovery_assignees;D.recoveryCandidates=cd.recovery_candidates;D.creditDataQuality=creditPayload.data_quality||{complete:false,truncated_datasets:[]};
+    r[0]=cd.members;r[1]=cd.balances;r[2]=cd.loans;r[3]=cd.guarantors;r[4]=cd.ledger;r[5]=cd.products;r[6]=cd.assessments;r[7]=cd.documents;r[11]=cd.repayment_schedule;r[9]=cd.recovery_cases;r[10]=cd.recovery_interactions;D.recoveryAssignees=cd.recovery_assignees;D.recoveryCandidates=cd.recovery_candidates;D.creditMemberSummaries=cd.member_credit_summaries;D.creditLoanSummaries=cd.loan_credit_summaries;D.creditDataQuality=creditPayload.data_quality||{complete:false,truncated_datasets:[]};
     D.creditMetrics=creditPayload.metrics||{};D.creditPythonLoaded=true;
     console.info("Python Credit workspace loaded",creditPayload.dataset_count,"datasets.");
    }catch(creditPythonError){
     D.creditPythonError=creditPythonError&&creditPythonError.message?creditPythonError.message:"Python Credit service unavailable.";
     D.creditPythonLoaded=false;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};
     r[0]=[];r[1]=[];r[2]=[];r[3]=[];r[4]=[];r[5]=[];r[6]=[];r[7]=[];r[9]=[];r[10]=[];r[11]=[];
-    D.recoveryAssignees=[];D.recoveryCandidates=[];
+    D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];
     console.error("Python Credit workspace unavailable; Credit data has not been loaded.",creditPythonError);
     toast("Credit service unavailable. Credit records were not loaded; please refresh shortly.");
    }
@@ -2227,11 +2227,12 @@ function renderNotifications(){
 function markNotice(id){readNotices[id]=true;renderNotifications()}
 
 function render(){
-  var dep=0,sh=0,act_=D.mem.filter(function(m){return m.status==="active"}).length;
-  Object.keys(D.bal).forEach(function(k){dep+=+D.bal[k].deposits;sh+=+D.bal[k].share_capital});
-  var wait=D.loans.filter(function(l){return l.status==="under_review"||l.status==="board_review"}).length;
-  var out=D.loans.filter(function(l){return l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
-  $("stats").innerHTML=[["Active members",act_],["Total deposits",kes(dep)],["Total share capital",kes(sh)],["Loans outstanding",kes(out)],["Awaiting decision",wait]].map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join("");
+  var M=D.creditMetrics||{},stats=D.creditPythonLoaded?[
+    ["Active members",M.active_members],["Total deposits",kes(M.total_member_deposits)],
+    ["Total share capital",kes(M.total_share_capital)],["Loans outstanding",kes(M.outstanding_disbursed_total)],
+    ["Awaiting decision",M.awaiting_credit_decision]
+  ]:[["Active members","—"],["Total deposits","—"],["Total share capital","—"],["Loans outstanding","—"],["Awaiting decision","—"]];
+  $("stats").innerHTML=stats.map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join("");
   // Dashboard date and staff greeting
   $("dashDate").textContent=new Date().toLocaleDateString("en-KE",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
   $("dashGreeting").textContent="Welcome back. You are signed in as "+(role||"SACCO Staff").replace(/_/g," ") +". Manage your daily operations here.";
@@ -3581,7 +3582,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-bt-s
 
 function can(list){return list.split(",").indexOf(role)>-1}
 function loanCard(l){
-  var g=D.gs.filter(function(x){return x.loan_id===l.id&&x.status==="accepted"}),cov=g.reduce(function(a,x){return a+(+x.pledged_amount)},0);
+  var gs=(D.creditLoanSummaries||[]).find(function(x){return String(x.loan_id)===String(l.id)})||{},acceptedCount=Number(gs.accepted_guarantor_count||0),acceptedPledged=gs.accepted_pledged_total||"0.00";
   var tag=l.status==="rejected"||l.status==="defaulted"?"no":l.status==="draft"||l.status==="guarantors_pending"||l.status==="under_review"||l.status==="board_review"?"wait":"ok";
   var btns="",assessment=loanAssessmentById(l.id),canDecide=(role==="credit_officer"&&l.status==="under_review")||(role==="board_credit"&&l.status==="board_review");
   if(canDecide){
@@ -3590,7 +3591,7 @@ function loanCard(l){
     else btns='<button class="btn sm" data-ap="'+l.id+'">Approve</button><button class="btn sm red" data-rj="'+l.id+'">Reject</button>';
   }
   if(l.status==="approved"&&can("admin,teller"))btns='<button class="btn sm gold" data-ds="'+l.id+'">Mark disbursed</button>';
-  return '<div class="card loan"><div><h3>'+esc(l.members&&l.members.full_name)+': '+esc(l.loan_products&&l.loan_products.name)+'</h3><p>'+kes(l.principal)+' over '+l.months+' months at '+l.rate_pct+'%. Fee '+kes(l.fee_amount)+'.</p><p>Guarantors accepted: '+g.length+' ('+kes(cov)+' pledged)'+(l.status==="disbursed"?'. Outstanding '+kes(l.outstanding):'')+'</p></div><div class="acts"><span class="tag '+tag+'">'+l.status.replace("_"," ")+'</span>'+btns+'</div></div>';
+  return '<div class="card loan"><div><h3>'+esc(l.members&&l.members.full_name)+': '+esc(l.loan_products&&l.loan_products.name)+'</h3><p>'+kes(l.principal)+' over '+l.months+' months at '+l.rate_pct+'%. Fee '+kes(l.fee_amount)+'.</p><p>Guarantors accepted: '+acceptedCount+' ('+kes(acceptedPledged)+' pledged)'+(l.status==="disbursed"?'. Outstanding '+kes(l.outstanding):'')+'</p></div><div class="acts"><span class="tag '+tag+'">'+l.status.replace("_"," ")+'</span>'+btns+'</div></div>';
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
@@ -4245,7 +4246,7 @@ function tmSearch(){
 async function tmProfile(id){
   var m=memById(id);if(!m)return;
   var b=D.bal[id]||{},loans=D.loans.filter(function(l){return l.member_id===id});
-  var out=loans.reduce(function(a,l){return a+(l.status==="disbursed"?(+l.outstanding||0):0)},0);
+  var memberSummary=(D.creditMemberSummaries||[]).find(function(x){return String(x.member_id)===String(id)})||{},out=memberSummary.outstanding_disbursed_total||"0.00";
   var h='<div class="card"><div class="loan"><div><h3>'+esc(m.full_name)+'</h3><p>Member no. '+esc(m.member_no)+' · '+esc(m.phone)+' · ID '+esc(m.national_id)+'</p></div><div class="acts"><span class="tag '+(m.status==="active"?"ok":"wait")+'">'+esc(m.status)+'</span><span class="tag">'+(m.auth_user_id?"Login linked":"No login")+'</span></div></div></div>';
   h+=tStats([["Deposits",kes(b.deposits)],["Share capital",kes(b.share_capital)],["Outstanding loans",kes(out)]]);
   h+='<h2>Loans</h2>'+(loans.map(function(l){
@@ -4314,7 +4315,7 @@ async function tlRun(){
   $("tlOut").innerHTML='<p class="note">Checking…</p>';
   try{
     var P=await tlProducts(),b=D.bal[id]||{};
-    var out=D.loans.filter(function(l){return l.member_id===id&&l.status==="disbursed"}).reduce(function(a,l){return a+(+l.outstanding||0)},0);
+    var memberSummary=(D.creditMemberSummaries||[]).find(function(x){return String(x.member_id)===String(id)})||{},out=memberSummary.outstanding_disbursed_total||"0.00";
     var res=await Promise.allSettled(P.map(function(p){
       if(p.limit_basis==="asset_value_pct"&&!(asset>0))return Promise.resolve("asset");
       return creditAction("loan_limit",{p_member:id,p_product:p.code,p_asset:asset})}));

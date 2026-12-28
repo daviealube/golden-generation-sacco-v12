@@ -12,6 +12,7 @@ from rest_framework.exceptions import ValidationError
 
 from core.credit import (
     CreditActionView, CreditRecoveryCaseView, CreditRecoveryInteractionView,
+    _build_loan_credit_summaries, _build_member_credit_summaries,
     _build_recovery_candidates, _credit_metrics, _enrich_repayment_schedule,
     _table_get_all, _validate_rpc_payload,
 )
@@ -424,3 +425,35 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
             response = CreditActionView.as_view()(request, action="loan_limit")
         self.assertEqual(response.status_code, 403)
         call_rpc.assert_not_called()
+
+
+    def test_member_credit_summaries_are_aggregated_in_python(self):
+        summaries = _build_member_credit_summaries(
+            [
+                {"member_id": "member-1", "deposits": "12500.25", "share_capital": "3000"},
+                {"member_id": "member-2", "deposits": "500", "share_capital": "100"},
+            ],
+            [
+                {"member_id": "member-1", "status": "disbursed", "outstanding": "2500.10"},
+                {"member_id": "member-1", "status": "disbursed", "outstanding": "1000.20"},
+                {"member_id": "member-1", "status": "approved", "outstanding": "0"},
+            ],
+        )
+        member = next(row for row in summaries if row["member_id"] == "member-1")
+        self.assertEqual(member["deposits"], "12500.25")
+        self.assertEqual(member["share_capital"], "3000.00")
+        self.assertEqual(member["outstanding_disbursed_total"], "3500.30")
+        self.assertEqual(member["disbursed_loan_count"], 2)
+
+    def test_loan_guarantor_coverage_is_aggregated_in_python(self):
+        summaries = _build_loan_credit_summaries(
+            [{"id": "loan-1"}],
+            [
+                {"loan_id": "loan-1", "status": "accepted", "pledged_amount": "1200.25"},
+                {"loan_id": "loan-1", "status": "accepted", "pledged_amount": "800.00"},
+                {"loan_id": "loan-1", "status": "invited", "pledged_amount": "500"},
+            ],
+        )
+        self.assertEqual(summaries[0]["accepted_guarantor_count"], 2)
+        self.assertEqual(summaries[0]["accepted_pledged_total"], "2000.25")
+        self.assertEqual(summaries[0]["total_guarantor_count"], 3)
