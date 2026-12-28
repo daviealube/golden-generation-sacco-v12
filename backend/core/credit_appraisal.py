@@ -66,16 +66,20 @@ def build_appraisal(loan, member, balance, product, guarantors):
     basis = product.get("limit_basis")
     factor = _d(product.get("limit_factor"))
     if basis == "deposits_multiple":
-        product_limit = deposits * factor
+        # Match public.loan_limit(): multiply deposits, then deduct existing
+        # disbursed loan exposure before applying any product cap.
+        product_limit = deposits * factor - outstanding
     elif basis == "free_deposits_pct":
         product_limit = free_deposits * factor
     elif basis == "asset_value_pct":
         product_limit = asset_value * factor
     else:
         product_limit = Decimal("0")
+    product_limit = max(Decimal("0"), product_limit)
     cap = product.get("cap_amount")
     if cap is not None:
         product_limit = min(product_limit, _d(cap))
+    fee_amount = _d(loan.get("fee_amount"))
 
     accepted = [g for g in guarantors if g.get("status") in {"accepted", "approved", "verified"}]
     guarantor_cover = sum((_d(g.get("pledged_amount")) for g in accepted), Decimal("0"))
@@ -115,10 +119,12 @@ def build_appraisal(loan, member, balance, product, guarantors):
                    "status": member.get("status")},
         "product": {"code": product.get("code"), "name": product.get("name"),
                     "rate_type": rate_type, "rate_pct": str(rate_pct), "rate_period": rate_period},
-        "requested": {"principal": _money(principal), "months": months},
+        "requested": {"principal": _money(principal), "months": months,
+                      "fee_amount": _money(fee_amount)},
         "repayment": {"estimated_monthly_installment": _money(monthly_payment),
                       "estimated_total_interest": _money(estimated_interest),
-                      "estimated_total_repayment": _money(principal + estimated_interest)},
+                      "estimated_total_repayment": _money(principal + estimated_interest),
+                      "estimated_total_cost_including_fee": _money(principal + estimated_interest + fee_amount)},
         "capacity": {"product_limit": _money(product_limit), "deposits": _money(deposits),
                      "free_deposits": _money(free_deposits), "existing_loan_outstanding": _money(outstanding),
                      "accepted_guarantor_cover": _money(guarantor_cover),
@@ -152,7 +158,7 @@ class CreditAppraisalView(APIView):
             raise ValidationError("A valid loan_id is required.") from exc
 
         loans = _table_get(request.auth, "loans", {
-            "select": "id,member_id,product_code,principal,months,rate_pct,purpose,asset_value,status",
+            "select": "id,member_id,product_code,principal,months,rate_pct,purpose,asset_value,fee_amount,status",
             "id": "eq." + loan_id, "limit": "1"
         })
         if not loans:
