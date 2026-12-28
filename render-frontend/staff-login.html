@@ -2057,13 +2057,6 @@ async function loadResolutionTrackingData(){
  if(["admin","ceo"].includes(role)){try{D.resolutionStaff=await api("staff?select=user_id,staff_no,full_name,role,employment_status&employment_status=eq.active&order=role");}catch(e){}}
 }
 async function load(){
-  var canAssess=["admin","loans_officer","credit_officer","board_credit","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1;
-  var memberReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","compliance_officer","internal_auditor","board_chair"];
-  var balanceReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","compliance_officer","internal_auditor","board_chair"];
-  var loanReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit","accountant","recovery_officer","compliance_officer","internal_auditor","board_chair"];
-  var guarantorReaders=["admin","ceo","loans_officer","credit_officer","board_credit","recovery_officer","compliance_officer","internal_auditor","board_chair"];
-  var ledgerReaders=["admin","ceo","teller","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
-  var productReaders=["admin","ceo","teller","loans_officer","credit_officer","board_credit"];
   var employeeSelfServiceRoles=["admin","ceo","loans_officer","credit_officer","teller","accountant","member_services","recovery_officer","compliance_officer","internal_auditor","ict_officer","hr_admin","procurement_officer"];
   var r=await Promise.all([
     Promise.resolve([]),
@@ -2075,8 +2068,8 @@ async function load(){
     Promise.resolve([]),
     Promise.resolve([]),
     ["admin","member_services","ceo","internal_auditor"].indexOf(role)>-1?api("member_service_requests?select=id,member_id,request_type,subject,details,status,created_at,created_by,resolution_note,members(full_name,member_no)&order=created_at.desc&limit=100"):Promise.resolve([]),
-    ["recovery_officer","admin","ceo","credit_officer","compliance_officer","internal_auditor"].indexOf(role)>-1?api("recovery_cases?select=*&order=updated_at.desc&limit=300"):Promise.resolve([]),
-    ["recovery_officer","admin","ceo","credit_officer","compliance_officer","internal_auditor"].indexOf(role)>-1?api("recovery_interactions?select=*&order=created_at.desc&limit=300"):Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
     Promise.resolve([]),
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("compliance_obligations?select=*&order=due_date.asc.nullslast&limit=500"):Promise.resolve([]),
     ["admin","ceo","compliance_officer","internal_auditor"].indexOf(role)>-1?api("compliance_risks?select=*&order=review_date.asc.nullslast&limit=500"):Promise.resolve([]),
@@ -2097,7 +2090,7 @@ async function load(){
     employeeSelfServiceRoles.includes(role)?api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50"):Promise.resolve([]),
     api("ict_support_tickets?select=id,ticket_no,title,category,priority,status,resolution_notes,created_at,resolved_at&created_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_shift_assignments?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=shift_date.desc&limit=100"),api("hr_overtime_requests?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),api("hr_employee_benefits?select=*,hr_benefit_plans(plan_name,benefit_type)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_safety_incidents?select=id,incident_date,location,incident_type,severity,status,resolution_note&reported_by=eq."+encodeURIComponent(S.uid)+"&order=incident_date.desc&limit=100"),api("hr_employee_competencies?select=*,hr_competency_catalog(competency_name,competency_category)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_career_development_plans?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_payroll_entries?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),rpc("get_my_released_payroll_periods",{}),api("hr_leave_entitlements?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=leave_year.desc&limit=100")]);
   var creditApiRoles=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
-  D.creditPythonLoaded=false;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];
+  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];
   if(creditApiRoles.includes(role)){
    try{
     var creditResponse=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/workspace/",{method:"GET",headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}});
@@ -2109,19 +2102,12 @@ async function load(){
     D.creditMetrics=creditPayload.metrics||{};D.creditPythonLoaded=true;
     console.info("Python Credit workspace loaded",creditPayload.dataset_count,"datasets.");
    }catch(creditPythonError){
-    console.warn("Python Credit workspace unavailable; using the existing Supabase Credit read path.",creditPythonError);
-    var creditFallback=await Promise.all([
-     memberReaders.includes(role)?api("members?select=id,member_no,full_name,phone,national_id,status,auth_user_id&order=member_no"):Promise.resolve([]),
-     balanceReaders.includes(role)?api("member_balances?select=*"):Promise.resolve([]),
-     loanReaders.includes(role)?api("loans?select=*,members(full_name,member_no),loan_products(name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months)&order=requested_at.desc"):Promise.resolve([]),
-     guarantorReaders.includes(role)?api("loan_guarantors?select=loan_id,pledged_amount,status,members(full_name)"):Promise.resolve([]),
-     ledgerReaders.includes(role)?api("ledger?select=amount,account,kind,mpesa_receipt,posted_at,members(full_name)&order=posted_at.desc&limit=15"):Promise.resolve([]),
-     productReaders.includes(role)?api("loan_products?select=code,name,needs_guarantors,rate_pct,rate_type,limit_basis,max_months&order=name"):Promise.resolve([]),
-     canAssess?api("loan_assessments?select=*"):Promise.resolve([]),
-     canAssess?api("loan_documents?select=*&order=uploaded_at.desc"):Promise.resolve([]),
-     ["recovery_officer","admin","ceo","credit_officer","compliance_officer","internal_auditor"].indexOf(role)>-1?api("loan_repayment_schedule?select=loan_id,due_date,installment_amount,principal_due,interest_due,principal_paid,interest_paid,status&status=neq.paid&order=due_date.asc&limit=2000"):Promise.resolve([])
-    ]);
-    r[0]=creditFallback[0];r[1]=creditFallback[1];r[2]=creditFallback[2];r[3]=creditFallback[3];r[4]=creditFallback[4];r[5]=creditFallback[5];r[6]=creditFallback[6];r[7]=creditFallback[7];r[11]=creditFallback[8];
+    D.creditPythonError=creditPythonError&&creditPythonError.message?creditPythonError.message:"Python Credit service unavailable.";
+    D.creditPythonLoaded=false;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};
+    r[0]=[];r[1]=[];r[2]=[];r[3]=[];r[4]=[];r[5]=[];r[6]=[];r[7]=[];r[9]=[];r[10]=[];r[11]=[];
+    D.recoveryAssignees=[];D.recoveryCandidates=[];
+    console.error("Python Credit workspace unavailable; Credit data has not been loaded.",creditPythonError);
+    toast("Credit service unavailable. Credit records were not loaded; please refresh shortly.");
    }
   }
   D.mem=r[0];D.bal={};r[1].forEach(function(b){D.bal[b.member_id]=b});D.loans=r[2];D.gs=r[3];D.led=r[4];D.products=r[5];D.assessments=r[6];D.loanDocs=r[7];D.serviceRequests=r[8]||[];D.recoveryCases=r[9]||[];D.recoveryInteractions=r[10]||[];D.recoverySchedule=r[11]||[];D.complianceObligations=r[12]||[];D.complianceRisks=r[13]||[];D.complianceExceptions=r[14]||[];D.complianceInvestigations=r[15]||[];D.complianceAudit=r[16]||[];D.auditEngagements=r[17]||[];D.auditFindings=r[18]||[];D.auditResponses=r[19]||[];D.auditEvents=r[20]||[];D.ictTickets=r[21]||[];D.ictAssets=r[22]||[];D.ictEvents=r[23]||[];D.ictAudit=r[24]||[];D.myHrProfile=(r[25]||[])[0]||null;try{D.myStaffProfile=(await api("staff?select=user_id,staff_no,full_name,role,department,employment_status,hired_at&user_id=eq."+encodeURIComponent(S.uid)+"&limit=1"))[0]||null;}catch(e){D.myStaffProfile=null;}D.myHrLeaves=r[26]||[];D.myHrAttendance=r[27]||[];D.myHrReviews=r[28]||[];D.myICTickets=r[29]||[];D.myShiftAssignments=r[30]||[];D.myOvertimeRequests=r[31]||[];D.myEmployeeBenefits=r[32]||[];D.mySafetyIncidents=r[33]||[];D.myCompetencies=r[34]||[];D.myCareerPlans=r[35]||[];D.myPayslips=r[36]||[];D.myPayslipPeriods=r[37]||[];D.myLeaveEntitlements=r[38]||[];D.hrStaff=[];D.hrEmployees=[];D.hrLeaves=[];D.hrAttendance=[];D.hrReviews=[];D.hrCases=[];D.hrDocuments=[];D.hrAudit=[];
@@ -3922,7 +3908,7 @@ function guarantorPanel(box,id){
 async function refreshGuarantors(id){
   var el=$("gl-"+id);if(!el)return;
   try{
-    var g=await api("loan_guarantors?select=pledged_amount,status,members(full_name)&loan_id=eq."+encodeURIComponent(id));
+    var g=D.creditPythonLoaded?D.gs.filter(function(x){return String(x.loan_id)===String(id);}):await api("loan_guarantors?select=pledged_amount,status,members(full_name)&loan_id=eq."+encodeURIComponent(id));
     el.innerHTML=g.length?'<table style="min-width:0"><tr><th>Guarantor</th><th class="n">Pledged</th><th>Status</th></tr>'+g.map(function(x){return '<tr><td>'+esc(x.members&&x.members.full_name)+'</td><td class="n">'+kes(x.pledged_amount)+'</td><td>'+esc(x.status)+'</td></tr>'}).join("")+'</table>':'<p class="note">No guarantors added yet.</p>';
   }catch(e){el.innerHTML='<p class="note">Could not load guarantors.</p>'}
 }
@@ -4317,7 +4303,7 @@ function toDraw(){
 
 /* 4. Loan limit check */
 var TP=null;
-async function tlProducts(){if(TP)return TP;TP=await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,needs_guarantors&order=name");return TP}
+async function tlProducts(){if(TP)return TP;TP=D.creditPythonLoaded?D.products:await api("loan_products?select=code,name,rate_pct,rate_period,rate_type,limit_basis,max_months,needs_guarantors&order=name");return TP}
 function tlInit(){
   $("tlM").innerHTML=D.mem.filter(function(m){return m.status==="active"}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.full_name)+' ('+esc(m.member_no)+')</option>'}).join("");
 }

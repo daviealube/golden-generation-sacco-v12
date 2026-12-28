@@ -149,3 +149,36 @@ class CreditWorkspaceMetricsTests(SimpleTestCase):
                 "p_amount": "0",
                 "p_receipt": "QW123ABC",
             })
+
+
+    def test_recovery_date_rejects_invalid_dates(self):
+        from core.credit import _recovery_date
+        with self.assertRaises(ValidationError):
+            _recovery_date("not-a-date", "Next follow-up date")
+
+    @patch("core.credit._table_get")
+    def test_recovery_assignment_requires_active_recovery_officer(self, table_get):
+        from core.credit import _recovery_assignee
+        user_id = "2d7bb2f1-11ab-4a64-9a4c-2d1b6c3e1f22"
+        table_get.return_value = []
+        with self.assertRaises(ValidationError):
+            _recovery_assignee("caller-jwt", user_id)
+        table_get.return_value = [{"user_id": user_id}]
+        self.assertEqual(_recovery_assignee("caller-jwt", user_id), user_id)
+        self.assertEqual(table_get.call_args.args[1], "staff")
+        self.assertEqual(table_get.call_args.args[2]["role"], "eq.recovery_officer")
+        self.assertEqual(table_get.call_args.args[2]["employment_status"], "eq.active")
+
+    def test_credit_write_allowlist_blocks_financial_and_unapproved_tables(self):
+        from core.credit import _write_credit_record
+        with self.assertRaises(ValueError):
+            _write_credit_record("caller-jwt", "loans", "PATCH", {"status": "approved"})
+        with self.assertRaises(ValueError):
+            _write_credit_record("caller-jwt", "recovery_cases", "DELETE", {"status": "closed"})
+
+    def test_sensitive_credit_actions_keep_separate_role_scopes(self):
+        from core.credit import RPC_ACTIONS
+        self.assertEqual(RPC_ACTIONS["decide_loan"]["roles"], {"credit_officer", "board_credit"})
+        self.assertEqual(RPC_ACTIONS["disburse_loan"]["roles"], {"admin", "teller"})
+        self.assertEqual(RPC_ACTIONS["record_repayment"]["roles"], {"admin", "teller"})
+        self.assertEqual(RPC_ACTIONS["verify_loan_document"]["roles"], {"loans_officer"})
