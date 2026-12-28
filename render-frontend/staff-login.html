@@ -4899,12 +4899,14 @@ window.loadExpandedHR=loadExpandedHR;
       var target=open.getAttribute("data-credit-open");
       document.getElementById("creditOfficerHome").hidden=true;
       document.querySelectorAll("#creditOfficerDesk [data-credit-module-panel]").forEach(function(panel){panel.hidden=panel.id!==target;});
-      if(target==="creditOfficerAppraisalPanel")fillCreditAppraisalLoans();\n      if(target==="creditOfficerRiskPanel")runPortfolioRisk("creditPortfolioRiskResult","runCreditPortfolioRisk");
+      if(target==="creditOfficerAppraisalPanel")fillCreditAppraisalLoans();
+      if(target==="creditOfficerRiskPanel")runPortfolioRisk("creditPortfolioRiskResult","runCreditPortfolioRisk");
     }
     var back=event.target.closest("#creditOfficerDesk [data-credit-back]");
     if(back){document.querySelectorAll("#creditOfficerDesk [data-credit-module-panel]").forEach(function(panel){panel.hidden=true;});document.getElementById("creditOfficerHome").hidden=false;}
   });
-  document.addEventListener("click",function(event){if(event.target.closest("#runCreditAppraisal"))runAppraisal();});\n  document.addEventListener("click",function(event){if(event.target.closest("#runCreditPortfolioRisk"))runPortfolioRisk("creditPortfolioRiskResult","runCreditPortfolioRisk");if(event.target.closest("#runCreditPortfolioRiskGeneral"))runPortfolioRisk("creditPortfolioRiskGeneralResult","runCreditPortfolioRiskGeneral");});
+  document.addEventListener("click",function(event){if(event.target.closest("#runCreditAppraisal"))runAppraisal();});
+  document.addEventListener("click",function(event){if(event.target.closest("#runCreditPortfolioRisk"))runPortfolioRisk("creditPortfolioRiskResult","runCreditPortfolioRisk");if(event.target.closest("#runCreditPortfolioRiskGeneral"))runPortfolioRisk("creditPortfolioRiskGeneralResult","runCreditPortfolioRiskGeneral");});
   window.addEventListener("load",fillCreditAppraisalLoans);
   if(typeof window.load==="function"){
     var originalWorkspaceLoad=window.load;
