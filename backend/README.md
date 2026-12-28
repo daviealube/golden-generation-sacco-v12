@@ -61,3 +61,16 @@ Connect the existing HR workspace to `/api/v1/hr/workspace/` and `/api/v1/hr/das
 - `POST /api/v1/ict/tickets/` — any active staff member can submit a ticket. Python generates the GGS-ICT reference and derives requester identity and ownership from the verified session; browser-supplied owner, status and assignment fields are rejected.
 - `PATCH /api/v1/ict/tickets/<uuid>/` — only ICT Officers and administrators can assign tickets, update status and add resolution notes. The caller's JWT is used for every write, and the existing database policies remain authoritative.
 - Ticket categories and statuses are validated against the live database constraints. No new tables or policies are created by this API phase.
+
+
+## Finance & Accounts API
+
+- `GET /api/v1/finance/workspace/` — read-only Python Finance & Accounts dashboard for Accountant, Administrator, CEO, Internal Audit, Board Chair and Board Treasurer roles.
+- Returns the existing trial balance, posted-ledger lines, chart of accounts, accounting periods, journal status summaries, cashbook activity, bank reconciliation status and permitted accounting audit events.
+- Optional `start_date=YYYY-MM-DD` and `end_date=YYYY-MM-DD` filters constrain posted-ledger, journal and cashbook activity. Trial-balance totals are explicitly labelled as all-posted-history totals.
+- Supervisory Committee receives only the accounting audit-event feed, matching its narrower existing RLS permission. Other staff roles are denied.
+- Every database read uses the caller's verified Supabase JWT. Both accounting reporting views were checked and already use `security_invoker=true`; existing RLS remains authoritative.
+- This phase is read-only: it does not create or post journal entries, close accounting periods, approve vouchers, reconcile bank statements, or modify member balances. No Supabase schema or policy changes are made.
+
+- The staff portal includes a separate read-only Python reporting panel and a Supervisory Committee audit-only panel. The browser API base is supplied through `window.GGS_PYTHON_API_BASE`; it is intentionally not pointed at the protected `.vercel.app` hostname.
+- Vercel integration: the stable project alias `backend-gold-six-74.vercel.app` is the browser API host. Project SSO protection is scoped to protect unique production deployment URLs and all previews, while the stable production alias is reachable by the staff portal. The API still requires a verified Supabase bearer token for every staff endpoint; only the minimal health endpoint is public. `DJANGO_ALLOWED_HOSTS` includes the stable alias, and `CORS_ALLOWED_ORIGINS` is restricted to the SACCO frontend production and preview origins. Do not expose a Vercel automation bypass secret in browser code.

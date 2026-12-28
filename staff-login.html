@@ -865,6 +865,11 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
 <section id="rolehome" class="view">
   <div class="section-head"><div><div class="eyebrow">PERSONAL STAFF DESK</div><h2 style="margin:5px 0 0;font-size:22px" id="roleHomeTitle">Staff workspace</h2><p class="note" id="roleHomeIntro">Your role-specific SACCO work area.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" onclick="document.getElementById('myICTPanel').open=true;document.getElementById('myITTitle').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('myITTitle').focus()">Submit ICT request</button><button class="btn" type="button" onclick="load()">Refresh workspace</button></div></div>
   <div class="stats" id="roleHomeStats"></div>
+  <div class="card" id="pyGovernanceAuditSnapshot" data-roles="supervisory_committee" style="margin:18px 0">
+   <div class="section-head"><div><div class="eyebrow">INDEPENDENT FINANCIAL OVERSIGHT</div><h3 style="margin:5px 0">Accounting audit activity</h3><p class="note">Read-only accounting audit events available to the Supervisory Committee.</p></div><button class="btn gold" id="pyGovernanceAuditRefresh" type="button">Refresh audit feed</button></div>
+   <div id="pyGovernanceAuditMessage" class="note" aria-live="polite">Audit feed is staged until an approved public Vercel API domain is configured.</div><div class="scroll" id="pyGovernanceAuditRows"></div>
+  </div>
+
   <h2>My work queue</h2><div class="dash-actions" id="roleHomeActions"></div>
   <h2>Recent activity</h2><div class="card scroll" id="roleHomeRecent"></div>
   <div class="card" id="myEmploymentDesk" data-roles="admin,ceo,loans_officer,credit_officer,teller,accountant,member_services,recovery_officer,compliance_officer,internal_auditor,ict_officer,hr_admin,procurement_officer,board_credit,board_chair,board_secretary,board_treasurer,board_member,supervisory_committee" style="margin-top:18px">
@@ -1680,6 +1685,20 @@ body.app-on #hrModule14>.form input{width:100%;min-width:0}
    </div>
    <div class="card"><div class="loan"><div><h3>Budget vs recorded ledger activity</h3><p>Actuals use the selected ledger account and period dates.</p></div><button class="btn sm" id="btExport" type="button">Export budget report</button></div><div class="stats" id="btBudgetSummary" style="margin:12px 0"></div><div class="scroll" id="btBudgetList"><p class="note">Loading budget register…</p></div></div>
    <div class="card" data-roles="board_treasurer,admin"><h3>Financial oversight review note</h3><div class="form"><div><label for="btReviewPeriod">Budget period</label><select id="btReviewPeriod"><option value="">Select a period</option></select></div><div><label for="btReviewType">Review cycle</label><select id="btReviewType"><option value="monthly">Monthly</option><option value="quarterly" selected>Quarterly</option><option value="annual">Annual</option><option value="exception">Exception review</option></select></div><div style="grid-column:1/-1"><label for="btObservations">Observations</label><input id="btObservations" maxlength="2000" placeholder="Explain variances, risks or financial matters requiring board attention"></div><div style="grid-column:1/-1"><label for="btRecommendations">Recommendations / action required</label><input id="btRecommendations" maxlength="2000"></div><div><button class="btn" id="btSaveReview" type="button">Record oversight review</button></div></div><div id="btReviewList" style="margin-top:14px"></div></div>
+  </div>
+  <div class="card" id="pyFinanceSnapshot" data-roles="accountant,admin,ceo,internal_auditor,board_chair,board_treasurer" style="margin:18px 0">
+   <div class="section-head"><div><div class="eyebrow">PYTHON FINANCIAL INTELLIGENCE</div><h3 style="margin:5px 0">Accounting performance snapshot</h3><p class="note">Read-only reporting from the Python finance service. Existing accounting controls remain separate.</p></div><button class="btn gold" id="pyFinanceRefresh" type="button">Refresh snapshot</button></div>
+   <div class="form" style="margin:10px 0"><div><label for="pyFinanceFrom">Activity from</label><input id="pyFinanceFrom" type="date"></div><div><label for="pyFinanceTo">Activity to</label><input id="pyFinanceTo" type="date"></div><div><button class="btn" id="pyFinanceApply" type="button">Apply date range</button></div></div>
+   <div id="pyFinanceMessage" class="note" aria-live="polite">Python reporting is staged. An approved public Vercel API domain must be configured before browser access.</div>
+   <div class="stats" id="pyFinanceStats"></div>
+   <div class="card scroll"><h3>Trial balance summary</h3><div id="pyFinanceTrialBalance"></div></div>
+   <div class="card scroll"><h3>Recent posted ledger activity</h3><div id="pyFinanceLedger"></div></div>
+   <div class="grid" id="pyFinanceRegisters" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+    <div class="card"><h3>Journal register</h3><div id="pyFinanceJournals"></div></div>
+    <div class="card"><h3>Bank reconciliations</h3><div id="pyFinanceBank"></div></div>
+    <div class="card"><h3>Accounting periods</h3><div id="pyFinancePeriods"></div></div>
+   </div>
+   <p class="note">Figures in this snapshot are read-only. It does not prepare, submit, approve or post journals, close periods, create cashbook entries or reconcile bank statements.</p>
   </div>
   <div class="stats" id="accStats"></div>
   <div class="card" id="accLedgerCard"><div class="loan"><div><h3>Transaction ledger</h3><p>Latest transactions available to your account.</p></div><button class="btn sm" type="button" id="accCsv">Export CSV</button></div><div class="scroll" id="accLedger"><p class="note">Loading financial records…</p></div></div>
@@ -3449,6 +3468,10 @@ async function loadAccountantWorkspace(){
     accountantLedgerDraw();
     if(["board_treasurer","board_chair","admin"].indexOf(role)>-1)await loadTreasurerWorkspace();
   }catch(e){$("accLedger").innerHTML='<p class="note">Financial records could not be loaded: '+esc(e.message)+'</p>';accountantStats();}
+  if(window.loadPythonFinanceSnapshot){
+    try{await window.loadPythonFinanceSnapshot();}
+    catch(e){console.warn("Python finance snapshot is not available yet:",e.message);}
+  }
 }
 function exportAccountantLedger(){
   if(!ACC_LEDGER.length){toast("There are no ledger records to export.");return;}
@@ -4146,6 +4169,7 @@ async function start(){
     tab(ROLE_WORKSPACE_ROUTES[role]);
     await load();
     if(["accountant","internal_auditor","ceo","board_chair","board_treasurer"].indexOf(role)>-1)await loadAccountantWorkspace();
+    if(role==="supervisory_committee"&&window.loadPythonGovernanceAudit)await window.loadPythonGovernanceAudit();
     return;
   }
 
@@ -4914,5 +4938,121 @@ window.loadExpandedHR=loadExpandedHR;
   }
 })();
 </script>
+
+<script id="ggs-python-finance-snapshot-v1">
+(function(){
+ if(!window.$||!window.esc)return;
+ var PYTHON_FINANCE_API=window.GGS_PYTHON_API_BASE||"https://backend-gold-six-74.vercel.app/api/v1";
+ function financeMoney(value){
+  var n=Number(value);return "KES "+(Number.isFinite(n)?n:0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});
+ }
+ function financeDate(value){
+  if(!value)return "—";
+  var d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString("en-KE");
+ }
+ function financeTable(headers,rows,empty){
+  if(!rows||!rows.length)return '<p class="note">'+esc(empty||"No records are available.")+'</p>';
+  return '<table><thead><tr>'+headers.map(function(h){return '<th>'+esc(h)+'</th>';}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+ }
+ async function financeRequest(path){
+  if(!PYTHON_FINANCE_API)throw new Error("The Vercel backend currently has only an SSO-protected vercel.app hostname. Configure an approved public API domain before browser access.");
+  if(!S||!S.a)throw new Error("Your staff session is not available. Sign in again.");
+  if(Date.now()>S.exp-60000){
+   try{setS(await auth("token?grant_type=refresh_token",{refresh_token:S.r}));}
+   catch(e){logout();throw new Error("Your session expired. Sign in again.");}
+  }
+  var response=await fetch(PYTHON_FINANCE_API+path,{
+   method:"GET",
+   headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}
+  });
+  var payload=await response.json().catch(function(){return {};});
+  if(!response.ok)throw new Error(payload.detail||payload.message||("Python finance service returned HTTP "+response.status+"."));
+  return payload;
+ }
+ function renderFinanceSnapshot(data){
+  var summary=data.summary||{},datasets=data.datasets||{};
+  var stats=[
+   ["Assets",financeMoney(summary.assets)],["Liabilities",financeMoney(summary.liabilities)],
+   ["Equity",financeMoney(summary.equity)],["Income",financeMoney(summary.income)],
+   ["Expenses",financeMoney(summary.expenses)],["Net surplus",financeMoney(summary.net_surplus)],
+   ["Posted debits in range",financeMoney(summary.posted_debits_in_range)],
+   ["Posted credits in range",financeMoney(summary.posted_credits_in_range)],
+   ["Open accounting periods",summary.open_accounting_periods||0],
+   ["Open bank reconciliations",summary.open_bank_reconciliations||0],
+   ["Journal entries returned",summary.journals_returned||0]
+  ];
+  $("pyFinanceStats").innerHTML=stats.map(function(x){return '<div class="card stat"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join("");
+  var tb=datasets.trial_balance||[];
+  $("pyFinanceTrialBalance").innerHTML=financeTable(
+   ["Code","Account","Type","Debit balance","Credit balance"],
+   tb.map(function(x){return '<tr><td>'+esc(x.account_code)+'</td><td>'+esc(x.account_name)+'</td><td>'+esc(x.account_type)+'</td><td class="n">'+financeMoney(x.closing_debit)+'</td><td class="n">'+financeMoney(x.closing_credit)+'</td></tr>';}),
+   "No trial-balance rows were returned."
+  );
+  var ledger=(datasets.posted_ledger||[]).slice(0,50);
+  $("pyFinanceLedger").innerHTML=financeTable(
+   ["Date","Journal","Account","Description","Debit","Credit"],
+   ledger.map(function(x){return '<tr><td>'+esc(financeDate(x.entry_date))+'</td><td>'+esc(x.entry_number)+'</td><td>'+esc((x.account_code||"")+" "+(x.account_name||""))+'</td><td>'+esc(x.line_description||x.journal_description||"")+'</td><td class="n">'+financeMoney(x.debit)+'</td><td class="n">'+financeMoney(x.credit)+'</td></tr>';}),
+   "No posted ledger activity was returned for this date range."
+  );
+  var journals=datasets.journals||[];
+  $("pyFinanceJournals").innerHTML=financeTable(
+   ["Entry","Date","Description","Status"],
+   journals.slice(0,30).map(function(x){return '<tr><td>'+esc(x.entry_number)+'</td><td>'+esc(financeDate(x.entry_date))+'</td><td>'+esc(x.description||"")+'</td><td>'+esc(x.status||"")+'</td></tr>';}),
+   "No journal entries were returned."
+  );
+  var banks=datasets.bank_reconciliations||[];
+  $("pyFinanceBank").innerHTML=financeTable(
+   ["Statement end","Status","Difference"],
+   banks.map(function(x){return '<tr><td>'+esc(financeDate(x.statement_end))+'</td><td>'+esc(x.status||"")+'</td><td class="n">'+financeMoney(x.reconciliation_difference)+'</td></tr>';}),
+   "No bank reconciliation records were returned."
+  );
+  var periods=datasets.periods||[];
+  $("pyFinancePeriods").innerHTML=financeTable(
+   ["Period","Start","End","Status"],
+   periods.map(function(x){return '<tr><td>'+esc(x.period_name||"")+'</td><td>'+esc(financeDate(x.start_date))+'</td><td>'+esc(financeDate(x.end_date))+'</td><td>'+esc(x.status||"")+'</td></tr>';}),
+   "No accounting periods were returned."
+  );
+  $("pyFinanceMessage").textContent="Python reporting refreshed. Trial balance covers all posted history; ledger, journal and cashbook activity use the selected date range. This view is read-only.";
+ }
+ async function loadPythonFinanceSnapshot(){
+  var host=$("pyFinanceSnapshot");if(!host||!["accountant","admin","ceo","internal_auditor","board_chair","board_treasurer"].includes(role))return;
+  var from=$("pyFinanceFrom").value,to=$("pyFinanceTo").value;
+  if(from&&to&&from>to)throw new Error("The start date cannot be after the end date.");
+  $("pyFinanceMessage").textContent="Loading read-only financial reports…";
+  $("pyFinanceRefresh").disabled=true;$("pyFinanceApply").disabled=true;
+  try{
+   var query=[];if(from)query.push("start_date="+encodeURIComponent(from));if(to)query.push("end_date="+encodeURIComponent(to));
+   var data=await financeRequest("/finance/workspace/"+(query.length?"?"+query.join("&"):""));
+   renderFinanceSnapshot(data);
+  }catch(e){
+   $("pyFinanceMessage").textContent="Python finance report is not yet available: "+e.message+" Existing SACCO accounting screens remain available below.";
+   $("pyFinanceStats").innerHTML="";$("pyFinanceTrialBalance").innerHTML="";$("pyFinanceLedger").innerHTML="";
+   throw e;
+  }finally{$("pyFinanceRefresh").disabled=false;$("pyFinanceApply").disabled=false;}
+ }
+ async function loadPythonGovernanceAudit(){
+  var host=$("pyGovernanceAuditSnapshot");if(!host||role!=="supervisory_committee")return;
+  $("pyGovernanceAuditMessage").textContent="Loading accounting audit activity…";
+  try{
+   var data=await financeRequest("/finance/workspace/");
+   var rows=data.audit_events||[];
+   $("pyGovernanceAuditRows").innerHTML=financeTable(
+    ["Date","Entity","Record","Action","Actor"],
+    rows.map(function(x){return '<tr><td>'+esc(financeDate(x.occurred_at))+'</td><td>'+esc(x.entity_table||"")+'</td><td>'+esc(x.entity_id||"")+'</td><td>'+esc(x.action||"")+'</td><td>'+esc(x.actor_user_id||"")+'</td></tr>';}),
+    "No accounting audit events were returned."
+   );
+   $("pyGovernanceAuditMessage").textContent="Read-only audit feed refreshed. No journal or transaction controls are available in this view.";
+  }catch(e){$("pyGovernanceAuditMessage").textContent="Accounting audit feed is not yet available: "+e.message;}
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  if($("pyFinanceRefresh"))$("pyFinanceRefresh").addEventListener("click",function(){loadPythonFinanceSnapshot().catch(function(e){toast(e.message);});});
+  if($("pyFinanceApply"))$("pyFinanceApply").addEventListener("click",function(){loadPythonFinanceSnapshot().catch(function(e){toast(e.message);});});
+  if($("pyGovernanceAuditRefresh"))$("pyGovernanceAuditRefresh").addEventListener("click",function(){loadPythonGovernanceAudit();});
+ });
+ window.loadPythonFinanceSnapshot=loadPythonFinanceSnapshot;
+ window.loadPythonGovernanceAudit=loadPythonGovernanceAudit;
+})();
+</script>
+
 </body>
 </html>
