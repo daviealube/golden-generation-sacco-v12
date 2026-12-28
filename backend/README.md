@@ -27,6 +27,10 @@ This is an additive Django REST Framework backend. It preserves the existing HTM
 - Payroll values are shown only to the HR dashboard roles permitted by the existing database policies. Individual payslips remain governed by the existing payroll RLS policies.
 - The HR data model already exists in Supabase; this phase does not create duplicate HR tables or alter database policies.
 
+## Recovery data and access model
+
+- `GET /api/v1/recovery/workspace/` — read-only Python Recovery desk data and metrics for authorised Recovery, executive, Credit, Compliance and Audit roles. It reads recovery cases, contact history, disbursed loans and overdue repayment schedules using the caller’s Supabase JWT. Existing row-level policies restrict Recovery Officers to their assigned cases. The endpoint does not open/close cases, record interactions, or post/reverse repayments.
+
 ## Local setup
 
 1. Use Python 3.12.
