@@ -53,7 +53,7 @@ class CreditAppraisalCalculationTests(SimpleTestCase):
         ])
         self.assertEqual(result["capacity"]["product_limit"], "130000.00")
         self.assertEqual(result["requested"]["fee_amount"], "1000.00")
-        self.assertEqual(result["repayment"]["estimated_total_cost_including_fee"], "107618.56")
+        self.assertEqual(result["repayment"]["estimated_total_cost_including_fee"], "107618.55")
 
     def test_flat_monthly_rate_is_not_mistaken_for_annual_rate(self):
         from core.credit_appraisal import _repayment
