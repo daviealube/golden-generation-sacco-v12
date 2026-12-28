@@ -1,6 +1,7 @@
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -8,6 +9,7 @@ from urllib.request import Request, urlopen
 from uuid import UUID, uuid4
 
 from django.conf import settings
+from django.utils import timezone
 from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -94,9 +96,44 @@ def _credit_metrics(datasets):
     loans = datasets.get("loans", [])
     assessments = datasets.get("assessments", [])
     members = datasets.get("members", [])
+    guarantors = datasets.get("guarantors", [])
+    documents = datasets.get("documents", [])
+    schedules = datasets.get("repayment_schedule", [])
     pending = {"pending", "submitted", "under_review"}
     assessment_queue = {"guarantors_pending", "under_review", "board_review"}
     disbursed = [row for row in loans if row.get("status") == "disbursed"]
+    today = timezone.localdate()
+    due_soon = 0
+    overdue_count = 0
+    overdue_amount = Decimal("0")
+    for row in schedules:
+        if row.get("status") == "paid":
+            continue
+        try:
+            due_date = date.fromisoformat(str(row.get("due_date"))[:10])
+        except (TypeError, ValueError):
+            continue
+        unpaid = max(
+            Decimal("0"),
+            _money(row.get("installment_amount"))
+            - _money(row.get("principal_paid"))
+            - _money(row.get("interest_paid")),
+        )
+        if unpaid <= 0:
+            continue
+        if today <= due_date <= today + timedelta(days=30):
+            due_soon += 1
+        elif due_date < today:
+            overdue_count += 1
+            overdue_amount += unpaid
+
+    assessment_loan_ids = {str(row.get("loan_id")) for row in assessments}
+    documented_loan_ids = {str(row.get("loan_id")) for row in documents}
+    loan_status_counts = {}
+    for row in loans:
+        status = str(row.get("status") or "unknown")
+        loan_status_counts[status] = loan_status_counts.get(status, 0) + 1
+
     return {
         "applications_needing_review": sum(row.get("status") in pending for row in loans),
         "applications_to_assess": sum(row.get("status") in assessment_queue for row in loans),
@@ -107,8 +144,23 @@ def _credit_metrics(datasets):
         "active_members": sum(row.get("status") == "active" for row in members),
         "draft_assessments": sum(row.get("assessment_status") == "draft" for row in assessments),
         "submitted_assessments": sum(row.get("assessment_status") == "submitted" for row in assessments),
+        "loan_status_counts": loan_status_counts,
+        "guarantor_responses_pending": sum(
+            str(row.get("status") or "").lower() not in {"accepted", "confirmed", "approved"}
+            for row in guarantors
+        ),
+        "documents_pending_verification": sum(
+            str(row.get("verification_status") or "").lower() not in {"verified", "rejected"}
+            for row in documents
+        ),
+        "loans_without_assessment": sum(str(row.get("id")) not in assessment_loan_ids for row in loans),
+        "loans_without_documents": sum(str(row.get("id")) not in documented_loan_ids for row in loans),
+        "repayments_due_next_30_days": due_soon,
+        "overdue_installment_count": overdue_count,
+        "overdue_installment_amount": str(overdue_amount.quantize(Decimal("0.01"))),
+        "loan_product_count": len(datasets.get("products", [])),
+        "repayment_schedule_rows": len(schedules),
     }
-
 
 class CreditWorkspaceView(APIView):
     permission_classes = [IsAuthenticated]
