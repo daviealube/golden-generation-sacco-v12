@@ -2002,7 +2002,7 @@ b.textContent="";b.appendChild(icon);b.appendChild(text);
 }
 });
 }
-var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoveryAssignees:[],recoveryCandidates:[],recoverySchedule:[],creditMemberSummaries:[],creditLoanSummaries:[],creditOverdueLoans:[],creditDataQuality:{complete:false,truncated_datasets:[]},complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[],creditPythonLoaded:false,creditMetrics:{}};
+var S=null,role="",loginMode="staff",memberRecord=null,memberData={balance:null,loans:[],ledger:[]},D={mem:[],bal:{},loans:[],gs:[],led:[],assessments:[],products:[],loanDocs:[],serviceRequests:[],recoveryCases:[],recoveryInteractions:[],recoveryAssignees:[],recoveryCandidates:[],recoverySchedule:[],creditMemberSummaries:[],creditLoanSummaries:[],creditOverdueLoans:[],creditDataQuality:{complete:false,truncated_datasets:[]},creditDataAccess:{},complianceObligations:[],complianceRisks:[],complianceExceptions:[],complianceInvestigations:[],complianceAudit:[],auditEngagements:[],auditFindings:[],auditResponses:[],auditEvents:[],ictTickets:[],ictAssets:[],ictEvents:[],ictAudit:[],hrStaff:[],hrEmployees:[],hrLeaves:[],hrAttendance:[],hrReviews:[],hrCases:[],hrDocuments:[],hrAudit:[],myHrProfile:null,myHrLeaves:[],myHrAttendance:[],myHrReviews:[],myICTickets:[],procSuppliers:[],procReqs:[],procPOs:[],procReceipts:[],procAudit:[],creditPythonLoaded:false,creditMetrics:{}};
 
 function toEmail(v){v=String(v||"").trim().toLowerCase();return v.indexOf("@")>-1?v:v+DOM}
 function save(){try{sessionStorage.setItem("ggs",JSON.stringify(S))}catch(e){}}
@@ -2090,7 +2090,7 @@ async function load(){
     employeeSelfServiceRoles.includes(role)?api("hr_performance_reviews?select=id,review_period,overall_rating,strengths,improvement_areas,goals,status,published_at&employee_user_id=eq."+encodeURIComponent(S.uid)+"&status=in.(published,acknowledged)&order=published_at.desc&limit=50"):Promise.resolve([]),
     api("ict_support_tickets?select=id,ticket_no,title,category,priority,status,resolution_notes,created_at,resolved_at&created_by=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_shift_assignments?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=shift_date.desc&limit=100"),api("hr_overtime_requests?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=work_date.desc&limit=100"),api("hr_employee_benefits?select=*,hr_benefit_plans(plan_name,benefit_type)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_safety_incidents?select=id,incident_date,location,incident_type,severity,status,resolution_note&reported_by=eq."+encodeURIComponent(S.uid)+"&order=incident_date.desc&limit=100"),api("hr_employee_competencies?select=*,hr_competency_catalog(competency_name,competency_category)&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_career_development_plans?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),api("hr_payroll_entries?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=created_at.desc&limit=100"),rpc("get_my_released_payroll_periods",{}),api("hr_leave_entitlements?select=*&employee_user_id=eq."+encodeURIComponent(S.uid)+"&order=leave_year.desc&limit=100")]);
   var creditApiRoles=["admin","ceo","teller","loans_officer","credit_officer","board_credit","member_services","recovery_officer","accountant","compliance_officer","internal_auditor","board_chair","board_treasurer"];
-  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];D.creditOverdueLoans=[];
+  D.creditPythonLoaded=false;D.creditPythonError=null;D.creditMetrics={};D.creditDataAccess={};D.creditDataQuality={complete:false,truncated_datasets:[]};D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];D.creditOverdueLoans=[];
   if(creditApiRoles.includes(role)){
    try{
     var creditResponse=await fetch("https://golden-generation-sacco-python-api.onrender.com/api/v1/credit/workspace/",{method:"GET",headers:{Authorization:"Bearer "+S.a,Accept:"application/json"}});
@@ -2099,11 +2099,11 @@ async function load(){
     if(!creditResponse.ok||creditPayload.access_scope!=="credit_workspace"||!creditPayload.datasets||creditKeys.some(function(k){return !Array.isArray(creditPayload.datasets[k]);}))throw new Error(creditPayload.detail||"Python Credit workspace returned an incomplete response.");
     var cd=creditPayload.datasets;
     r[0]=cd.members;r[1]=cd.balances;r[2]=cd.loans;r[3]=cd.guarantors;r[4]=cd.ledger;r[5]=cd.products;r[6]=cd.assessments;r[7]=cd.documents;r[11]=cd.repayment_schedule;r[9]=cd.recovery_cases;r[10]=cd.recovery_interactions;D.recoveryAssignees=cd.recovery_assignees;D.recoveryCandidates=cd.recovery_candidates;D.creditMemberSummaries=cd.member_credit_summaries;D.creditLoanSummaries=cd.loan_credit_summaries;D.creditOverdueLoans=cd.overdue_loan_summaries;D.creditDataQuality=creditPayload.data_quality||{complete:false,truncated_datasets:[]};
-    D.creditMetrics=creditPayload.metrics||{};D.creditPythonLoaded=true;
+    D.creditMetrics=creditPayload.metrics||{};D.creditDataAccess=creditPayload.data_access||{};D.creditPythonLoaded=true;
     console.info("Python Credit workspace loaded",creditPayload.dataset_count,"datasets.");
    }catch(creditPythonError){
     D.creditPythonError=creditPythonError&&creditPythonError.message?creditPythonError.message:"Python Credit service unavailable.";
-    D.creditPythonLoaded=false;D.creditMetrics={};D.creditDataQuality={complete:false,truncated_datasets:[]};
+    D.creditPythonLoaded=false;D.creditMetrics={};D.creditDataAccess={};D.creditDataQuality={complete:false,truncated_datasets:[]};
     r[0]=[];r[1]=[];r[2]=[];r[3]=[];r[4]=[];r[5]=[];r[6]=[];r[7]=[];r[9]=[];r[10]=[];r[11]=[];
     D.recoveryAssignees=[];D.recoveryCandidates=[];D.creditMemberSummaries=[];D.creditLoanSummaries=[];D.creditOverdueLoans=[];
     console.error("Python Credit workspace unavailable; Credit data has not been loaded.",creditPythonError);
@@ -2227,11 +2227,13 @@ function renderNotifications(){
 function markNotice(id){readNotices[id]=true;renderNotifications()}
 
 function render(){
-  var M=D.creditMetrics||{},stats=D.creditPythonLoaded?[
-    ["Active members",M.active_members],["Total deposits",kes(M.total_member_deposits)],
-    ["Total share capital",kes(M.total_share_capital)],["Loans outstanding",kes(M.outstanding_disbursed_total)],
-    ["Awaiting decision",M.awaiting_credit_decision]
-  ]:[["Active members","—"],["Total deposits","—"],["Total share capital","—"],["Loans outstanding","—"],["Awaiting decision","—"]];
+  var M=D.creditMetrics||{},A=D.creditDataAccess||{},stats=[
+    ["Active members",D.creditPythonLoaded&&A.members?M.active_members:"—"],
+    ["Total deposits",D.creditPythonLoaded&&A.balances?kes(M.total_member_deposits):"—"],
+    ["Total share capital",D.creditPythonLoaded&&A.balances?kes(M.total_share_capital):"—"],
+    ["Loans outstanding",D.creditPythonLoaded&&A.loans?kes(M.outstanding_disbursed_total):"—"],
+    ["Awaiting decision",D.creditPythonLoaded&&A.loans?M.awaiting_credit_decision:"—"]
+  ];
   $("stats").innerHTML=stats.map(function(s){return '<div class="card stat"><small>'+s[0]+'</small><b>'+s[1]+'</b></div>'}).join("");
   // Dashboard date and staff greeting
   $("dashDate").textContent=new Date().toLocaleDateString("en-KE",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
