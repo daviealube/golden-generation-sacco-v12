@@ -5,6 +5,7 @@ from .credit import CreditActionView, CreditWorkspaceView, LoanDocumentSignedUrl
 from .credit_appraisal import CreditAppraisalView
 from .credit_risk import CreditPortfolioRiskView
 from .recovery import RecoveryWorkspaceView
+from .ict import ICTTicketDetailView, ICTTicketListCreateView
 
 urlpatterns = [
     path("health/", HealthView.as_view(), name="health"),
@@ -16,6 +17,8 @@ urlpatterns = [
     path("credit/appraisal/", CreditAppraisalView.as_view(), name="credit-appraisal"),
     path("credit/portfolio-risk/", CreditPortfolioRiskView.as_view(), name="credit-portfolio-risk"),
     path("recovery/workspace/", RecoveryWorkspaceView.as_view(), name="recovery-workspace"),
+    path("ict/tickets/", ICTTicketListCreateView.as_view(), name="ict-ticket-list-create"),
+    path("ict/tickets/<uuid:ticket_id>/", ICTTicketDetailView.as_view(), name="ict-ticket-detail"),
     path("credit/actions/<str:action>/", CreditActionView.as_view(), name="credit-action"),
     path("credit/documents/upload/", LoanDocumentUploadView.as_view(), name="credit-document-upload"),
     path("credit/documents/<uuid:document_id>/signed-url/", LoanDocumentSignedUrlView.as_view(), name="credit-document-signed-url"),
