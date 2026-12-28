@@ -79,7 +79,10 @@ def build_appraisal(loan, member, balance, product, guarantors):
 
     accepted = [g for g in guarantors if g.get("status") in {"accepted", "approved", "verified"}]
     guarantor_cover = sum((_d(g.get("pledged_amount")) for g in accepted), Decimal("0"))
-    own_cover = max(Decimal("0"), deposits - outstanding)
+    # member_balances.free_deposits is deposits minus accepted guarantor pledges.
+    # Do not subtract the member's loan_outstanding again: that is a separate
+    # exposure measure and is not the pledged-deposit calculation.
+    own_cover = max(Decimal("0"), free_deposits)
     total_cover = own_cover + guarantor_cover
     needs_guarantors = bool(product.get("needs_guarantors"))
     coverage_required = needs_guarantors
